@@ -1,127 +1,150 @@
 "use client";
 
-import {
-  Boxes,
-  Coins,
-  AlertTriangle,
-  PackageX,
-  History,
-} from "lucide-react";
+import Link from "next/link";
+import { Boxes, Coins, AlertTriangle, PackageX, ArrowRight } from "lucide-react";
 import { useProductsStore } from "@/stores/products-store";
-import { useInventoryStore } from "@/stores/inventory-store";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
+import { getStockLevel } from "@/lib/stock-display";
+import { cn } from "@/lib/utils";
 
 export function InventoryStats() {
   const products = useProductsStore((state) => state.products);
-  const movements = useInventoryStore((state) => state.movements);
 
-  // Derive all KPIs directly from the active state
-  const totalStockUnits = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
-  const totalStockValuationHT = products.reduce(
+  const totalUnits = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+  const totalValueHT = products.reduce(
     (sum, p) => sum + (p.quantity || 0) * (p.purchasePrice || 0),
     0
   );
-  const lowStockCount = products.filter(
-    (p) => p.quantity > 0 && p.quantity <= p.alertThreshold
-  ).length;
-  const outOfStockCount = products.filter((p) => p.quantity === 0).length;
-  const totalMovementsCount = movements.length;
 
-  const stats = [
+  let toReorder = 0;
+  let outOfStock = 0;
+  for (const p of products) {
+    const level = getStockLevel(p).id;
+    if (level === "out") outOfStock += 1;
+    else if (level === "low" || level === "critical") toReorder += 1;
+  }
+
+  const cards = [
     {
-      id: "total-units",
-      title: "Articles en stock",
-      value: formatNumber(totalStockUnits),
-      suffix: "unités",
-      subtitle: `${products.length} références actives`,
+      id: "units",
+      title: "Articles en magasin",
+      value: formatNumber(totalUnits),
+      unit: "unités",
+      hint: `${products.length} références différentes`,
       icon: Boxes,
-      iconColor: "text-blue-600",
-      bgColor: "bg-blue-50",
+      tone: "neutral" as const,
+      wide: false,
     },
     {
-      id: "stock-value",
-      title: "Valeur du stock (HT)",
-      value: formatCurrency(totalStockValuationHT),
-      subtitle: "Valorisation au coût d'achat",
+      id: "value",
+      title: "Valeur de votre stock",
+      value: formatCurrency(totalValueHT, { showDecimals: false }),
+      hint: "Ce que la marchandise vous a coûté",
       icon: Coins,
-      iconColor: "text-emerald-600",
-      bgColor: "bg-emerald-50",
+      tone: "neutral" as const,
+      wide: true,
     },
     {
-      id: "low-stock",
-      title: "Stock faible",
-      value: formatNumber(lowStockCount),
-      suffix: "articles",
-      subtitle: "Sous le seuil d'alerte",
+      id: "reorder",
+      title: "À recommander bientôt",
+      value: formatNumber(toReorder),
+      unit: toReorder > 1 ? "articles" : "article",
+      hint: "Il n'en reste presque plus",
       icon: AlertTriangle,
-      iconColor: "text-amber-600",
-      bgColor: "bg-amber-50",
-      alert: lowStockCount > 0,
+      tone: toReorder > 0 ? ("warn" as const) : ("neutral" as const),
+      wide: false,
+      href: "/inventory/alerts",
     },
     {
-      id: "out-of-stock",
-      title: "Produits en rupture",
-      value: formatNumber(outOfStockCount),
-      suffix: "articles",
-      subtitle: "Stock épuisé à 0 unité",
+      id: "out",
+      title: "Épuisés",
+      value: formatNumber(outOfStock),
+      unit: outOfStock > 1 ? "articles" : "article",
+      hint: "Plus rien en rayon",
       icon: PackageX,
-      iconColor: "text-rose-600",
-      bgColor: "bg-rose-50",
-      urgent: outOfStockCount > 0,
-    },
-    {
-      id: "movements",
-      title: "Mouvements tracés",
-      value: formatNumber(totalMovementsCount),
-      suffix: "opérations",
-      subtitle: "Journal d'audit temps réel",
-      icon: History,
-      iconColor: "text-indigo-600",
-      bgColor: "bg-indigo-50",
+      tone: outOfStock > 0 ? ("danger" as const) : ("neutral" as const),
+      wide: false,
+      href: "/inventory/alerts",
     },
   ];
 
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-      {stats.map((stat) => {
-        const Icon = stat.icon;
+  const toneStyles = {
+    neutral: {
+      card: "border-slate-200 bg-white",
+      icon: "bg-slate-100 text-slate-600",
+      value: "text-[#111B35]",
+    },
+    warn: {
+      card: "border-amber-300 bg-amber-50/70",
+      icon: "bg-amber-200/70 text-amber-800",
+      value: "text-amber-900",
+    },
+    danger: {
+      card: "border-rose-300 bg-rose-50/70",
+      icon: "bg-rose-200/70 text-rose-800",
+      value: "text-rose-900",
+    },
+  };
 
-        return (
-          <div
-            key={stat.id}
-            className={`rounded-2xl border bg-white p-4 shadow-xs transition-all duration-150 hover:shadow-md ${
-              stat.urgent
-                ? "border-rose-200"
-                : stat.alert
-                ? "border-amber-200"
-                : "border-slate-200"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
-                {stat.title}
+  return (
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map((card) => {
+        const Icon = card.icon;
+        const tone = toneStyles[card.tone];
+
+        const body = (
+          <>
+            <div className="flex items-start justify-between gap-3">
+              <span className="min-h-10 text-sm font-semibold leading-tight text-slate-600">
+                {card.title}
               </span>
-              <div
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${stat.bgColor} ${stat.iconColor}`}
+              <span
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                  tone.icon
+                )}
               >
-                <Icon className="h-4 w-4" />
-              </div>
+                <Icon className="h-5 w-5" />
+              </span>
             </div>
 
-            <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-2xl font-bold tracking-tight text-slate-900">
-                {stat.value}
+            <div className="mt-3 flex items-baseline gap-2">
+              <span
+                className={cn(
+                  "font-extrabold tracking-tight tabular-nums",
+                  card.wide
+                    ? "text-2xl sm:text-[28px] lg:text-3xl"
+                    : "text-3xl sm:text-4xl",
+                  tone.value
+                )}
+              >
+                {card.value}
               </span>
-              {stat.suffix && (
-                <span className="text-xs font-medium text-slate-500">
-                  {stat.suffix}
-                </span>
+              {card.unit && (
+                <span className="text-sm font-medium text-slate-500">{card.unit}</span>
               )}
             </div>
 
-            <p className="mt-1 text-xs text-slate-500 truncate">
-              {stat.subtitle}
+            <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-500">
+              {card.hint}
+              {card.href && <ArrowRight className="h-4 w-4" />}
             </p>
+          </>
+        );
+
+        const className = cn(
+          "block rounded-2xl border p-5 shadow-xs transition-all duration-150",
+          tone.card,
+          card.href && "hover:-translate-y-0.5 hover:shadow-md"
+        );
+
+        return card.href ? (
+          <Link key={card.id} href={card.href} className={className}>
+            {body}
+          </Link>
+        ) : (
+          <div key={card.id} className={className}>
+            {body}
           </div>
         );
       })}

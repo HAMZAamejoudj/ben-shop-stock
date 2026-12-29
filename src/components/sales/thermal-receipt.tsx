@@ -6,6 +6,8 @@ import { Printer, ArrowLeft, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePosStore } from "@/stores/pos-store";
 import { formatDateTime } from "@/lib/formatters";
+import { ReceiptLogo } from "@/components/layout/brand-logo";
+import { ScannableBarcode } from "@/components/shared/scannable-barcode";
 
 interface ThermalReceiptProps {
   saleId: string;
@@ -113,9 +115,9 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
         >
           {/* Header Branding */}
           <div className="text-center space-y-1 pb-3 border-b border-black">
-            <h1 className="text-base font-black tracking-wider uppercase font-sans">
-              BEN ALLA INFO
-            </h1>
+            <div className="flex justify-center pb-0.5">
+              <ReceiptLogo width={is80mm ? 190 : 150} />
+            </div>
             <p className="text-[10px] font-sans font-medium text-slate-800 leading-tight">
               Informatique • High-Tech • Électroménager
             </p>
@@ -253,23 +255,14 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
 
           {/* Barcode & Legal Notices */}
           <div className="pt-3 pb-1 text-center space-y-2">
-            {/* Visual Barcode / QR Simulation */}
-            <div className="flex flex-col items-center justify-center space-y-1">
-              <div className="flex items-center gap-0.5 justify-center py-1">
-                {/* Visual Barcode pattern */}
-                {[2, 4, 1, 3, 2, 4, 2, 1, 3, 2, 4, 1, 3, 2, 4, 1, 2, 4, 3, 1, 2].map(
-                  (width, i) => (
-                    <div
-                      key={i}
-                      style={{ width: `${width}px`, height: "28px" }}
-                      className="bg-black"
-                    />
-                  )
-                )}
-              </div>
-              <span className="text-[9px] tracking-widest font-mono">
-                {sale.receiptNumber}
-              </span>
+            {/* Scannable receipt barcode */}
+            <div className="flex justify-center py-1">
+              <ScannableBarcode
+                value={sale.receiptNumber}
+                height={is80mm ? 40 : 32}
+                barWidth={is80mm ? 1.6 : 1.3}
+                fontSize={11}
+              />
             </div>
 
             <p className="text-[9px] text-slate-800 leading-tight">
@@ -285,9 +278,6 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
               </p>
               <p className="text-[9px] text-slate-600 font-sans">
                 Retrouvez nos offres sur www.benallainfo.ma
-              </p>
-              <p className="text-[8px] text-slate-400 mt-1 italic">
-                Mode démonstration — Document non fiscal
               </p>
             </div>
           </div>

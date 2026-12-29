@@ -29,35 +29,35 @@ export function InventoryNav() {
 
   const tabs = [
     {
-      title: "Vue d'ensemble",
+      title: "Mon stock",
       href: "/inventory",
       icon: Boxes,
       exact: true,
     },
     {
-      title: "Réception de stock",
+      title: "Entrée de marchandise",
       href: "/inventory/receipts/new",
       icon: ArrowDownToLine,
     },
     {
-      title: "Sortie manuelle",
+      title: "Sortie de marchandise",
       href: "/inventory/outputs/new",
       icon: ArrowUpFromLine,
     },
     {
-      title: "Mouvements",
+      title: "Historique",
       href: "/inventory/movements",
       icon: History,
     },
     {
-      title: "Inventaires physiques",
+      title: "Comptage en magasin",
       href: "/inventory/counts",
       icon: ClipboardCheck,
       badge: activeSessionsCount > 0 ? activeSessionsCount : undefined,
       badgeVariant: "blue",
     },
     {
-      title: "Alertes de stock",
+      title: "À recommander",
       href: "/inventory/alerts",
       icon: AlertTriangle,
       badge: lowStockCount > 0 ? lowStockCount : undefined,
@@ -79,7 +79,7 @@ export function InventoryNav() {
               key={tab.href}
               href={tab.href}
               className={cn(
-                "group inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150",
+                "group inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150",
                 isActive
                   ? "bg-[#155DFC]/10 text-[#155DFC] font-semibold"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"

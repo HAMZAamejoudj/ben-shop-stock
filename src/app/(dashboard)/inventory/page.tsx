@@ -2,7 +2,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { InventoryNav } from "@/components/inventory/inventory-nav";
 import { InventoryHeader } from "@/components/inventory/inventory-header";
 import { InventoryStats } from "@/components/inventory/inventory-stats";
-import { InventoryTable } from "@/components/inventory/inventory-table";
+import { InventoryCategoryView } from "@/components/inventory/inventory-category-view";
 
 export const metadata = {
   title: "Gestion du stock | Ben Alla Info Management",
@@ -16,14 +16,14 @@ export default function InventoryPage() {
       <InventoryNav />
 
       <PageContainer className="space-y-6 pt-6">
-        {/* Header & Demo banner */}
+        {/* Header & primary actions */}
         <InventoryHeader />
 
-        {/* 5 KPI Cards */}
+        {/* 4 plain-language KPI cards */}
         <InventoryStats />
 
-        {/* Inventory Data Table with Search, Filter & Row Actions */}
-        <InventoryTable />
+        {/* Stock grouped by category, with per-article entry / exit / correction */}
+        <InventoryCategoryView />
       </PageContainer>
     </div>
   );

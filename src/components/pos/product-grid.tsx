@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Image from "next/image";
-import { Plus, Check, PackageX, Sparkles } from "lucide-react";
+import { Plus, Check, PackageX, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useProductsStore } from "@/stores/products-store";
 import { usePosStore } from "@/stores/pos-store";
@@ -51,7 +51,7 @@ export function ProductGrid() {
       {/* Grid Header */}
       <div className="flex items-center justify-between text-xs text-slate-500">
         <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-          <Sparkles className="h-4 w-4 text-blue-600" />
+          <Package className="h-4 w-4 text-blue-600" />
           <span>Produits disponibles ({filteredProducts.length})</span>
         </div>
         <span>Cliquer sur un produit ou scanner son code</span>

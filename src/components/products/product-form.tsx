@@ -11,7 +11,7 @@ import {
   Headphones,
   Cpu,
   Bike,
-  Sparkles,
+  Eye,
   Barcode as BarcodeIcon,
   Upload,
   X,
@@ -355,12 +355,6 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#155DFC] border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900">
-            <Sparkles className="h-3.5 w-3.5" />
-            Mode démonstration
-          </span>
-        </div>
       </div>
 
       {/* Top Type Selector */}
@@ -1226,7 +1220,7 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <span className="text-xs font-bold text-[#111B35] flex items-center gap-2 dark:text-white">
-                <Sparkles className="h-4 w-4 text-[#155DFC]" />
+                <Eye className="h-4 w-4 text-[#155DFC]" />
                 Aperçu du produit
               </span>
               <span

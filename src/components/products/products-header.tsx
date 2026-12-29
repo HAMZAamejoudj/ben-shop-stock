@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Plus, Upload, Download, Printer, Sparkles } from "lucide-react";
+import { Plus, Upload, Download, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useProductsStore } from "@/stores/products-store";
@@ -53,10 +53,6 @@ export function ProductsHeader() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111B35] dark:text-white">
               Produits
             </h1>
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-[#155DFC] border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900">
-              <Sparkles className="h-3 w-3" />
-              Catalogue Retail
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400">
             Gérez votre catalogue, vos prix et vos articles en stock.

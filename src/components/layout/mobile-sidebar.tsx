@@ -1,15 +1,14 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { X, Store } from "lucide-react";
 import { useUIStore } from "@/stores/ui-store";
 import { SidebarNavigation } from "./sidebar-navigation";
+import { BrandLogo } from "./brand-logo";
 
 export function MobileSidebar() {
   const { mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
-  const [logoError, setLogoError] = React.useState(false);
 
   // Close on Escape
   React.useEffect(() => {
@@ -48,30 +47,7 @@ export function MobileSidebar() {
             onClick={() => setMobileSidebarOpen(false)}
             className="flex items-center gap-3 overflow-hidden"
           >
-            {!logoError ? (
-              <div className="h-9 w-9 rounded-xl bg-[#155DFC] flex items-center justify-center shrink-0">
-                <Image
-                  src="/images/logo.png"
-                  alt="Ben Alla Info"
-                  width={26}
-                  height={26}
-                  className="object-contain"
-                  onError={() => setLogoError(true)}
-                />
-              </div>
-            ) : (
-              <div className="h-9 w-9 rounded-xl bg-[#155DFC] flex items-center justify-center text-white font-bold text-base shrink-0">
-                BA
-              </div>
-            )}
-            <div className="flex flex-col">
-              <span className="font-bold text-base tracking-tight text-white">
-                Ben Alla Info
-              </span>
-              <span className="text-[11px] text-slate-400 font-medium">
-                Gestion de votre magasin
-              </span>
-            </div>
+            <BrandLogo width={170} variant="plate" />
           </Link>
 
           <button

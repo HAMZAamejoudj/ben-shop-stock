@@ -8,6 +8,8 @@ import {
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ReceiptLogo } from "@/components/layout/brand-logo";
+import { ScannableBarcode } from "@/components/shared/scannable-barcode";
 import { useRepairsStore } from "@/stores/repairs-store";
 import { formatCurrency, formatDate } from "@/lib/formatters";
 
@@ -128,9 +130,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             {/* Header */}
             <div className="flex justify-between items-start pb-4 border-b-2 border-slate-900">
               <div className="space-y-1">
-                <h1 className="text-xl font-black tracking-wider uppercase text-slate-950 font-sans">
-                  BEN ALLA INFO
-                </h1>
+                <ReceiptLogo width={230} className="mb-1.5" />
                 <p className="text-xs font-semibold text-slate-700">
                   Atelier Spécialisé Informatique, Smartphones & Micro-soudure
                 </p>
@@ -295,19 +295,9 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             <div className="space-y-3 pt-2">
               {/* Barcode simulation */}
               <div className="flex flex-col items-center justify-center space-y-1">
-                <div className="flex items-center gap-0.5 justify-center py-1">
-                  {[2, 4, 1, 3, 2, 4, 2, 1, 3, 2, 4, 1, 3, 2, 4, 1, 2, 4, 3, 1, 2].map(
-                    (w, idx) => (
-                      <div
-                        key={idx}
-                        style={{ width: `${w}px`, height: "28px" }}
-                        className="bg-black"
-                      />
-                    )
-                  )}
-                </div>
-                <span className="text-[10px] tracking-widest font-mono">
-                  {repair.repairNumber}
+                <ScannableBarcode value={repair.repairNumber} height={46} barWidth={1.8} fontSize={13} />
+                <span className="text-[9px] text-slate-500">
+                  Scannez ce code au comptoir pour retrouver le dossier
                 </span>
               </div>
 
@@ -353,9 +343,9 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
           >
             {/* Header */}
             <div className="text-center space-y-1 pb-2 border-b border-black">
-              <h1 className="text-sm font-black tracking-wider uppercase font-sans">
-                BEN ALLA INFO
-              </h1>
+              <div className="flex justify-center pb-0.5">
+                <ReceiptLogo width={175} />
+              </div>
               <p className="text-[10px] font-sans font-medium text-slate-800">
                 Atelier SAV & Réparations
               </p>
@@ -416,14 +406,9 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
 
             {/* Barcode & Notice */}
             <div className="text-center pt-2 space-y-1">
-              <div className="flex items-center gap-0.5 justify-center py-1">
-                {[2, 4, 1, 3, 2, 4, 2, 1, 3, 2, 4, 1, 3, 2, 4, 1].map((w, idx) => (
-                  <div key={idx} style={{ width: `${w}px`, height: "24px" }} className="bg-black" />
-                ))}
+              <div className="flex justify-center py-1">
+                <ScannableBarcode value={repair.repairNumber} height={38} barWidth={1.5} fontSize={11} />
               </div>
-              <span className="text-[9px] tracking-widest font-mono block">
-                {repair.repairNumber}
-              </span>
               <p className="text-[8px] text-slate-600 leading-tight">
                 Conservez impérativement ce ticket pour retirer votre matériel.
               </p>
@@ -457,10 +442,8 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
               )}
             </div>
 
-            <div className="flex items-center gap-0.5 justify-center py-1">
-              {[2, 4, 1, 3, 2, 4, 2, 1, 3, 2, 4, 1, 2, 3].map((w, idx) => (
-                <div key={idx} style={{ width: `${w}px`, height: "20px" }} className="bg-black" />
-              ))}
+            <div className="flex justify-center py-1">
+              <ScannableBarcode value={repair.repairNumber} height={30} barWidth={1.4} fontSize={10} />
             </div>
 
             <div className="flex justify-between text-[8px] pt-1 border-t border-black">

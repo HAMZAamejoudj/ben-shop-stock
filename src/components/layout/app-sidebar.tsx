@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ChevronLeft,
@@ -12,10 +11,10 @@ import { cn } from "@/lib/utils";
 import { APP_CONFIG } from "@/lib/constants";
 import { useUIStore } from "@/stores/ui-store";
 import { SidebarNavigation } from "./sidebar-navigation";
+import { BrandLogo, BrandMark } from "./brand-logo";
 
 export function AppSidebar() {
   const { sidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useUIStore();
-  const [logoError, setLogoError] = React.useState(false);
 
   // Restore collapsed preference on client mount
   React.useEffect(() => {
@@ -39,44 +38,20 @@ export function AppSidebar() {
       )}
     >
       {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between px-4 border-b border-[#0F2652]/80 shrink-0">
+      <div className="flex h-16 items-center justify-between px-3 border-b border-[#0F2652]/80 shrink-0">
         <Link
           href="/"
+          aria-label="Ben Alla Info - Tableau de bord"
           className={cn(
-            "flex items-center gap-3 overflow-hidden transition-all duration-200 outline-none rounded-lg p-1",
-            sidebarCollapsed ? "justify-center w-full" : "justify-start"
+            "flex items-center overflow-hidden transition-all duration-200 outline-none rounded-lg",
+            "focus-visible:ring-2 focus-visible:ring-blue-400",
+            sidebarCollapsed ? "justify-center w-full" : "justify-start w-full"
           )}
         >
-          {!logoError ? (
-            <div className="relative flex items-center justify-center">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#155DFC] to-[#0A3BB0] flex items-center justify-center shadow-md shadow-blue-900/40 shrink-0">
-                <Image
-                  src="/images/logo.png"
-                  alt="Ben Alla Info"
-                  width={28}
-                  height={28}
-                  className="object-contain"
-                  onError={() => setLogoError(true)}
-                  priority
-                />
-              </div>
-            </div>
+          {sidebarCollapsed ? (
+            <BrandMark size={36} />
           ) : (
-            <div className="h-9 w-9 rounded-xl bg-[#155DFC] flex items-center justify-center text-white font-bold text-base shadow-md shrink-0">
-              BA
-            </div>
-          )}
-
-          {!sidebarCollapsed && (
-            <div className="flex flex-col overflow-hidden">
-              <span className="font-bold text-base tracking-tight text-white truncate">
-                Ben Alla Info
-              </span>
-              <span className="text-[11px] text-slate-400 font-medium truncate flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                Système Retail
-              </span>
-            </div>
+            <BrandLogo width={168} variant="plate" priority className="w-full" />
           )}
         </Link>
       </div>

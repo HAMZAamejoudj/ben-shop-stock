@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Clock, Construction, Sparkles } from "lucide-react";
+import { ArrowLeft, Clock, Construction, ListChecks } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -85,7 +85,7 @@ export function PlaceholderPage({
           {/* Planned Features */}
           <div className="w-full text-left bg-slate-50/70 dark:bg-slate-900/60 rounded-xl p-4 sm:p-5 border border-slate-100 dark:border-slate-800 space-y-3">
             <span className="text-xs font-semibold text-[#111B35] dark:text-white flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#155DFC]" />
+              <ListChecks className="h-3.5 w-3.5 text-[#155DFC]" />
               Fonctionnalités prévues pour ce module :
             </span>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
