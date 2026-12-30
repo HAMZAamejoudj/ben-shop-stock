@@ -331,7 +331,7 @@ export function SerialNumbersDialog({
 }: SerialNumbersDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent dir="rtl" className="max-w-lg">
         {open && (
           <SerialNumbersForm
             key={`${productName}-${expectedQuantity}-${initialSerials.length}`}

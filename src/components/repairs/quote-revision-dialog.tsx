@@ -72,7 +72,7 @@ export function QuoteRevisionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent dir="rtl" className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Calculator className="h-5 w-5 text-indigo-600" />

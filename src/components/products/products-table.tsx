@@ -804,7 +804,7 @@ export function ProductsTable() {
         open={Boolean(deleteCandidate)}
         onOpenChange={(open) => !open && setDeleteCandidate(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <AlertDialogTitle>واش بصح بغيتي تمسح هاد السلعة؟</AlertDialogTitle>
             <AlertDialogDescription>
@@ -830,7 +830,7 @@ export function ProductsTable() {
 
       {/* Bulk Delete Confirmation Dialog */}
       <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <AlertDialogTitle>واش بصح بغيتي تمسحهم كاملين؟</AlertDialogTitle>
             <AlertDialogDescription>

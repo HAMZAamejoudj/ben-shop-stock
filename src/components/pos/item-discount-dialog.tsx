@@ -63,7 +63,7 @@ export function ItemDiscountDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent dir="rtl" className="max-w-sm">
         <form onSubmit={handleApply}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-blue-600">

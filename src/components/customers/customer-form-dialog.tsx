@@ -38,7 +38,7 @@ export function CustomerFormDialog({
 }: CustomerFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent dir="rtl" className="sm:max-w-lg">
         {open && (
           <CustomerFormBody customer={customer} onDone={() => onOpenChange(false)} />
         )}
@@ -71,11 +71,11 @@ function CustomerFormBody({
     event.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Le nom du client est obligatoire.");
+      toast.error("خاصك تكتب سمية الكليان.");
       return;
     }
     if (!phone.trim()) {
-      toast.error("Le numéro de téléphone est obligatoire : c'est par là qu'on le rappelle.");
+      toast.error("خاصك التيليفون — هو اللي غادي تعيّط ليه بيه.");
       return;
     }
 
@@ -93,19 +93,19 @@ function CustomerFormBody({
     if (customer) {
       const result = updateCustomer(customer.id, payload);
       if (!result.success) {
-        toast.error(result.error ?? "Enregistrement impossible.");
+        toast.error(result.error ?? "ما قدرناش نسجّلو.");
         return;
       }
-      toast.success(`Fiche de ${payload.name} mise à jour.`);
+      toast.success(`دوسي ${payload.name} تبدّل.`);
     } else {
       // Catch the duplicate before creating a second file for one person.
       const clash = customers.find((c) => c.phone.trim() === payload.phone);
       if (clash) {
-        toast.error(`${clash.name} utilise déjà le numéro ${payload.phone}.`);
+        toast.error(`النمرة ${payload.phone} ديجا عند ${clash.name} — ما تزيدش نفس الكليان جوج مرات.`);
         return;
       }
       addCustomer(payload);
-      toast.success(`${payload.name} ajouté au fichier clients.`);
+      toast.success(`${payload.name} تزاد لدفتر الكليان.`);
     }
 
     onDone();
@@ -114,23 +114,25 @@ function CustomerFormBody({
   return (
     <form onSubmit={submit}>
       <DialogHeader>
-        <DialogTitle>{customer ? "Modifier le client" : "Nouveau client"}</DialogTitle>
+        <DialogTitle>
+          {customer ? "بدّل الكليان" : "كليان جديد"}
+        </DialogTitle>
         <DialogDescription>
-          Le nom et le téléphone suffisent. Le reste se remplit quand vous en avez
-          besoin, par exemple l&apos;ICE pour facturer une entreprise.
+          السمية والتيليفون كافيين. الباقي كتعمرو غير ملي تحتاجو، بحال الـ ICE
+          إلا بغيتي تدير فاكتورة لشي شركة.
         </DialogDescription>
       </DialogHeader>
 
       <div className="max-h-[60vh] space-y-4 overflow-y-auto py-5 pr-1">
         <div className="space-y-2">
-          <Label htmlFor="cust-kind">Type de client</Label>
+          <Label htmlFor="cust-kind">شنو هو الكليان</Label>
           <Select value={kind} onValueChange={(v) => setKind(v as CustomerKind)}>
             <SelectTrigger id="cust-kind" className="h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="particulier">Particulier</SelectItem>
-              <SelectItem value="entreprise">Entreprise</SelectItem>
+              <SelectItem value="particulier">واحد عادي</SelectItem>
+              <SelectItem value="entreprise">شركة</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -138,13 +140,13 @@ function CustomerFormBody({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="cust-name">
-              Nom complet <span className="text-rose-600">*</span>
+              السمية كاملة <span className="text-rose-600">*</span>
             </Label>
             <Input
               id="cust-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={kind === "entreprise" ? "Atlas Digital SARL" : "Karim Alami"}
+              placeholder={kind === "entreprise" ? "مثلا: Atlas Digital SARL" : "مثلا: كريم العلمي"}
               className="h-11"
               autoFocus
             />
@@ -152,10 +154,11 @@ function CustomerFormBody({
 
           <div className="space-y-2">
             <Label htmlFor="cust-phone">
-              Téléphone <span className="text-rose-600">*</span>
+              التيليفون <span className="text-rose-600">*</span>
             </Label>
             <Input
               id="cust-phone"
+              dir="ltr"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -165,9 +168,10 @@ function CustomerFormBody({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cust-email">Email</Label>
+            <Label htmlFor="cust-email">الإيميل</Label>
             <Input
               id="cust-email"
+              dir="ltr"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -177,22 +181,23 @@ function CustomerFormBody({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cust-city">Ville</Label>
+            <Label htmlFor="cust-city">المدينة</Label>
             <Input
               id="cust-city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="Casablanca"
+              placeholder="مثلا: الدار البيضاء"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="cust-ice">
-              ICE {kind === "entreprise" ? "" : "(si facture au nom d'une société)"}
+              ICE {kind === "entreprise" ? "" : "(إلا كانت الفاكتورة باسم شي شركة)"}
             </Label>
             <Input
               id="cust-ice"
+              dir="ltr"
               value={ice}
               onChange={(e) => setIce(e.target.value)}
               placeholder="001234567000089"
@@ -201,23 +206,23 @@ function CustomerFormBody({
           </div>
 
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="cust-address">Adresse</Label>
+            <Label htmlFor="cust-address">العنوان</Label>
             <Input
               id="cust-address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="12 rue Ibn Sina, Maârif"
+              placeholder="مثلا: 12 زنقة ابن سينا، المعاريف"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="cust-notes">Notes</Label>
+            <Label htmlFor="cust-notes">ملاحظات</Label>
             <Textarea
               id="cust-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Paye toujours en espèces, passe le samedi..."
+              placeholder="مثلا: ديما كيخلّص كاش، كيجي نهار السبت…"
               rows={3}
             />
           </div>
@@ -226,13 +231,13 @@ function CustomerFormBody({
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          Annuler
+          سمح
         </Button>
         <Button
           type="submit"
           className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
         >
-          {customer ? "Enregistrer" : "Ajouter le client"}
+          {customer ? "سجّل البدال" : "زيد الكليان"}
         </Button>
       </DialogFooter>
     </form>

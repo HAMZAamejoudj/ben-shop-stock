@@ -2,14 +2,14 @@ import { PageContainer } from "@/components/layout/page-container";
 import { CustomersView } from "@/components/customers/customers-view";
 
 export const metadata = {
-  title: "Clients | Ben Alla Info Management",
+  title: "الكليان | Ben Alla Info",
   description:
-    "Fichier clients : achats, réparations en cours et montants restant à encaisser.",
+    "دفتر الكليان: شكون كيشري، شكون عندو حاجة ف لاتولي، وشكون باقي خاصو يخلّص.",
 };
 
 export default function CustomersPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer dir="rtl" className="space-y-6">
       <CustomersView />
     </PageContainer>
   );

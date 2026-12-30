@@ -88,7 +88,7 @@ export function BarcodeLabel({
       {/* Price Footer */}
       {showPrice && price !== undefined && (
         <div className="flex items-center justify-between border-t border-black/10 pt-1 mt-0.5">
-          <span className="text-[9px] text-slate-600 font-medium">Prix Public :</span>
+          <span className="text-[9px] text-slate-600 font-medium">الثمن:</span>
           <span className="font-extrabold text-xs text-black">
             {formatCurrency(price)}
           </span>

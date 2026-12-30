@@ -61,7 +61,7 @@ export function QuickCustomerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent dir="rtl" className="max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-blue-600">

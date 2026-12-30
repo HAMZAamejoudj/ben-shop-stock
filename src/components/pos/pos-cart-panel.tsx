@@ -642,7 +642,7 @@ export function PosCartPanel({ onFocusSearch }: PosCartPanelProps) {
 
       {/* Clear Cart Confirmation Dialog */}
       <AlertDialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <div className="flex items-center gap-2 text-rose-600">
               <Trash2 className="h-5 w-5" />

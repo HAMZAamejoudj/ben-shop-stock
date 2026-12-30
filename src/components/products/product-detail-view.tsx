@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
+  ArrowRight,
   Copy,
   Edit2,
   Trash2,
@@ -45,7 +45,7 @@ import { formatCurrency, formatPercent } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { useProductsStore } from "@/stores/products-store";
 import { useInventoryStore } from "@/stores/inventory-store";
-import { formatDateTime } from "@/lib/formatters";
+import { formatDateTimeAr, formatWarrantyAr } from "@/lib/stock-display";
 import { BarcodeLabel, type LabelSize } from "./barcode-label";
 import { BarcodePrintModal } from "./barcode-print-modal";
 import { MOCK_MOVEMENTS } from "@/data/mock/products-data";
@@ -74,15 +74,15 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
       <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center max-w-md mx-auto space-y-4 dark:border-slate-800 dark:bg-[#0B1528]">
         <Package className="h-10 w-10 text-amber-500 mx-auto" />
         <h2 className="text-lg font-bold text-[#111B35] dark:text-white">
-          Produit introuvable
+          ما لقيناش هاد السلعة
         </h2>
         <p className="text-xs text-slate-500">
-          Cette référence n&apos;existe plus ou le catalogue a été réinitialisé.
+          هاد السلعة تمسحات، ولا الكاتالوݣ تعاود من اللول.
         </p>
         <Button asChild variant="outline" className="rounded-xl text-xs">
           <Link href="/products">
-            <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
-            Retour à la liste des produits
+            <ArrowRight className="h-3.5 w-3.5 me-1.5" />
+            رجع لليستة ديال السلع
           </Link>
         </Button>
       </div>
@@ -99,7 +99,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
       ? storeMovementsForProduct.map((m) => ({
           id: m.id,
           productId: m.productId,
-          date: formatDateTime(m.createdAt),
+          date: formatDateTimeAr(m.createdAt),
           type: m.quantityDelta > 0 ? "reception" : "sale",
           typeLabel: m.typeLabel,
           quantity: m.quantityDelta,
@@ -111,9 +111,9 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           {
             id: "mov-def-1",
             productId: product.id,
-            date: "28 janv. 2025 à 10:24",
+            date: "28 يناير 2025، 10:24",
             type: "reception",
-            typeLabel: "Stock initial",
+            typeLabel: "ستوك البداية",
             quantity: product.quantity,
             stockAfter: product.quantity,
             reference: "INV-INIT-2025",
@@ -129,14 +129,14 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    toast.success(`${label} copié dans le presse-papier.`);
+    toast.success(`${label} تنسخ — دابا تقدر تلصقو فين بغيتي.`);
   };
 
   const handleDuplicate = () => {
     const dup = duplicateProduct(product.id);
     if (dup) {
-      toast.success(`Produit dupliqué avec succès : "${dup.name}"`, {
-        description: `Nouveau SKU généré : ${dup.sku}`,
+      toast.success(`دوّزنا نسخة من "${dup.name}"`, {
+        description: `الكود الجديد ديالها: ${dup.sku}`,
       });
       router.push(`/products/${dup.id}`);
     }
@@ -144,7 +144,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   const handleDelete = () => {
     deleteProduct(product.id);
-    toast.success(`Le produit "${product.name}" a été supprimé.`);
+    toast.success(`"${product.name}" تمسحات من الكاتالوݣ.`);
     router.push("/products");
   };
 
@@ -155,7 +155,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* Top Breadcrumb & Actions Bar */}
+      {/* الطريق والزرار */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -163,20 +163,23 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               href="/products"
               className="inline-flex items-center gap-1 hover:text-[#155DFC] transition-colors"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Produits</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+              <span>السلع</span>
             </Link>
-            <span>&gt;</span>
-            <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-xs">
+            <span>&lt;</span>
+            <span
+              dir="auto"
+              className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-xs"
+            >
               {product.name}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111B35] dark:text-white">
-            Fiche produit
+            دوسي السلعة
           </h1>
         </div>
 
-        {/* Action Buttons */}
+        {/* الزرار */}
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -186,7 +189,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             className="h-9 rounded-xl text-xs gap-1.5 font-medium"
           >
             <Copy className="h-3.5 w-3.5 text-slate-500" />
-            <span>Dupliquer</span>
+            <span>دير نسخة</span>
           </Button>
 
           <Button
@@ -197,7 +200,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           >
             <Link href={`/products/${product.id}/edit`}>
               <Edit2 className="h-3.5 w-3.5 text-slate-500" />
-              <span>Modifier</span>
+              <span>بدّل</span>
             </Link>
           </Button>
 
@@ -209,7 +212,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             className="h-9 rounded-xl text-xs gap-1.5 font-medium"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Supprimer</span>
+            <span>مسح</span>
           </Button>
         </div>
       </div>
@@ -239,7 +242,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                       {/* eslint-disable-next-js/no-img-element */}
                       <img
                         src={img}
-                        alt={`Miniature ${idx + 1}`}
+                        alt={`تصويرة ${idx + 1}`}
                         className="h-full w-full object-contain"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
@@ -276,7 +279,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {product.status === "active" ? "Actif" : "Inactif"}
+                    {product.status === "active" ? "كتتباع" : "موقّفة"}
                   </span>
                   <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#155DFC] border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300">
                     {product.brand}
@@ -286,10 +289,16 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                   </span>
                 </div>
 
-                <h2 className="text-lg font-bold text-[#111B35] leading-snug dark:text-white">
+                <h2
+                  dir="auto"
+                  className="text-lg font-bold text-[#111B35] leading-snug dark:text-white"
+                >
                   {product.name}
                 </h2>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed dark:text-slate-400">
+                <p
+                  dir="auto"
+                  className="text-xs text-slate-500 mt-1 leading-relaxed dark:text-slate-400"
+                >
                   {product.shortDescription}
                 </p>
               </div>
@@ -297,16 +306,16 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               {/* Metadata Key-Value Grid */}
               <div className="space-y-2.5 text-xs border-t border-slate-100 pt-3 dark:border-slate-800">
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-slate-400">SKU référence :</span>
+                  <span className="text-slate-400">الكود ديال السلعة:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                    <span dir="ltr" className="font-mono font-bold text-slate-800 dark:text-slate-200">
                       {product.sku}
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleCopy(product.sku, "SKU")}
+                      onClick={() => handleCopy(product.sku, "الكود")}
                       className="text-slate-400 hover:text-[#155DFC]"
-                      title="Copier le SKU"
+                      title="انسخ الكود"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -315,16 +324,16 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
                 {product.serialNumber && (
                   <div className="flex items-center justify-between py-1">
-                    <span className="text-slate-400">IMEI / N° de série :</span>
+                    <span className="text-slate-400">IMEI / الرقم ديال السلعة:</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                      <span dir="ltr" className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                         {product.serialNumber}
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleCopy(product.serialNumber || "", "Numéro de série")}
+                        onClick={() => handleCopy(product.serialNumber || "", "الرقم ديال السلعة")}
                         className="text-slate-400 hover:text-[#155DFC]"
-                        title="Copier le N° de série"
+                        title="انسخ الرقم"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -333,21 +342,21 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                 )}
 
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-slate-400">Catégorie :</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                  <span className="text-slate-400">الكاتيݣوري:</span>
+                  <span dir="auto" className="font-medium text-slate-700 dark:text-slate-300">
                     {product.category} &gt; {product.subCategory}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-slate-400">Fournisseur :</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                  <span className="text-slate-400">الفورنيسور:</span>
+                  <span dir="auto" className="font-medium text-slate-700 dark:text-slate-300">
                     {product.supplier}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-slate-400">Stock actuel :</span>
+                  <span className="text-slate-400">شحال كاين دابا:</span>
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
@@ -359,17 +368,22 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                           : "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400"
                       )}
                     >
-                      {product.quantity} unité{product.quantity > 1 ? "s" : ""}
+                      <span className="tabular-nums">{product.quantity}</span>{" "}
+                      {product.quantity > 1 ? "وحدات" : "وحدة"}
                     </span>
                     <span className="text-[10px] text-slate-400 font-medium">
-                      (Seuil : {product.alertThreshold})
+                      (عيّط لي ملي توصل{" "}
+                      <span className="tabular-nums">
+                        {product.alertThreshold}
+                      </span>
+                      )
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-slate-400">Emplacement :</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
+                  <span className="text-slate-400">فين كاينة ف المحل:</span>
+                  <span dir="auto" className="font-medium text-slate-700 dark:text-slate-300">
                     {product.location}
                   </span>
                 </div>
@@ -383,30 +397,30 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           <CardHeader className="p-0 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                Données financières
+                الحساب ديال هاد السلعة
               </CardTitle>
               <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md dark:bg-slate-800">
-                DH Maroc
+                بالدرهم
               </span>
             </div>
           </CardHeader>
 
           <CardContent className="p-0 space-y-3">
             <div className="flex items-center justify-between py-1 text-xs">
-              <span className="text-slate-500">Prix d&apos;achat (HT) :</span>
-              <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+              <span className="text-slate-500">بشحال شريتيها:</span>
+              <span className="font-mono tabular-nums whitespace-nowrap font-bold text-slate-800 dark:text-slate-200">
                 {formatCurrency(product.purchasePrice)}
               </span>
             </div>
 
             <div className="flex items-center justify-between py-1 text-xs">
-              <span className="text-slate-500">Prix de vente (TTC) :</span>
+              <span className="text-slate-500">بشحال كتبيعها:</span>
               <div className="flex flex-col items-end">
-                <span className="font-mono font-extrabold text-[#155DFC] text-sm">
+                <span className="font-mono tabular-nums whitespace-nowrap font-extrabold text-[#155DFC] text-sm">
                   {formatCurrency(product.promotionalPrice || product.salePrice)}
                 </span>
                 {product.promotionalPrice && (
-                  <span className="font-mono text-[10px] line-through text-slate-400">
+                  <span className="font-mono tabular-nums whitespace-nowrap text-[10px] line-through text-slate-400">
                     {formatCurrency(product.salePrice)}
                   </span>
                 )}
@@ -414,8 +428,8 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             </div>
 
             <div className="flex items-center justify-between py-1 text-xs">
-              <span className="text-slate-500">Taux de TVA :</span>
-              <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
+              <span className="text-slate-500">الضريبة TVA:</span>
+              <span className="font-mono tabular-nums font-medium text-slate-700 dark:text-slate-300">
                 {product.vatRate} %
               </span>
             </div>
@@ -424,23 +438,29 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             <div className="rounded-xl bg-emerald-50/80 border border-emerald-200/80 p-4 space-y-2 dark:bg-emerald-950/30 dark:border-emerald-900 mt-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
-                  Marge brute estimée :
+                  شحال كتربح فيها:
                 </span>
-                <span className="font-mono text-base font-extrabold text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono tabular-nums whitespace-nowrap text-base font-extrabold text-emerald-700 dark:text-emerald-400">
                   {formatCurrency(marginDH)}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs pt-1 border-t border-emerald-200/50 dark:border-emerald-900/50">
-                <span className="text-emerald-800 dark:text-emerald-300">Taux de marge :</span>
-                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-emerald-800 dark:text-emerald-300">
+                  الربح بالمية:
+                </span>
+                <span className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400">
                   {formatPercent(marginRate, false)}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs text-slate-400 pt-2">
-              <span>Garantie : {product.warranty}</span>
-              <span>Dispo : {product.availability === "in_stock" ? "En stock" : "Sur commande"}</span>
+              <span>الݣارانتي: {formatWarrantyAr(product.warranty)}</span>
+              <span>
+                {product.availability === "in_stock"
+                  ? "كاينة ف المحل"
+                  : "كتجي على الطلب"}
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -448,23 +468,23 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
       {/* Middle Row: Barcode & Label Print Controls */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Code-barres produit */}
+        {/* الكود بار */}
         <Card className="rounded-2xl border-[#E8EEF5] bg-white p-5 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528] space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <BarcodeIcon className="h-4 w-4 text-[#155DFC]" />
               <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                Code-barres produit
+                الكود بار ديال السلعة
               </CardTitle>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
               <CheckCircle2 className="h-3 w-3" />
-              Code-barres valide
+              الكود بار مزيان
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 bg-slate-50/70 rounded-xl border border-slate-100 dark:bg-slate-900/50 dark:border-slate-800">
-            <div className="scale-90 origin-left">
+            <div className="scale-90 origin-[right_center]">
               <BarcodeLabel
                 name={product.name}
                 sku={product.sku}
@@ -476,16 +496,16 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             </div>
 
             <div className="space-y-1 text-xs">
-              <p className="text-slate-400 text-[11px]">Norme : Code 128 (Standard POS)</p>
+              <p className="text-slate-400 text-[11px]">النوع: Code 128 — هو اللي كتقراه الدوشيت</p>
               <div className="flex items-center gap-2">
-                <span className="font-mono font-bold text-sm text-[#111B35] dark:text-white">
+                <span dir="ltr" className="font-mono font-bold text-sm text-[#111B35] dark:text-white">
                   {product.barcode}
                 </span>
                 <button
                   type="button"
-                  onClick={() => handleCopy(product.barcode, "Code-barres")}
+                  onClick={() => handleCopy(product.barcode, "الكود بار")}
                   className="text-slate-400 hover:text-[#155DFC]"
-                  title="Copier le code-barres"
+                  title="انسخ الكود بار"
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
@@ -494,21 +514,21 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           </div>
         </Card>
 
-        {/* Impression d'étiquettes */}
+        {/* طباعة الإتيكيتات */}
         <Card className="rounded-2xl border-[#E8EEF5] bg-white p-5 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528] space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Printer className="h-4 w-4 text-[#155DFC]" />
               <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                Impression d&apos;étiquettes
+                طبع الإتيكيتات
               </CardTitle>
             </div>
-            <span className="text-[10px] text-slate-400">Imprimante thermique</span>
+            <span className="text-[10px] text-slate-400">إمبريمانت تيرميك</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <span className="text-[11px] font-semibold text-slate-500">Quantité</span>
+              <span className="text-[11px] font-semibold text-slate-500">شحال من وحدة</span>
               <div className="flex items-center gap-1.5">
                 <Button
                   type="button"
@@ -519,7 +539,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </Button>
-                <span className="w-12 text-center font-bold text-sm">{labelQty}</span>
+                <span className="w-12 text-center font-bold tabular-nums text-sm">{labelQty}</span>
                 <Button
                   type="button"
                   variant="outline"
@@ -533,7 +553,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             </div>
 
             <div className="space-y-1">
-              <span className="text-[11px] font-semibold text-slate-500">Format étiquette</span>
+              <span className="text-[11px] font-semibold text-slate-500">قياس الإتيكيت</span>
               <Select
                 value={labelSize}
                 onValueChange={(val) => setLabelSize(val as LabelSize)}
@@ -542,9 +562,9 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="58x40">Standard (58 × 40 mm)</SelectItem>
-                  <SelectItem value="50x30">Compact (50 × 30 mm)</SelectItem>
-                  <SelectItem value="40x30">Mini (40 × 30 mm)</SelectItem>
+                  <SelectItem value="58x40">العادي (58 × 40 mm)</SelectItem>
+                  <SelectItem value="50x30">صغير (50 × 30 mm)</SelectItem>
+                  <SelectItem value="40x30">صغير بزاف (40 × 30 mm)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -557,7 +577,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               className="flex-1 h-9 rounded-xl bg-[#155DFC] hover:bg-[#1047c7] text-white text-xs gap-1.5 font-semibold"
             >
               <Printer className="h-3.5 w-3.5" />
-              Imprimer l&apos;étiquette ({labelQty})
+              طبع الإتيكيتات (<span className="tabular-nums">{labelQty}</span>)
             </Button>
 
             <Button
@@ -565,12 +585,12 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               variant="outline"
               onClick={() => {
                 const newCode = `${Math.floor(100000000000 + Math.random() * 900000000000)}`;
-                toast.success(`Nouveau code 128 généré : ${newCode}`);
+                toast.success(`صاوبنا كود بار جديد: ${newCode}`);
               }}
               className="h-9 rounded-xl text-xs gap-1.5"
             >
               <BarcodeIcon className="h-3.5 w-3.5 text-slate-500" />
-              Régénérer
+              صاوب كود جديد
             </Button>
           </div>
         </Card>
@@ -582,15 +602,15 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           <TabsList className="mb-4">
             <TabsTrigger value="stock-history" className="gap-2">
               <Boxes className="h-3.5 w-3.5" />
-              <span>Historique du stock</span>
+              <span>حركات الستوك</span>
             </TabsTrigger>
             <TabsTrigger value="sales-history" className="gap-2">
               <TrendingUp className="h-3.5 w-3.5" />
-              <span>Historique des ventes</span>
+              <span>البيعات</span>
             </TabsTrigger>
             <TabsTrigger value="accessories" className="gap-2">
               <ShoppingCart className="h-3.5 w-3.5" />
-              <span>Accessoires associés</span>
+              <span>أكسيسوار معاها</span>
             </TabsTrigger>
           </TabsList>
 
@@ -599,16 +619,17 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <h3 className="text-sm font-bold text-[#111B35] dark:text-white">
-                  Mouvements de stock pour ce produit
+                  كل اللي وقع لهاد السلعة ف الستوك
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Journal des réceptions fournisseurs, ventes caisse POS et ajustements.
+                  السلعة اللي دخلات من الفورنيسور، اللي تباعات ف الكيس، واللي
+                  صحّحتي بيدك.
                 </p>
               </div>
 
               <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl dark:bg-slate-800 dark:text-slate-300">
                 <Clock className="h-3.5 w-3.5 text-slate-400" />
-                <span>30 derniers jours</span>
+                <span>آخر 30 يوم</span>
               </div>
             </div>
 
@@ -616,18 +637,18 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
               <table className="w-full text-xs">
                 <thead className="bg-slate-50 text-slate-500 border-b border-slate-100 dark:bg-slate-900/50 dark:border-slate-800">
                   <tr>
-                    <th className="py-2.5 px-3 text-left font-semibold">Date</th>
-                    <th className="py-2.5 px-3 text-left font-semibold">Type de mouvement</th>
-                    <th className="py-2.5 px-3 text-center font-semibold">Quantité</th>
-                    <th className="py-2.5 px-3 text-center font-semibold">Stock après</th>
-                    <th className="py-2.5 px-3 text-left font-semibold">Référence</th>
-                    <th className="py-2.5 px-3 text-left font-semibold">Utilisateur</th>
+                    <th className="py-2.5 px-3 text-start font-semibold">التاريخ</th>
+                    <th className="py-2.5 px-3 text-start font-semibold">شنو وقع</th>
+                    <th className="py-2.5 px-3 text-center font-semibold">شحال</th>
+                    <th className="py-2.5 px-3 text-center font-semibold">بقا</th>
+                    <th className="py-2.5 px-3 text-start font-semibold">الرقم</th>
+                    <th className="py-2.5 px-3 text-start font-semibold">شكون دارها</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {movements.map((m) => (
                     <tr key={m.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                      <td className="py-2.5 px-3 font-medium text-slate-700 dark:text-slate-300">
+                      <td className="py-2.5 px-3 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
                         {m.date}
                       </td>
                       <td className="py-2.5 px-3">
@@ -644,19 +665,19 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                       </td>
                       <td
                         className={cn(
-                          "py-2.5 px-3 text-center font-mono font-bold",
+                          "py-2.5 px-3 text-center font-mono tabular-nums font-bold",
                           m.quantity > 0 ? "text-emerald-600" : "text-red-600"
                         )}
                       >
                         {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-800 dark:text-slate-200">
+                      <td className="py-2.5 px-3 text-center font-mono tabular-nums font-bold text-slate-800 dark:text-slate-200">
                         {m.stockAfter}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-slate-500">
+                      <td dir="ltr" className="py-2.5 px-3 text-start font-mono text-slate-500">
                         {m.reference}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                      <td dir="auto" className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
                         {m.user}
                       </td>
                     </tr>
@@ -670,23 +691,24 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           <TabsContent value="sales-history" className="space-y-3">
             <div className="space-y-0.5">
               <h3 className="text-sm font-bold text-[#111B35] dark:text-white">
-                Historique des transactions
+                البيعات ديال هاد السلعة
               </h3>
               <p className="text-xs text-slate-400">
-                Liste des tickets de caisse POS et factures comprenant cet article.
+                كل التشيكيات والفاكتورات اللي فيهم هاد السلعة.
               </p>
             </div>
 
             <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-2 dark:border-slate-800">
               <ShoppingCart className="h-8 w-8 text-slate-300 mx-auto" />
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Transactions de caisse synchronisées
+                البيعات مربوطين مع الكيس
               </p>
               <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                Ce produit a été enregistré dans 18 ventes ce mois-ci. Les détails complets des tickets sont disponibles dans le module Ventes.
+                كل مرة تتباع هاد السلعة ف الكيس كتقيّد هنا بوحدها. باش تشوف
+                التشيكي كامل، سير لصفحة البيعات.
               </p>
               <Button asChild variant="outline" size="sm" className="rounded-xl text-xs mt-2">
-                <Link href="/sales">Consulter le journal des ventes</Link>
+                <Link href="/sales">شوف البيعات</Link>
               </Button>
             </div>
           </TabsContent>
@@ -695,10 +717,10 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
           <TabsContent value="accessories" className="space-y-4">
             <div className="space-y-0.5">
               <h3 className="text-sm font-bold text-[#111B35] dark:text-white">
-                Accessoires compatibles souvent achetés ensemble
+                أكسيسوار اللي كيمشي معاها
               </h3>
               <p className="text-xs text-slate-400">
-                Suggestions de vente croisée (cross-selling) pour la caisse POS.
+                اقترحهم على الكليان ملي كيشري هاد السلعة — كتزيد ليك ف البيع.
               </p>
             </div>
 
@@ -722,13 +744,17 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                       />
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-semibold text-[#111B35] truncate dark:text-white">
+                      <span
+                        dir="auto"
+                        className="text-xs font-semibold text-[#111B35] truncate dark:text-white"
+                      >
                         {acc.name}
                       </span>
                       <span className="text-[10px] text-slate-400 font-mono">
-                        {acc.sku} • Stock : {acc.quantity}
+                        <span dir="ltr">{acc.sku}</span> • كاين{" "}
+                        <span className="tabular-nums">{acc.quantity}</span>
                       </span>
-                      <span className="text-xs font-extrabold text-[#155DFC] mt-0.5">
+                      <span className="text-xs font-extrabold tabular-nums whitespace-nowrap text-[#155DFC] mt-0.5">
                         {formatCurrency(acc.salePrice)}
                       </span>
                     </div>
@@ -739,7 +765,7 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
                     variant="outline"
                     size="icon-sm"
                     className="h-8 w-8 rounded-lg shrink-0"
-                    title="Voir l'accessoire"
+                    title="شوف الأكسيسوار"
                   >
                     <Link href={`/products/${acc.id}`}>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -752,34 +778,35 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
         </Tabs>
       </Card>
 
-      {/* Barcode Print Modal */}
+      {/* نافذة طباعة الإتيكيتات */}
       <BarcodePrintModal
         product={product}
         open={printModalOpen}
         onOpenChange={setPrintModalOpen}
       />
 
-      {/* Delete Confirmation Modal */}
+      {/* تأكيد المسح */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la suppression du produit</AlertDialogTitle>
+            <AlertDialogTitle>واش بصح بغيتي تمسح هاد السلعة؟</AlertDialogTitle>
             <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer définitivement la fiche de{" "}
-              <strong className="text-slate-900 dark:text-white">
+              غادي نمسحو دوسي{" "}
+              <strong dir="auto" className="text-slate-900 dark:text-white">
                 &ldquo;{product.name}&rdquo;
               </strong>{" "}
-              (SKU: {product.sku}) ?
+              (الكود: <span dir="ltr">{product.sku}</span>) نهائيا.
               <br />
               <span className="text-[11px] text-amber-600 block mt-2">
-                * Note démo : cette action supprime l&apos;élément en mémoire pour cette session uniquement.
+                * ف النسخة التجريبية: كتمسح غير من الذاكرة — ملي تعاود تحمّل
+                التطبيق كترجع.
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>سمح</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete}>
-              Supprimer le produit
+              إيه، مسحها
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

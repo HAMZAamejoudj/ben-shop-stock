@@ -42,7 +42,7 @@ export function MovementDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent dir="rtl" className="max-w-xl">
         <DialogHeader>
           <div className="flex items-center justify-between pr-4">
             <div className="flex items-center gap-2">

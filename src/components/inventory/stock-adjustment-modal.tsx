@@ -95,7 +95,7 @@ export function StockAdjustmentModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent dir="rtl" className="max-w-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-indigo-600">

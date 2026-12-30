@@ -48,7 +48,7 @@ export function BarcodePrintModal({
           </div>
           ${
             showPrice
-              ? `<div class="price-row"><span>Prix Public TTC :</span> <strong>${product.salePrice.toLocaleString(
+              ? `<div class="price-row"><span>الثمن:</span> <strong>${product.salePrice.toLocaleString(
                   "fr-FR"
                 )} DH</strong></div>`
               : ""
@@ -155,7 +155,7 @@ export function BarcodePrintModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl rounded-2xl p-6">
+      <DialogContent dir="rtl" className="max-w-xl rounded-2xl p-6">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="h-9 w-9 rounded-xl bg-blue-50 text-[#155DFC] flex items-center justify-center dark:bg-blue-950/60 dark:text-blue-400">
@@ -163,10 +163,11 @@ export function BarcodePrintModal({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-[#111B35] dark:text-white">
-                Imprimer des étiquettes code-barres
+                طبع إتيكيتات بالكود بار
               </DialogTitle>
               <p className="text-xs text-slate-500">
-                Générez des étiquettes autocollantes pour imprimante thermique.
+                إتيكيتات لاصقة كتطبعهم بالإمبريمانت التيرميك وكتلصقهم على
+                السلعة.
               </p>
             </div>
           </div>
@@ -176,7 +177,7 @@ export function BarcodePrintModal({
           {/* Settings Column */}
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="size">Format d&apos;étiquette</Label>
+              <Label htmlFor="size">قياس الإتيكيت</Label>
               <Select
                 value={labelSize}
                 onValueChange={(val) => setLabelSize(val as LabelSize)}
@@ -185,15 +186,15 @@ export function BarcodePrintModal({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="58x40">Standard (58 × 40 mm)</SelectItem>
-                  <SelectItem value="50x30">Compact (50 × 30 mm)</SelectItem>
-                  <SelectItem value="40x30">Mini (40 × 30 mm)</SelectItem>
+                  <SelectItem value="58x40">العادي (58 × 40 mm)</SelectItem>
+                  <SelectItem value="50x30">صغير (50 × 30 mm)</SelectItem>
+                  <SelectItem value="40x30">صغير بزاف (40 × 30 mm)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label>Quantité d&apos;étiquettes</Label>
+              <Label>شحال من إتيكيت</Label>
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
@@ -212,7 +213,8 @@ export function BarcodePrintModal({
                   onChange={(e) =>
                     setQuantity(Math.max(1, parseInt(e.target.value) || 1))
                   }
-                  className="h-9 w-20 rounded-lg border border-slate-200 text-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC] dark:border-slate-800 dark:bg-slate-900"
+                  dir="ltr"
+                  className="h-9 w-20 rounded-lg border border-slate-200 text-center font-bold tabular-nums text-sm focus:outline-none focus:ring-2 focus:ring-[#155DFC] dark:border-slate-800 dark:bg-slate-900"
                 />
                 <Button
                   type="button"
@@ -228,9 +230,9 @@ export function BarcodePrintModal({
 
             <div className="flex items-center justify-between rounded-xl border border-slate-200 p-3 dark:border-slate-800">
               <div className="space-y-0.5">
-                <Label className="cursor-pointer">Afficher le prix public</Label>
+                <Label className="cursor-pointer">ورّي الثمن</Label>
                 <p className="text-[11px] text-slate-400">
-                  Inclure le montant en Dirham Marocain
+                  يكتب الثمن بالدرهم على الإتيكيت
                 </p>
               </div>
               <Switch
@@ -242,7 +244,7 @@ export function BarcodePrintModal({
             <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 border border-slate-100 flex items-center gap-2 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400">
               <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" />
               <span>
-                Code 128 scannable avec toutes douchettes & terminaux POS.
+                كود 128 — كتقراه أي دوشيت وأي كيس.
               </span>
             </div>
           </div>
@@ -251,7 +253,7 @@ export function BarcodePrintModal({
           <div className="flex flex-col items-center justify-center p-4 bg-slate-100/70 rounded-2xl border border-slate-200/80 dark:bg-slate-900/50 dark:border-slate-800">
             <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <BarcodeIcon className="h-3.5 w-3.5 text-[#155DFC]" />
-              Aperçu en temps réel
+              هكذا غادي تخرج
             </span>
             <div className="scale-95 transition-transform">
               <BarcodeLabel
@@ -273,7 +275,7 @@ export function BarcodePrintModal({
             onClick={() => onOpenChange(false)}
             className="rounded-xl"
           >
-            Fermer
+            سد
           </Button>
           <Button
             type="button"
@@ -281,7 +283,8 @@ export function BarcodePrintModal({
             className="rounded-xl bg-[#155DFC] hover:bg-[#1047c7] gap-2"
           >
             <Printer className="h-4 w-4" />
-            Lancer l&apos;impression ({quantity} étiquette{quantity > 1 ? "s" : ""})
+            طبع (<span className="tabular-nums">{quantity}</span>{" "}
+            {quantity > 1 ? "إتيكيتات" : "إتيكيت"})
           </Button>
         </DialogFooter>
       </DialogContent>

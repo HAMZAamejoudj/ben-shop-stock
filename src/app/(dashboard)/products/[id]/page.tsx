@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `Fiche produit ${resolved.id} | Ben Alla Info Management`,
+    title: `دوسي السلعة ${resolved.id} | Ben Alla Info`,
   };
 }
 
@@ -25,14 +25,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer>
+        <PageContainer dir="rtl">
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-            Chargement de la fiche produit...
+            كنحلّو دوسي السلعة…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer>
+      <PageContainer dir="rtl">
         <ProductDetailView productId={resolved.id} />
       </PageContainer>
     </Suspense>

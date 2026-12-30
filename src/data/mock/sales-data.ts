@@ -6,7 +6,7 @@ export const INITIAL_CUSTOMERS: Customer[] = [
     name: "Youssef Amrani",
     phone: "+212 661 234 567",
     email: "youssef.amrani@gmail.com",
-    notes: "Client régulier - Facturation entreprise SARL",
+    notes: "كليان ديما كيجي — الفاكتورة باسم الشركة SARL",
     createdAt: "2025-01-10T10:00:00Z",
   },
   {
@@ -14,7 +14,7 @@ export const INITIAL_CUSTOMERS: Customer[] = [
     name: "Fatima-Zahra El Mansouri",
     phone: "+212 662 987 654",
     email: "fz.mansouri@outlook.com",
-    notes: "Achat gaming et bureautique",
+    notes: "كتشري حوايج ديال الݣيمينݣ والبيرو",
     createdAt: "2025-01-15T14:30:00Z",
   },
   {
@@ -22,7 +22,7 @@ export const INITIAL_CUSTOMERS: Customer[] = [
     name: "Karim Benjelloun",
     phone: "+212 663 456 789",
     email: "k.benjelloun@gmail.com",
-    notes: "Graphiste freelance",
+    notes: "ݣرافيست خدام بوحدو",
     createdAt: "2025-01-18T16:00:00Z",
   },
   {
@@ -86,7 +86,7 @@ export const INITIAL_SALES: Sale[] = [
     },
     inventoryMovementId: "mov-sale-0018",
     status: "completed",
-    notes: "Règlement par carte bancaire validé au TPE",
+    notes: "خلّص بالكارط البانكير على TPE",
   },
   {
     id: "VTE-2025-0017",

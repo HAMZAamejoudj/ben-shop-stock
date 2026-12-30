@@ -143,9 +143,9 @@ export function CustomersView() {
     if (!pendingDelete) return;
     const result = deleteCustomer(pendingDelete.id);
     if (result.success) {
-      toast.success(`${pendingDelete.name} retiré du fichier clients.`);
+      toast.success(`${pendingDelete.name} تمسح من دفتر الكليان.`);
     } else {
-      toast.error(result.error ?? "Suppression impossible.");
+      toast.error(result.error ?? "ما قدرناش نمسحوه.");
     }
     setPendingDelete(null);
   };
@@ -158,11 +158,11 @@ export function CustomersView() {
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
             <Users className="h-7 w-7 text-[#155DFC]" />
-            Mes clients
+            الكليان ديالي
           </h1>
           <p className="mt-1.5 text-base text-slate-600">
-            Qui achète chez vous, qui a un appareil à l&apos;atelier, et qui doit
-            encore de l&apos;argent.
+            شكون كيشري عندك، شكون خلّا شي حاجة ف لاتولي، وشكون باقي خاصو
+            يخلّصك.
           </p>
         </div>
 
@@ -174,50 +174,53 @@ export function CustomersView() {
           className="h-12 gap-2 rounded-xl bg-[#155DFC] text-sm font-semibold text-white hover:bg-[#1150DC]"
         >
           <Plus className="h-4 w-4" />
-          Nouveau client
+          زيد كليان جديد
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <SummaryCard label="Clients enregistrés" value={String(customers.length)} />
-        <SummaryCard label="Appareils à l'atelier" value={String(
+        <SummaryCard label="الكليان اللي مسجّلين" value={String(customers.length)} />
+        <SummaryCard label="حوايج ف لاتولي" value={String(
           [...stats.values()].reduce((n, s) => n + s.openRepairs, 0)
         )} />
         <SummaryCard
-          label="Reste à encaisser"
+          label="باقي خاصنا ناخدو"
           value={formatCurrency(totalOwed, { showDecimals: false })}
           tone={totalOwed > 0 ? "warn" : "ok"}
         />
       </div>
 
-      {/* Filters */}
+      {/* الفيلتر */}
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap gap-2">
           <FilterChip active={filter === "all"} onClick={() => setFilter("all")} count={counts.all}>
-            Tous les clients
+            كل الكليان
           </FilterChip>
           <FilterChip active={filter === "buyers"} onClick={() => setFilter("buyers")} count={counts.buyers}>
-            Ont déjà acheté
+            شراو شي حاجة
           </FilterChip>
           <FilterChip active={filter === "repairs"} onClick={() => setFilter("repairs")} count={counts.repairs}>
-            Ont une réparation
+            عندهم ريباراسيون
           </FilterChip>
           <FilterChip active={filter === "owing"} onClick={() => setFilter("owing")} count={counts.owing} tone="warn">
-            Doivent de l&apos;argent
+            خاصهم يخلّصو
           </FilterChip>
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Nom, téléphone, email, ville..."
-            className="h-12 pl-10"
+            placeholder="السمية، التيليفون، الإيميل ولا المدينة…"
+            className="h-12 ps-10"
           />
         </div>
 
-        <p className="text-sm text-slate-600">{visible.length} client(s) affiché(s)</p>
+        <p className="text-sm text-slate-600">
+          كاينين <span className="tabular-nums">{visible.length}</span> ديال
+          الكليان
+        </p>
       </div>
 
       <div className="space-y-3">
@@ -249,20 +252,28 @@ export function CustomersView() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-lg font-bold text-[#111B35]">{customer.name}</p>
+                      <p dir="auto" className="text-lg font-bold text-[#111B35]">{customer.name}</p>
                       {isCompany && (
                         <span className="rounded-lg bg-indigo-100 px-2 py-0.5 text-sm font-semibold text-indigo-800">
-                          Entreprise
+                          شركة
                         </span>
                       )}
                       {(entry?.openRepairs ?? 0) > 0 && (
                         <span className="rounded-lg bg-blue-100 px-2 py-0.5 text-sm font-semibold text-blue-800">
-                          {entry?.openRepairs} à l&apos;atelier
+                          <span className="tabular-nums">
+                            {entry?.openRepairs}
+                          </span>{" "}
+                          ف لاتولي
                         </span>
                       )}
                       {(entry?.owed ?? 0) > 0 && (
                         <span className="rounded-lg bg-rose-100 px-2 py-0.5 text-sm font-semibold text-rose-800">
-                          Doit {formatCurrency(entry?.owed ?? 0, { showDecimals: false })}
+                          خاصو يخلّص{" "}
+                          <span className="tabular-nums">
+                            {formatCurrency(entry?.owed ?? 0, {
+                              showDecimals: false,
+                            })}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -273,24 +284,27 @@ export function CustomersView() {
                         className="inline-flex items-center gap-1.5 font-medium text-[#155DFC] hover:underline"
                       >
                         <Phone className="h-3.5 w-3.5" />
-                        {customer.phone}
+                        <span dir="ltr">{customer.phone}</span>
                       </a>
                       {customer.email && (
                         <span className="inline-flex min-w-0 items-center gap-1.5">
                           <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                          <span className="truncate">{customer.email}</span>
+                          <span className="truncate" dir="ltr">{customer.email}</span>
                         </span>
                       )}
                       {customer.city && (
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                           <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                          {customer.city}
+                          <span dir="auto">{customer.city}</span>
                         </span>
                       )}
                     </div>
 
                     {customer.notes && (
-                      <p className="mt-2 text-sm italic text-slate-500">
+                      <p
+                        dir="auto"
+                        className="mt-2 text-sm italic text-slate-500"
+                      >
                         {customer.notes}
                       </p>
                     )}
@@ -298,26 +312,26 @@ export function CustomersView() {
                     <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-slate-100 pt-3.5 sm:grid-cols-4">
                       <Stat
                         icon={ShoppingBag}
-                        label="Achats"
+                        label="شحال من مرة شرا"
                         value={String(entry?.purchases ?? 0)}
                       />
                       <Stat
-                        label="Total dépensé"
+                        label="شحال صرف عندك"
                         value={formatCurrency(entry?.spent ?? 0, {
                           showDecimals: false,
                         })}
                       />
                       <Stat
                         icon={Wrench}
-                        label="Réparations"
+                        label="الريباراسيون"
                         value={String(entry?.repairs ?? 0)}
                       />
                       <Stat
-                        label="Dernier achat"
+                        label="آخر مرة شرا"
                         value={
                           entry?.lastPurchase
                             ? formatDate(entry.lastPurchase, "short")
-                            : "Jamais"
+                            : "حتى مرة"
                         }
                       />
                     </dl>
@@ -348,7 +362,7 @@ export function CustomersView() {
                     }}
                   >
                     <Pencil className="h-4 w-4 text-slate-600" />
-                    Modifier
+                    بدّل
                   </Button>
                   <Button
                     variant="outline"
@@ -356,7 +370,7 @@ export function CustomersView() {
                     onClick={() => setPendingDelete(customer)}
                   >
                     <Trash2 className="h-4 w-4 text-rose-600" />
-                    Supprimer
+                    مسح
                   </Button>
                 </div>
               </div>
@@ -369,10 +383,10 @@ export function CustomersView() {
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
           <Users className="mx-auto h-8 w-8 text-slate-300" />
           <p className="mt-3 text-base font-semibold text-slate-700">
-            Aucun client ne correspond
+            ما لقينا حتى كليان
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Changez le filtre ou la recherche.
+            بدّل الفيلتر ولا اللي كتقلّب عليه.
           </p>
         </div>
       )}
@@ -387,23 +401,23 @@ export function CustomersView() {
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => !open && setPendingDelete(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Retirer {pendingDelete?.name} du fichier clients ?
+              واش نمسحو {pendingDelete?.name} من دفتر الكليان؟
             </AlertDialogTitle>
             <AlertDialogDescription>
-              La fiche sera supprimée définitivement. Si des ventes sont
-              enregistrées à ce nom, la suppression sera refusée.
+              الدوسي غادي يتمسح نهائيا وما يمكنش نرجعوه. إلا كانو شي بيعات
+              مسجّلين باسمو، ما غاديش نخلّيوك تمسحو.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>سمح</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              Supprimer
+              إيه، مسحو
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -38,7 +38,7 @@ export function CheckoutSuccessDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md text-center p-6">
+      <DialogContent dir="rtl" className="max-w-md text-center p-6">
         <DialogHeader className="items-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-2 ring-8 ring-emerald-50">
             <CheckCircle2 className="h-10 w-10" />

@@ -126,7 +126,7 @@ export function StockBarcodeScanner() {
   return (
     <>
       <Dialog open={scannerOpen} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-w-xl p-0 overflow-hidden">
+        <DialogContent dir="rtl" className="max-w-xl p-0 overflow-hidden">
           {/* Header */}
           <div className="bg-slate-900 text-white p-5">
             <div className="flex items-center gap-2.5">
