@@ -14,6 +14,8 @@ import {
   ArrowUpDown,
   Barcode,
   RotateCcw,
+  LayoutGrid,
+  List,
   AlertTriangle,
   Download,
 } from "lucide-react";
@@ -58,6 +60,7 @@ import { cn } from "@/lib/utils";
 import { useProductsStore } from "@/stores/products-store";
 import { PRODUCT_CATEGORIES, PRODUCT_BRANDS } from "@/data/mock/products-data";
 import { BarcodePrintModal } from "./barcode-print-modal";
+import { ProductCardGrid } from "./product-card-grid";
 import type { Product } from "@/types/product";
 
 export function ProductsTable() {
@@ -88,9 +91,12 @@ export function ProductsTable() {
 
   // Pagination
   const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(10);
+  const [pageSize, setPageSize] = React.useState(20);
 
   // Modals state
+  /** Cards read better on a phone; the table is for comparing many rows. */
+  const [view, setView] = React.useState<"cards" | "list">("cards");
+
   const [printProduct, setPrintProduct] = React.useState<Product | null>(null);
   const [deleteCandidate, setDeleteCandidate] = React.useState<Product | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
@@ -241,9 +247,9 @@ export function ProductsTable() {
   return (
     <div className="space-y-4">
       {/* Filter and Search Bar */}
-      <div className="rounded-2xl border border-[#E8EEF5] bg-white p-4 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528] flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[#E8EEF5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 dark:border-[#1A2E54] dark:bg-[#0B1528]">
         {/* Search */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative min-w-[240px] flex-1 basis-64 md:max-w-md">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
             value={searchQuery}
@@ -319,6 +325,38 @@ export function ProductsTable() {
             </SelectContent>
           </Select>
 
+          {/* Cards or table */}
+          <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 dark:border-[#1A2E54] dark:bg-slate-900/40">
+            <button
+              type="button"
+              onClick={() => setView("cards")}
+              aria-pressed={view === "cards"}
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+                view === "cards"
+                  ? "bg-white text-[#155DFC] shadow-xs dark:bg-slate-800"
+                  : "text-slate-500 hover:text-slate-800"
+              )}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              <span className="hidden sm:inline">Cartes</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("list")}
+              aria-pressed={view === "list"}
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+                view === "list"
+                  ? "bg-white text-[#155DFC] shadow-xs dark:bg-slate-800"
+                  : "text-slate-500 hover:text-slate-800"
+              )}
+            >
+              <List className="h-4 w-4" />
+              <span className="hidden sm:inline">Liste</span>
+            </button>
+          </div>
+
           {/* Reset Filters */}
           {(searchQuery ||
             selectedCategory !== "all" ||
@@ -387,8 +425,20 @@ export function ProductsTable() {
         </div>
       )}
 
-      {/* Main Table Card */}
-      <div className="rounded-2xl border border-[#E8EEF5] bg-white shadow-xs overflow-hidden dark:border-[#1A2E54] dark:bg-[#0B1528]">
+      {view === "cards" && (
+        <ProductCardGrid
+          products={paginatedProducts}
+          selectedIds={selectedIds}
+          onToggleSelect={toggleRowSelection}
+          onPrintLabel={setPrintProduct}
+          onDuplicate={(product) => handleDuplicate(product.id)}
+          onDelete={setDeleteCandidate}
+        />
+      )}
+
+      {/* Main Table Card — the pagination bar is shared by both views. */}
+      <div className="overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
+        {view === "list" && (
         <Table>
           <TableHeader className="bg-slate-50/75 dark:bg-slate-900/50">
             <TableRow>
@@ -669,6 +719,7 @@ export function ProductsTable() {
             )}
           </TableBody>
         </Table>
+        )}
 
         {/* Pagination Footer */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/30">
@@ -692,7 +743,7 @@ export function ProductsTable() {
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <span>Lignes :</span>
+              <span>{view === "cards" ? "Par page :" : "Lignes :"}</span>
               <Select
                 value={String(pageSize)}
                 onValueChange={(val) => {
@@ -704,10 +755,10 @@ export function ProductsTable() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="5">5</SelectItem>
                   <SelectItem value="10">10</SelectItem>
-                  <SelectItem value="25">25</SelectItem>
-                  <SelectItem value="50">50</SelectItem>
+                  <SelectItem value="20">20</SelectItem>
+                  <SelectItem value="40">40</SelectItem>
+                  <SelectItem value="100">100</SelectItem>
                 </SelectContent>
               </Select>
             </div>
