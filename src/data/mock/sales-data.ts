@@ -1,45 +1,5 @@
-import type { Customer, Sale } from "@/types/sales";
-
-export const INITIAL_CUSTOMERS: Customer[] = [
-  {
-    id: "cust-001",
-    name: "Youssef Amrani",
-    phone: "+212 661 234 567",
-    email: "youssef.amrani@gmail.com",
-    notes: "كليان ديما كيجي — الفاكتورة باسم الشركة SARL",
-    createdAt: "2025-01-10T10:00:00Z",
-  },
-  {
-    id: "cust-002",
-    name: "Fatima-Zahra El Mansouri",
-    phone: "+212 662 987 654",
-    email: "fz.mansouri@outlook.com",
-    notes: "كتشري حوايج ديال الݣيمينݣ والبيرو",
-    createdAt: "2025-01-15T14:30:00Z",
-  },
-  {
-    id: "cust-003",
-    name: "Karim Benjelloun",
-    phone: "+212 663 456 789",
-    email: "k.benjelloun@gmail.com",
-    notes: "ݣرافيست خدام بوحدو",
-    createdAt: "2025-01-18T16:00:00Z",
-  },
-  {
-    id: "cust-004",
-    name: "Mehdi Tazi",
-    phone: "+212 664 112 233",
-    email: "mehdi.tazi@tech.ma",
-    createdAt: "2025-01-22T09:15:00Z",
-  },
-  {
-    id: "cust-005",
-    name: "Salma Berrada",
-    phone: "+212 665 998 877",
-    email: "salma.berrada@yahoo.fr",
-    createdAt: "2025-01-25T11:45:00Z",
-  },
-];
+import type { Sale } from "@/types/sales";
+export { INITIAL_CUSTOMERS } from "./customers-data";
 
 export const INITIAL_SALES: Sale[] = [
   {
@@ -64,6 +24,7 @@ export const INITIAL_SALES: Sale[] = [
         quantity: 1,
         unitPriceTTC: 949.0, // demo reference price
         unitPriceHT: 790.83,
+        unitCostHT: 672.0,
         vatRate: 20,
         discountAmount: 50.0,
         totalHT: 749.17,
@@ -107,6 +68,7 @@ export const INITIAL_SALES: Sale[] = [
         quantity: 1,
         unitPriceTTC: 699.0,
         unitPriceHT: 582.5,
+        unitCostHT: 497.0,
         vatRate: 20,
         discountAmount: 0,
         totalHT: 582.5,
@@ -152,6 +114,7 @@ export const INITIAL_SALES: Sale[] = [
         quantity: 1,
         unitPriceTTC: 79.9,
         unitPriceHT: 66.58,
+        unitCostHT: 46.0,
         vatRate: 20,
         discountAmount: 0,
         totalHT: 66.58,
@@ -168,6 +131,7 @@ export const INITIAL_SALES: Sale[] = [
         quantity: 2,
         unitPriceTTC: 25.8,
         unitPriceHT: 21.5,
+        unitCostHT: 12.5,
         vatRate: 20,
         discountAmount: 2.58,
         totalHT: 40.85,
@@ -211,6 +175,7 @@ export const INITIAL_SALES: Sale[] = [
         quantity: 1,
         unitPriceTTC: 349.0,
         unitPriceHT: 290.83,
+        unitCostHT: 243.0,
         vatRate: 20,
         discountAmount: 0,
         totalHT: 290.83,

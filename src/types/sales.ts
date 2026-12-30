@@ -70,6 +70,12 @@ export interface SaleItemSnapshot {
   quantity: number;
   unitPriceTTC: number;
   unitPriceHT: number;
+  /**
+   * ثمن الشرا ديال الوحدة ف اللحظة ديال البيع.
+   * بلا هادا، الهامش كيتحسب بثمن الشرا ديال دابا — وإلا تبدّل
+   * الكاطالوݣ من بعد، التقارير القديمة كيكذبو.
+   */
+  unitCostHT?: number;
   vatRate: number;
   discountAmount: number;
   totalHT: number;
