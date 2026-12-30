@@ -198,7 +198,7 @@ export function ProductForm({
   const handleGenerateBarcode = () => {
     const generated = `${Math.floor(100000000000 + Math.random() * 900000000000)}`;
     setBarcode(generated);
-    toast.success("Code-barres interne Code 128 généré avec succès.");
+    toast.success("صاوبنا ليك كود بار جديد خاص بالمحل.");
   };
 
   const handleGenerateSku = () => {
@@ -216,7 +216,7 @@ export function ProductForm({
       const newUrls: string[] = [];
       Array.from(e.target.files).forEach((file) => {
         if (file.size > 10 * 1024 * 1024) {
-          toast.error(`Le fichier ${file.name} dépasse 10 Mo.`);
+          toast.error(`التصويرة ${file.name} كبيرة بزاف — الحد هو 10 Mo.`);
           return;
         }
         const url = URL.createObjectURL(file);
@@ -224,7 +224,7 @@ export function ProductForm({
       });
       if (newUrls.length > 0) {
         setImages((prev) => [...prev, ...newUrls]);
-        toast.success(`${newUrls.length} image(s) ajoutée(s) à l'aperçu.`);
+        toast.success(`زدنا ${newUrls.length} ديال التصاور.`);
       }
     }
   };
@@ -258,18 +258,18 @@ export function ProductForm({
   // Submit Handler
   const handleSubmit = (asDraft = false) => {
     if (!name.trim()) {
-      toast.error("Veuillez saisir le nom du produit.");
+      toast.error("كتب سمية السلعة عافاك.");
       return;
     }
     if (!sku.trim()) {
-      toast.error("Veuillez renseigner le SKU.");
+      toast.error("كتب الكود ديال السلعة (SKU) عافاك.");
       return;
     }
 
     // Check SKU uniqueness in demo store (excluding current if edit)
     const existing = products.find((p) => p.sku === sku && p.id !== initialProduct?.id);
     if (existing) {
-      toast.error(`Le SKU "${sku}" existe déjà pour le produit "${existing.name}".`);
+      toast.error(`الكود "${sku}" ديجا مستعمل ف "${existing.name}" — بدّلو.`);
       return;
     }
 
@@ -318,28 +318,28 @@ export function ProductForm({
 
     if (isEdit && initialProduct) {
       updateProduct(initialProduct.id, productPayload);
-      toast.success("Produit mis à jour avec succès (Session Démo).", {
-        description: "Les modifications sont actives en mémoire pour cette session.",
+      toast.success("تبدلات السلعة.", {
+        description: "⚠ باقي بلا باز دوني — التبديل كيمشي ملي تعاود تفتح التطبيق.",
       });
       router.push(`/products/${initialProduct.id}`);
     } else {
       const created = addProduct(productPayload);
-      toast.success("Produit créé et ajouté au catalogue (Session Démo).", {
-        description: "Disponible immédiatement dans votre liste de produits.",
+      toast.success("تزادت السلعة ف الكاطالوݣ.", {
+        description: "دابا كتقدر تبيعها ف الكيس. ⚠ باقي بلا باز دوني.",
       });
       router.push(`/products/${created.id}`);
     }
   };
 
   const productTypeOptions: Array<{ id: ProductType; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: "laptop", label: "Ordinateur (PC / Portable)", icon: Laptop },
-    { id: "smartphone", label: "Smartphone", icon: Smartphone },
-    { id: "tablet", label: "Tablette", icon: Tablet },
-    { id: "console", label: "Console", icon: Gamepad2 },
-    { id: "accessory", label: "Accessoire", icon: Headphones },
-    { id: "component", label: "Composant PC", icon: Cpu },
-    { id: "scooter", label: "Trottinette", icon: Bike },
-    { id: "other", label: "Autre", icon: Package },
+    { id: "laptop", label: "بيسي / بورطابل", icon: Laptop },
+    { id: "smartphone", label: "تيليفون", icon: Smartphone },
+    { id: "tablet", label: "طابليط", icon: Tablet },
+    { id: "console", label: "كونسول ديال اللعب", icon: Gamepad2 },
+    { id: "accessory", label: "أكسيسوار", icon: Headphones },
+    { id: "component", label: "قطعة ديال بيسي", icon: Cpu },
+    { id: "scooter", label: "تروتينيت", icon: Bike },
+    { id: "other", label: "حاجة أخرى", icon: Package },
   ];
 
   return (
@@ -353,16 +353,16 @@ export function ProductForm({
               className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#155DFC] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Retour au catalogue
+              رجع للسلعة
             </Link>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111B35] dark:text-white">
-            {isEdit ? "Modifier le produit" : "Ajouter un produit"}
+            {isEdit ? "بدّل ف السلعة" : "زيد سلعة جديدة"}
           </h1>
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400">
             {isEdit
-              ? `Modification de la référence ${initialProduct?.sku}`
-              : "Créez un nouveau produit dans le catalogue de Ben Alla Info (benallainfo.ma)."}
+              ? `كتبدل ف السلعة رقم ${initialProduct?.sku}`
+              : "عمّر المعلومات ديال السلعة باش تزيدها للمحل. اللي فيه ⭐ واجب، الباقي اختياري."}
           </p>
         </div>
 
@@ -372,7 +372,7 @@ export function ProductForm({
       <Card className="rounded-2xl border-[#E8EEF5] bg-white p-4 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <span className="text-xs font-bold text-slate-700 whitespace-nowrap dark:text-slate-300">
-            Type de produit :
+            أشنو هي هاد السلعة؟
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {productTypeOptions.map((opt) => {
@@ -411,7 +411,7 @@ export function ProductForm({
                   <Package className="h-4 w-4" />
                 </div>
                 <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                  Informations générales
+                  المعلومات ديال السلعة
                 </CardTitle>
               </div>
             </CardHeader>
@@ -420,11 +420,11 @@ export function ProductForm({
               {/* Product Name */}
               <div className="space-y-1.5">
                 <Label htmlFor="product-name">
-                  Nom du produit <span className="text-red-500">*</span>
+                  سمية السلعة <span className="text-red-500">⭐</span>
                 </Label>
                 <Input
                   id="product-name"
-                  placeholder="Ex. : Lenovo Legion Y540 – Core i7-9750H, 16 Go RAM, 512 Go SSD"
+                  placeholder="مثلا: Lenovo Legion Y540 – Core i7, 16 Go RAM, 512 Go SSD"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="rounded-xl font-medium"
@@ -434,7 +434,7 @@ export function ProductForm({
               {/* Internal Ref, SKU, Barcode */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="internal-ref">Référence interne</Label>
+                  <Label htmlFor="internal-ref">رقم خاص بيك (اختياري)</Label>
                   <Input
                     id="internal-ref"
                     placeholder="LEN-Y540-016"
@@ -447,14 +447,14 @@ export function ProductForm({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="sku">
-                      SKU <span className="text-red-500">*</span>
+                      الكود ديال السلعة <span className="text-red-500">⭐</span>
                     </Label>
                     <button
                       type="button"
                       onClick={handleGenerateSku}
                       className="text-[10px] text-[#155DFC] hover:underline font-semibold"
                     >
-                      Générer
+                      صاوب ليا واحد
                     </button>
                   </div>
                   <Input
@@ -468,7 +468,7 @@ export function ProductForm({
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="barcode">Code-barres</Label>
+                    <Label htmlFor="barcode">الكود بار</Label>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
@@ -476,7 +476,7 @@ export function ProductForm({
                         className="flex items-center gap-1 text-[10px] font-semibold text-[#155DFC] hover:underline"
                       >
                         <Camera className="h-3 w-3" />
-                        Scanner le carton
+                        سكاني الكارطونة
                       </button>
                       <button
                         type="button"
@@ -484,7 +484,7 @@ export function ProductForm({
                         className="flex items-center gap-1 text-[10px] font-semibold text-[#155DFC] hover:underline"
                       >
                         <BarcodeIcon className="h-3 w-3" />
-                        Générer Code 128
+                        صاوب كود بار
                       </button>
                     </div>
                   </div>
@@ -507,10 +507,10 @@ export function ProductForm({
                     onOpenChange={setCameraOpen}
                     onScan={(code) => {
                       setBarcode(code);
-                      toast.success(`Code-barres enregistré : ${code}`);
+                      toast.success(`سجلنا الكود بار: ${code}`);
                     }}
-                    title="Scanner le code du carton"
-                    description="Visez le code-barres imprimé sur l'emballage de l'article."
+                    title="سكاني الكود ديال الكارطونة"
+                    description="وجّه الكاميرا للكود بار اللي مطبوع على الكارطونة."
                   />
                 </div>
               </div>
@@ -518,7 +518,7 @@ export function ProductForm({
               {/* Brand, Category, SubCategory */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <Label>Marque</Label>
+                  <Label>الماركة</Label>
                   <Select value={brand} onValueChange={setBrand}>
                     <SelectTrigger className="rounded-xl text-xs">
                       <SelectValue />
@@ -534,7 +534,7 @@ export function ProductForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Catégorie</Label>
+                  <Label>النوع</Label>
                   <Select value={category} onValueChange={setCategory}>
                     <SelectTrigger className="rounded-xl text-xs">
                       <SelectValue />
@@ -550,11 +550,11 @@ export function ProductForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Sous-catégorie</Label>
+                  <Label>النوع الصغير</Label>
                   <Input
                     value={subCategory}
                     onChange={(e) => setSubCategory(e.target.value)}
-                    placeholder="Ex. : PC Gamer, iPhone..."
+                    placeholder="مثلا: PC Gamer، iPhone..."
                     className="rounded-xl text-xs"
                   />
                 </div>
@@ -563,7 +563,7 @@ export function ProductForm({
               {/* Status and Featured Toggle */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <div className="space-y-1.5">
-                  <Label>Statut du catalogue</Label>
+                  <Label>واش كتباع دابا؟</Label>
                   <Select
                     value={status}
                     onValueChange={(val) => setStatus(val as ProductStatus)}
@@ -572,19 +572,19 @@ export function ProductForm({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">● Actif (En vente)</SelectItem>
+                      <SelectItem value="active">● إيه، كتباع دابا</SelectItem>
                       <SelectItem value="inactive">○ Inactif (Désactivé)</SelectItem>
-                      <SelectItem value="draft">Brouillon</SelectItem>
-                      <SelectItem value="archived">Archivé</SelectItem>
+                      <SelectItem value="draft">باقي ما كملتهاش</SelectItem>
+                      <SelectItem value="archived">محبوسة، ما كتباعش</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="flex items-center justify-between rounded-xl border border-slate-200 p-3 dark:border-slate-800">
                   <div className="space-y-0.5">
-                    <Label className="cursor-pointer">Produit vedette</Label>
+                    <Label className="cursor-pointer">سلعة مهمة</Label>
                     <p className="text-[11px] text-slate-400">
-                      Mettre en avant sur la caisse POS et le site
+                      تبان ف لوّل ف الكيس
                     </p>
                   </div>
                   <Switch checked={isFeatured} onCheckedChange={setIsFeatured} />
@@ -601,16 +601,16 @@ export function ProductForm({
                   <Save className="h-4 w-4" />
                 </div>
                 <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                  Prix & commerce
+                  الأثمنة والربح
                 </CardTitle>
               </div>
             </CardHeader>
 
             <CardContent className="p-5 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="price-buy">
-                    Prix d&apos;achat (HT) <span className="text-red-500">*</span>
+                    بشحال شريتيها <span className="text-red-500">⭐</span>
                   </Label>
                   <div className="relative">
                     <Input
@@ -622,7 +622,8 @@ export function ProductForm({
                       onChange={(e) =>
                         setPurchasePrice(Math.max(0, parseFloat(e.target.value) || 0))
                       }
-                      className="rounded-xl pr-10 font-bold"
+                      dir="ltr"
+                      className="rounded-xl pr-10 text-left font-bold"
                     />
                     <span className="absolute right-3 top-2 text-xs font-semibold text-slate-400">
                       DH
@@ -632,7 +633,7 @@ export function ProductForm({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="price-sale">
-                    Prix de vente (TTC) <span className="text-red-500">*</span>
+                    بشحال كتبيعها <span className="text-red-500">⭐</span>
                   </Label>
                   <div className="relative">
                     <Input
@@ -644,7 +645,8 @@ export function ProductForm({
                       onChange={(e) =>
                         setSalePrice(Math.max(0, parseFloat(e.target.value) || 0))
                       }
-                      className="rounded-xl pr-10 font-bold text-[#155DFC]"
+                      dir="ltr"
+                      className="rounded-xl pr-10 text-left font-bold text-[#155DFC]"
                     />
                     <span className="absolute right-3 top-2 text-xs font-semibold text-[#155DFC]">
                       DH
@@ -653,21 +655,22 @@ export function ProductForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="price-promo">Prix promotionnel (TTC)</Label>
+                  <Label htmlFor="price-promo">ثمن البروومو</Label>
                   <div className="relative">
                     <Input
                       id="price-promo"
                       type="number"
                       step="1"
                       min={0}
-                      placeholder="Optionnel"
+                      placeholder="خليها خاوية إلا ما كاينش بروومو"
                       value={promotionalPrice || ""}
                       onChange={(e) =>
                         setPromotionalPrice(
                           e.target.value ? parseFloat(e.target.value) : undefined
                         )
                       }
-                      className="rounded-xl pr-10 text-emerald-600 font-bold"
+                      dir="ltr"
+                      className="rounded-xl pr-10 text-left font-bold text-emerald-600"
                     />
                     <span className="absolute right-3 top-2 text-xs font-semibold text-slate-400">
                       DH
@@ -676,7 +679,7 @@ export function ProductForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>TVA applicable</Label>
+                  <Label>الضريبة (TVA)</Label>
                   <Select
                     value={String(vatRate)}
                     onValueChange={(val) => setVatRate(parseInt(val))}
@@ -685,10 +688,10 @@ export function ProductForm({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="20">20 % (Taux normal)</SelectItem>
-                      <SelectItem value="14">14 % (Prestations)</SelectItem>
-                      <SelectItem value="10">10 % (Restauration/Hôtel)</SelectItem>
-                      <SelectItem value="0">0 % (Exonéré)</SelectItem>
+                      <SelectItem value="20">20 % (العادية)</SelectItem>
+                      <SelectItem value="14">14 % (الخدمات)</SelectItem>
+                      <SelectItem value="10">10 % (مخفضة)</SelectItem>
+                      <SelectItem value="0">0 % (معفية)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -699,21 +702,21 @@ export function ProductForm({
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="font-semibold text-emerald-900 dark:text-emerald-300">
-                    Marge brute estimée :
+                    الربح ديالك ف كل وحدة :
                   </span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">
                     {formatPercent(marginPercent, false)} ({formatCurrency(grossMarginDH)})
                   </span>
                 </div>
                 <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 hidden sm:inline">
-                  Calculée sur base HT : {formatCurrency(salePriceHT)}
+                  محسوب على ثمن البيع بلا ضريبة: {formatCurrency(salePriceHT)}
                 </span>
               </div>
 
               {/* Warranty & Supplier */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div className="space-y-1.5">
-                  <Label>Disponibilité</Label>
+                  <Label>واش كاينة؟</Label>
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="button"
@@ -725,7 +728,7 @@ export function ProductForm({
                           : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800"
                       )}
                     >
-                      En stock
+                      كاينة ف المحل
                     </button>
                     <button
                       type="button"
@@ -737,34 +740,34 @@ export function ProductForm({
                           : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800"
                       )}
                     >
-                      Sur commande
+                      كنجيبها بالكوموند
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="warranty">Garantie magasin</Label>
+                  <Label htmlFor="warranty">الݣارونتي ديال المحل</Label>
                   <Select value={warranty} onValueChange={setWarranty}>
                     <SelectTrigger className="rounded-xl text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="24 mois">24 mois (Constructeur)</SelectItem>
-                      <SelectItem value="12 mois">12 mois (Standard)</SelectItem>
-                      <SelectItem value="6 mois">6 mois (Reconditionné)</SelectItem>
-                      <SelectItem value="3 mois">3 mois (Occasion)</SelectItem>
-                      <SelectItem value="Sans garantie">Sans garantie</SelectItem>
+                      <SelectItem value="24 mois">24 شهر (ديال الشركة)</SelectItem>
+                      <SelectItem value="12 mois">12 شهر (العادية)</SelectItem>
+                      <SelectItem value="6 mois">6 شهور (مصلحة)</SelectItem>
+                      <SelectItem value="3 mois">3 شهور (مستعملة)</SelectItem>
+                      <SelectItem value="Sans garantie">بلا ݣارونتي</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="supplier">Fournisseur attitré</Label>
+                  <Label htmlFor="supplier">من عند من كتشريها</Label>
                   <Input
                     id="supplier"
                     value={supplier}
                     onChange={(e) => setSupplier(e.target.value)}
-                    placeholder="Disway, Disty, Lenovo Maroc..."
+                    placeholder="Disway، Disty، Lenovo Maroc..."
                     className="rounded-xl text-xs"
                   />
                 </div>
@@ -780,7 +783,7 @@ export function ProductForm({
                   <Package className="h-4 w-4" />
                 </div>
                 <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                  Stock & logistique
+                  الستوك وبلاصتها ف المحل
                 </CardTitle>
               </div>
             </CardHeader>
@@ -789,7 +792,7 @@ export function ProductForm({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="qty">
-                    Quantité initiale <span className="text-red-500">*</span>
+                    شحال عندك منها دابا <span className="text-red-500">⭐</span>
                   </Label>
                   <Input
                     id="qty"
@@ -805,7 +808,7 @@ export function ProductForm({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="threshold">
-                    Seuil d&apos;alerte réassort <span className="text-red-500">*</span>
+                    عيّط ليا ملي توصل ل <span className="text-red-500">⭐</span>
                   </Label>
                   <Input
                     id="threshold"
@@ -820,12 +823,12 @@ export function ProductForm({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="location">Emplacement en magasin</Label>
+                  <Label htmlFor="location">فين كاينة ف المحل</Label>
                   <Input
                     id="location"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Magasin Principal - Rayon PC-02"
+                    placeholder="مثلا: المحل الكبير — رايون PC-02"
                     className="rounded-xl text-xs"
                   />
                 </div>
@@ -834,8 +837,8 @@ export function ProductForm({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-1.5">
-                    <Label htmlFor="serial">Numéro de série / IMEI</Label>
-                    <span title="Pour smartphones et PC portables">
+                    <Label htmlFor="serial">رقم السيري / IMEI</Label>
+                    <span title="للتليفونات والبورطابلات">
                       <HelpCircle className="h-3.5 w-3.5 text-slate-400" />
                     </span>
                   </div>
@@ -843,13 +846,13 @@ export function ProductForm({
                     id="serial"
                     value={serialNumber}
                     onChange={(e) => setSerialNumber(e.target.value)}
-                    placeholder="Ex. : PF1Z8K3N9012 ou IMEI 357..."
+                    placeholder="مثلا: PF1Z8K3N9012 ولا IMEI 357..."
                     className="rounded-xl font-mono text-xs"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Mode d&apos;inventaire</Label>
+                  <Label>كيفاش كتحسبها</Label>
                   <Select
                     value={trackingMode}
                     onValueChange={(val) => setTrackingMode(val as "quantity" | "serial")}
@@ -859,10 +862,10 @@ export function ProductForm({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="serial">
-                        Suivi unitaire par N° de série / IMEI
+                        كل وحدة بالرقم ديالها (IMEI)
                       </SelectItem>
                       <SelectItem value="quantity">
-                        Suivi global par quantité (Accessoires)
+                        غير بالعدد (أكسيسوار)
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -879,7 +882,7 @@ export function ProductForm({
                   <Upload className="h-4 w-4" />
                 </div>
                 <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                  Médias & visuels
+                  التصاور
                 </CardTitle>
               </div>
             </CardHeader>
@@ -917,7 +920,7 @@ export function ProductForm({
               {/* Thumbnail Strip */}
               {images.length > 0 && (
                 <div className="space-y-2">
-                  <Label>Images du produit ({images.length})</Label>
+                  <Label>التصاور ديال السلعة ({images.length})</Label>
                   <div className="flex flex-wrap items-center gap-3">
                     {images.map((img, idx) => (
                       <div
@@ -946,7 +949,7 @@ export function ProductForm({
                           type="button"
                           onClick={() => handleRemoveImage(idx)}
                           className="absolute top-1 right-1 h-5 w-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Supprimer"
+                          title="مسح التصويرة"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -962,7 +965,7 @@ export function ProductForm({
                               : "bg-black/60 opacity-0 group-hover:opacity-100"
                           )}
                         >
-                          {mainImageIndex === idx ? "Principale" : "Définir principale"}
+                          {mainImageIndex === idx ? "الرئيسية" : "دير هادي الرئيسية"}
                         </button>
                       </div>
                     ))}
@@ -984,30 +987,30 @@ export function ProductForm({
           <Card className="rounded-2xl border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
             <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                Description & caractéristiques
+                الشرح والمواصفات
               </CardTitle>
             </CardHeader>
 
             <CardContent className="p-5 space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="short-desc">Description courte (accroche)</Label>
+                <Label htmlFor="short-desc">شرح قصير</Label>
                 <Input
                   id="short-desc"
                   value={shortDescription}
                   onChange={(e) => setShortDescription(e.target.value)}
-                  placeholder="Résumé en une phrase pour la caisse POS et les tickets..."
+                  placeholder="جملة وحدة كتبان ف الكيس وف التشيكي..."
                   className="rounded-xl text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="full-desc">Description détaillée</Label>
+                <Label htmlFor="full-desc">الشرح الكامل</Label>
                 <Textarea
                   id="full-desc"
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Rédigez la fiche commerciale complète du produit..."
+                  placeholder="كتب كلشي على السلعة: شنو فيها، لمن صالحة..."
                   className="rounded-xl text-xs leading-relaxed font-sans"
                 />
               </div>
@@ -1023,7 +1026,7 @@ export function ProductForm({
                     <Cpu className="h-4 w-4" />
                   </div>
                   <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                    Attributs techniques ({productType.toUpperCase()})
+                    المواصفات التقنية
                   </CardTitle>
                 </div>
                 <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
@@ -1037,7 +1040,7 @@ export function ProductForm({
               {(productType === "laptop" || productType === "desktop") && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Processeur (CPU)</Label>
+                    <Label>البروسيسور (CPU)</Label>
                     <Input
                       value={processor}
                       onChange={(e) => setProcessor(e.target.value)}
@@ -1047,7 +1050,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Mémoire vive (RAM)</Label>
+                    <Label>الرام (RAM)</Label>
                     <Input
                       value={ram}
                       onChange={(e) => setRam(e.target.value)}
@@ -1057,7 +1060,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Stockage (Disque)</Label>
+                    <Label>الديسك (التخزين)</Label>
                     <Input
                       value={storage}
                       onChange={(e) => setStorage(e.target.value)}
@@ -1067,7 +1070,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Carte Graphique (GPU)</Label>
+                    <Label>الكارط ݣرافيك (GPU)</Label>
                     <Input
                       value={gpu}
                       onChange={(e) => setGpu(e.target.value)}
@@ -1077,7 +1080,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Taille & Taux d&apos;écran</Label>
+                    <Label>قياس الإيكران</Label>
                     <Input
                       value={screenSize}
                       onChange={(e) => setScreenSize(e.target.value)}
@@ -1087,7 +1090,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Résolution d&apos;affichage</Label>
+                    <Label>دقة الإيكران</Label>
                     <Input
                       value={resolution}
                       onChange={(e) => setResolution(e.target.value)}
@@ -1097,7 +1100,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Système d&apos;exploitation (OS)</Label>
+                    <Label>النظام (Windows...)</Label>
                     <Input
                       value={os}
                       onChange={(e) => setOs(e.target.value)}
@@ -1107,7 +1110,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>État matériel</Label>
+                    <Label>حالة السلعة</Label>
                     <Select
                       value={condition}
                       onValueChange={(val) => setCondition(val as ItemCondition)}
@@ -1116,11 +1119,11 @@ export function ProductForm({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Neuf">Neuf sous emballage</SelectItem>
+                        <SelectItem value="Neuf">جديدة ف الكارطونة</SelectItem>
                         <SelectItem value="Reconditionné">
                           Reconditionné certifié
                         </SelectItem>
-                        <SelectItem value="Occasion">Occasion Grade A</SelectItem>
+                        <SelectItem value="Occasion">مستعملة — حالة مزيانة</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1131,7 +1134,7 @@ export function ProductForm({
               {(productType === "smartphone" || productType === "tablet") && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Capacité de stockage</Label>
+                    <Label>شحال كتخزن</Label>
                     <Input
                       value={storage}
                       onChange={(e) => setStorage(e.target.value)}
@@ -1141,17 +1144,17 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Couleur constructeur</Label>
+                    <Label>اللون</Label>
                     <Input
                       value={color}
                       onChange={(e) => setColor(e.target.value)}
-                      placeholder="Noir Sidéral, Titane Naturel, Bleu..."
+                      placeholder="كحل، أبيض، زرق..."
                       className="rounded-xl text-xs"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Santé de la batterie (%)</Label>
+                    <Label>صحة البطاري (%)</Label>
                     <Input
                       type="number"
                       min={50}
@@ -1165,7 +1168,7 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>État matériel</Label>
+                    <Label>حالة السلعة</Label>
                     <Select
                       value={condition}
                       onValueChange={(val) => setCondition(val as ItemCondition)}
@@ -1174,9 +1177,9 @@ export function ProductForm({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Neuf">Neuf sous blister</SelectItem>
-                        <SelectItem value="Reconditionné">Reconditionné</SelectItem>
-                        <SelectItem value="Occasion">Occasion</SelectItem>
+                        <SelectItem value="Neuf">جديدة مسدودة</SelectItem>
+                        <SelectItem value="Reconditionné">مصلحة ومجربة</SelectItem>
+                        <SelectItem value="Occasion">مستعملة</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1187,7 +1190,7 @@ export function ProductForm({
               {productType === "accessory" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Compatibilité</Label>
+                    <Label>مع أشنو كتخدم</Label>
                     <Input
                       value={compatibility}
                       onChange={(e) => setCompatibility(e.target.value)}
@@ -1197,11 +1200,11 @@ export function ProductForm({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Connectivité</Label>
+                    <Label>كيفاش كتوصل</Label>
                     <Input
                       value={connectivity}
                       onChange={(e) => setConnectivity(e.target.value)}
-                      placeholder="Bluetooth 5.3, USB-C, Jack 3.5mm..."
+                      placeholder="Bluetooth، USB-C، Jack 3.5mm..."
                       className="rounded-xl text-xs"
                     />
                   </div>
@@ -1212,16 +1215,16 @@ export function ProductForm({
               {productType === "component" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Détail composant</Label>
+                    <Label>تفاصيل القطعة</Label>
                     <Input
                       value={gpu || ram || processor}
                       onChange={(e) => setGpu(e.target.value)}
-                      placeholder="Fréquence, Socket, Wattage..."
+                      placeholder="الفريكونس، السوكي، الواط..."
                       className="rounded-xl text-xs"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>État</Label>
+                    <Label>الحالة</Label>
                     <Select
                       value={condition}
                       onValueChange={(val) => setCondition(val as ItemCondition)}
@@ -1230,8 +1233,8 @@ export function ProductForm({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Neuf">Neuf</SelectItem>
-                        <SelectItem value="Occasion">Occasion testée</SelectItem>
+                        <SelectItem value="Neuf">جديدة</SelectItem>
+                        <SelectItem value="Occasion">مستعملة ومجربة</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1241,9 +1244,9 @@ export function ProductForm({
               {/* Scooter or Other */}
               {(productType === "scooter" || productType === "other") && (
                 <div className="space-y-1.5">
-                  <Label>Spécifications complémentaires</Label>
+                  <Label>معلومات زايدة</Label>
                   <Input
-                    placeholder="Moteur, autonomie, voltage ou dimensions..."
+                    placeholder="الموطور، لوطونومي، الڤولطاج، القياسات..."
                     className="rounded-xl text-xs"
                   />
                 </div>
@@ -1259,7 +1262,7 @@ export function ProductForm({
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <span className="text-xs font-bold text-[#111B35] flex items-center gap-2 dark:text-white">
                 <Eye className="h-4 w-4 text-[#155DFC]" />
-                Aperçu du produit
+                كيفاش غادي تبان
               </span>
               <span
                 className={cn(
@@ -1269,7 +1272,7 @@ export function ProductForm({
                     : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400"
                 )}
               >
-                {isFormReady ? "Prêt à publier" : "Incomplet"}
+                {isFormReady ? "واجدة" : "باقي ناقصة"}
               </span>
             </div>
 
@@ -1283,7 +1286,7 @@ export function ProductForm({
                     images[0] ||
                     "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400&q=80"
                   }
-                  alt={name || "Aperçu"}
+                  alt={name || "تصويرة السلعة"}
                   className="h-full w-full object-contain p-2"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src =
@@ -1302,7 +1305,7 @@ export function ProductForm({
                   {brand} • {category} &gt; {subCategory}
                 </p>
                 <h4 className="text-sm font-bold text-[#111B35] leading-snug line-clamp-2 mt-0.5 dark:text-white">
-                  {name || "Nom du produit en attente de saisie..."}
+                  {name || "باقي ما كتبتيش السمية..."}
                 </h4>
               </div>
 
@@ -1338,11 +1341,11 @@ export function ProductForm({
                       : "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400"
                   )}
                 >
-                  {quantity > 0 ? `En stock (${quantity} unités)` : "Rupture de stock"}
+                  {quantity > 0 ? `كاين ${quantity} ف الستوك` : "سالات من الستوك"}
                 </span>
 
                 <span className="text-[10px] font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                  Garantie : {warranty}
+                  الݣارونتي: {warranty.replace("mois", "شهر")}
                 </span>
               </div>
             </div>
@@ -1350,9 +1353,9 @@ export function ProductForm({
             {/* Completeness Checklist */}
             <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <span className="text-xs font-semibold text-[#111B35] flex items-center justify-between dark:text-white">
-                <span>Vérification avant publication</span>
+                <span>شوف واش كمّلتي كلشي</span>
                 <span className="text-[10px] text-slate-400 font-normal">
-                  {Object.values(checklist).filter(Boolean).length} / 6 validés
+                  كمّلتي {Object.values(checklist).filter(Boolean).length} من 6
                 </span>
               </span>
 
@@ -1364,7 +1367,7 @@ export function ProductForm({
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Informations générales complètes</span>
+                  <span>السمية والكود والماركة</span>
                 </div>
 
                 <div
@@ -1374,7 +1377,7 @@ export function ProductForm({
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Prix et TVA configurés</span>
+                  <span>ثمن الشرا وثمن البيع</span>
                 </div>
 
                 <div
@@ -1384,7 +1387,7 @@ export function ProductForm({
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Stock et logistique renseignés</span>
+                  <span>الكمية وبلاصتها ف المحل</span>
                 </div>
 
                 <div
@@ -1394,7 +1397,7 @@ export function ProductForm({
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Au moins une image ajoutée</span>
+                  <span>تصويرة وحدة على الأقل (اختياري)</span>
                 </div>
 
                 <div
@@ -1404,7 +1407,7 @@ export function ProductForm({
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Description et caractéristiques remplies</span>
+                  <span>الشرح ديال السلعة</span>
                 </div>
 
                 <div
@@ -1414,7 +1417,7 @@ export function ProductForm({
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>Attributs techniques configurés</span>
+                  <span>المواصفات التقنية</span>
                 </div>
               </div>
             </div>
@@ -1427,7 +1430,7 @@ export function ProductForm({
                 className="w-full h-10 rounded-xl bg-[#155DFC] hover:bg-[#1047c7] font-semibold text-white shadow-md shadow-blue-500/20 gap-2"
               >
                 <Check className="h-4 w-4" />
-                {isEdit ? "Enregistrer les modifications" : "Publier le produit"}
+                {isEdit ? "سجّل التبديل" : "زيد السلعة"}
               </Button>
 
               <Button
@@ -1437,7 +1440,7 @@ export function ProductForm({
                 className="w-full h-9 rounded-xl text-xs gap-2 font-medium"
               >
                 <Save className="h-3.5 w-3.5 text-slate-500" />
-                Enregistrer comme brouillon
+                سجّلها وكملها من بعد
               </Button>
 
               <Button
@@ -1446,12 +1449,12 @@ export function ProductForm({
                 onClick={() => router.push("/products")}
                 className="w-full h-8 text-xs text-slate-500 hover:text-slate-700"
               >
-                Annuler
+                بلاتي
               </Button>
             </div>
 
             <p className="text-[10px] text-center text-slate-400 leading-normal">
-              Les modifications de démonstration sont conservées en mémoire locale pour cette session.
+              ⚠ باقي بلا باز دوني: اللي كتسجل كيمشي ملي تعاود تفتح التطبيق.
             </p>
           </Card>
         </div>

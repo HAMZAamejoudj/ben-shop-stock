@@ -57,10 +57,10 @@ export function ProductCardGrid({
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-[#1A2E54] dark:bg-[#0B1528]">
         <PackageX className="mx-auto h-9 w-9 text-slate-300" />
         <p className="mt-3 text-base font-semibold text-slate-700 dark:text-slate-200">
-          Aucun produit ne correspond
+          ما لقينا حتى سلعة
         </p>
         <p className="mt-1 text-sm text-slate-500">
-          Changez la recherche ou les filtres.
+          بدّل اللي كتقلّب عليه، ولا مسح الفيلتر.
         </p>
       </div>
     );
@@ -131,20 +131,20 @@ function ProductCard({
           <Checkbox
             checked={selected}
             onCheckedChange={() => onToggleSelect(product.id)}
-            aria-label={`Sélectionner ${product.name}`}
+            aria-label={`ختار ${product.name}`}
             className="border-slate-300 bg-white shadow-xs data-[state=checked]:border-[#155DFC] data-[state=checked]:bg-[#155DFC]"
           />
         </div>
 
         {hasPromo && (
           <span className="absolute right-2.5 top-2.5 rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-bold text-white shadow-xs">
-            Promo
+            بروومو
           </span>
         )}
 
         {product.status !== "active" && (
           <span className="absolute bottom-2.5 left-2.5 rounded-lg bg-slate-800/85 px-2 py-0.5 text-xs font-semibold text-white">
-            Inactif
+            محبوسة
           </span>
         )}
       </div>
@@ -187,7 +187,7 @@ function ProductCard({
           </div>
 
           <div className="shrink-0 text-right">
-            <p className="text-xs text-slate-500">Achat</p>
+            <p className="text-xs text-slate-500">شريتيها ب</p>
             <p className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-300">
               {formatCurrency(product.purchasePrice, { showDecimals: false })}
             </p>
@@ -203,11 +203,11 @@ function ProductCard({
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", level.dotClass)} />
-            {product.quantity} en stock
+            باقي {product.quantity}
           </span>
 
           <span className="text-xs text-slate-500">
-            Marge{" "}
+            الربح{" "}
             <strong
               className={cn(
                 "tabular-nums",
@@ -233,7 +233,7 @@ function ProductCard({
         >
           <Link href={`/products/${product.id}`}>
             <Eye className="h-4 w-4" />
-            Ouvrir
+            حلّها
           </Link>
         </Button>
 
@@ -242,7 +242,7 @@ function ProductCard({
           variant="outline"
           size="icon"
           className="h-10 w-10 shrink-0 rounded-xl"
-          aria-label={`Modifier ${product.name}`}
+          aria-label={`بدّل ف ${product.name}`}
         >
           <Link href={`/products/${product.id}/edit`}>
             <Edit2 className="h-4 w-4 text-slate-600" />
@@ -255,7 +255,7 @@ function ProductCard({
               variant="outline"
               size="icon"
               className="h-10 w-10 shrink-0 rounded-xl"
-              aria-label={`Autres actions pour ${product.name}`}
+              aria-label={`خدمات أخرى ف ${product.name}`}
             >
               <MoreVertical className="h-4 w-4 text-slate-600" />
             </Button>
@@ -263,11 +263,11 @@ function ProductCard({
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onPrintLabel(product)}>
               <Printer className="mr-2 h-4 w-4" />
-              Imprimer l&apos;étiquette
+              طبع ليتيكيت
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onDuplicate(product)}>
               <Copy className="mr-2 h-4 w-4" />
-              Dupliquer
+              دير نسخة منها
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -275,7 +275,7 @@ function ProductCard({
               className="text-rose-600 focus:text-rose-600"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Supprimer
+              مسحها
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

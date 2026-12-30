@@ -122,3 +122,18 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px 0 rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
 }
+
+/*
+ * Money and counts inside an Arabic page.
+ *
+ * "8 990 DH" in a right-to-left box comes out "DH 8 990": the bidi
+ * algorithm treats the Latin "DH" as its own run and moves it to the
+ * leading side. Every figure in the app already carries `tabular-nums`,
+ * so isolating that class keeps prices, quantities and percentages
+ * written the way a Moroccan shop writes them, while the sentence
+ * around them stays right-to-left.
+ */
+[dir="rtl"] .tabular-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

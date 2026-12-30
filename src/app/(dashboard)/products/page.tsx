@@ -4,13 +4,13 @@ import { ProductsStats } from "@/components/products/products-stats";
 import { ProductsTable } from "@/components/products/products-table";
 
 export const metadata = {
-  title: "Produits | Ben Alla Info Management",
-  description: "Gestion complète du catalogue informatique, smartphones, accessoires et tarifs.",
+  title: "السلعة | Ben Alla Info",
+  description: "كاع السلعة ديال المحل: الأثمنة، الستوك، والكاطالوݣ.",
 };
 
 export default function ProductsPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer dir="rtl" className="space-y-6">
       {/* 1. Page Header with Title and Actions */}
       <ProductsHeader />
 

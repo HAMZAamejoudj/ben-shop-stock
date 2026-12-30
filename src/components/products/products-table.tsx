@@ -195,10 +195,10 @@ export function ProductsTable() {
   const handleDuplicate = (id: string) => {
     const duplicated = duplicateProduct(id);
     if (duplicated) {
-      toast.success(`Produit dupliqué : "${duplicated.name}"`, {
-        description: `Nouveau SKU généré : ${duplicated.sku}`,
+      toast.success(`درنا نسخة من "${duplicated.name}"`, {
+        description: `الكود الجديد ديالها: ${duplicated.sku} — بدّل فيها اللي بغيتي`,
         action: {
-          label: "Modifier",
+          label: "بدّل فيها",
           onClick: () => router.push(`/products/${duplicated.id}/edit`),
         },
       });
@@ -208,7 +208,7 @@ export function ProductsTable() {
   const handleConfirmDelete = () => {
     if (deleteCandidate) {
       deleteProduct(deleteCandidate.id);
-      toast.success(`Produit "${deleteCandidate.name}" supprimé.`);
+      toast.success(`"${deleteCandidate.name}" تمسحات من الكاطالوݣ.`);
       setDeleteCandidate(null);
     }
   };
@@ -216,7 +216,7 @@ export function ProductsTable() {
   const handleConfirmBulkDelete = () => {
     const count = selectedIds.length;
     deleteProducts(selectedIds);
-    toast.success(`${count} produit(s) supprimé(s).`);
+    toast.success(`تمسحو ${count} ديال السلع.`);
     setBulkDeleteOpen(false);
   };
 
@@ -225,7 +225,7 @@ export function ProductsTable() {
     const toExport = products.filter((p) => selectedIds.includes(p.id));
     if (toExport.length === 0) return;
 
-    const headers = "SKU,Nom,Marque,Catégorie,Prix Achat (HT),Prix Vente (TTC),Quantité,Statut\n";
+    const headers = "الكود,السمية,الماركة,النوع,ثمن الشرا,ثمن البيع,الكمية,الحالة\n";
     const rows = toExport
       .map(
         (p) =>
@@ -241,7 +241,7 @@ export function ProductsTable() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success(`${toExport.length} produit(s) exporté(s) en CSV.`);
+    toast.success(`خرجنا ${toExport.length} ديال السلع ف فيشي Excel.`);
   };
 
   return (
@@ -250,15 +250,15 @@ export function ProductsTable() {
       <div className="rounded-2xl border border-[#E8EEF5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 dark:border-[#1A2E54] dark:bg-[#0B1528]">
         {/* Search */}
         <div className="relative min-w-[240px] flex-1 basis-64 md:max-w-md">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-400" />
           <Input
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
               setPage(1);
             }}
-            placeholder="Rechercher par nom, SKU, code-barres..."
-            className="pl-9 rounded-xl text-xs"
+            placeholder="قلّب بالسمية، بالكود، ولا بالكود بار..."
+            className="ps-9 rounded-xl text-xs"
           />
         </div>
 
@@ -273,10 +273,10 @@ export function ProductsTable() {
             }}
           >
             <SelectTrigger className="w-[180px] rounded-xl text-xs h-9">
-              <SelectValue placeholder="Catégorie" />
+              <SelectValue placeholder="النوع" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes les catégories</SelectItem>
+              <SelectItem value="all">كاع لانواع</SelectItem>
               {PRODUCT_CATEGORIES.map((c) => (
                 <SelectItem key={c.id} value={c.name}>
                   {c.name}
@@ -294,10 +294,10 @@ export function ProductsTable() {
             }}
           >
             <SelectTrigger className="w-[140px] rounded-xl text-xs h-9">
-              <SelectValue placeholder="Marque" />
+              <SelectValue placeholder="الماركة" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes les marques</SelectItem>
+              <SelectItem value="all">كاع الماركات</SelectItem>
               {PRODUCT_BRANDS.map((b) => (
                 <SelectItem key={b.id} value={b.name}>
                   {b.name}
@@ -315,13 +315,13 @@ export function ProductsTable() {
             }}
           >
             <SelectTrigger className="w-[150px] rounded-xl text-xs h-9">
-              <SelectValue placeholder="État du stock" />
+              <SelectValue placeholder="حالة الستوك" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les stocks</SelectItem>
-              <SelectItem value="in_stock">En stock normal</SelectItem>
-              <SelectItem value="low_stock">Stock faible</SelectItem>
-              <SelectItem value="out_of_stock">Rupture de stock</SelectItem>
+              <SelectItem value="all">كاع الستوك</SelectItem>
+              <SelectItem value="in_stock">كافياك مزيان</SelectItem>
+              <SelectItem value="low_stock">قريبة تسالي</SelectItem>
+              <SelectItem value="out_of_stock">سالات</SelectItem>
             </SelectContent>
           </Select>
 
@@ -339,7 +339,7 @@ export function ProductsTable() {
               )}
             >
               <LayoutGrid className="h-4 w-4" />
-              <span className="hidden sm:inline">Cartes</span>
+              <span className="hidden sm:inline">كاردات</span>
             </button>
             <button
               type="button"
@@ -353,7 +353,7 @@ export function ProductsTable() {
               )}
             >
               <List className="h-4 w-4" />
-              <span className="hidden sm:inline">Liste</span>
+              <span className="hidden sm:inline">ليستة</span>
             </button>
           </div>
 
@@ -368,10 +368,10 @@ export function ProductsTable() {
               size="sm"
               onClick={resetFilters}
               className="h-9 px-2.5 text-xs text-slate-500 hover:text-slate-900 gap-1 rounded-xl"
-              title="Réinitialiser les filtres"
+              title="رجّع كلشي كيف ما كان"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Effacer</span>
+              <span className="hidden sm:inline">مسح الفيلتر</span>
             </Button>
           )}
         </div>
@@ -385,7 +385,7 @@ export function ProductsTable() {
               {selectedIds.length}
             </span>
             <span className="text-xs font-medium">
-              produit{selectedIds.length > 1 ? "s" : ""} sélectionné{selectedIds.length > 1 ? "s" : ""}
+              سلعة مختارة
             </span>
           </div>
 
@@ -398,7 +398,7 @@ export function ProductsTable() {
               className="h-8 rounded-lg text-xs gap-1.5 bg-white/10 hover:bg-white/20 text-white border-none"
             >
               <Download className="h-3.5 w-3.5" />
-              Exporter la sélection
+              خرّجهم ف Excel
             </Button>
 
             <Button
@@ -409,7 +409,7 @@ export function ProductsTable() {
               className="h-8 rounded-lg text-xs gap-1.5"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Supprimer
+              مسحهم
             </Button>
 
             <Button
@@ -419,7 +419,7 @@ export function ProductsTable() {
               onClick={clearRowSelection}
               className="h-8 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/10"
             >
-              Désélectionner
+              حيّد الختيار
             </Button>
           </div>
         </div>
@@ -446,32 +446,32 @@ export function ProductsTable() {
                 <Checkbox
                   checked={isAllSelected}
                   onCheckedChange={handleSelectAll}
-                  aria-label="Sélectionner tous les produits"
+                  aria-label="ختار كاع السلعة"
                 />
               </TableHead>
-              <TableHead className="w-16">Visuel</TableHead>
+              <TableHead className="w-16">تصويرة</TableHead>
               <TableHead>
                 <button
                   type="button"
                   onClick={() => handleSort("name")}
                   className="flex items-center gap-1 font-semibold text-slate-700 hover:text-black dark:text-slate-300"
                 >
-                  Nom du produit
+                  سمية السلعة
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </TableHead>
-              <TableHead>SKU</TableHead>
-              <TableHead>Code-barres</TableHead>
-              <TableHead>Catégorie</TableHead>
-              <TableHead>Marque</TableHead>
-              <TableHead className="text-right">Prix d&apos;achat</TableHead>
+              <TableHead>الكود</TableHead>
+              <TableHead>الكود بار</TableHead>
+              <TableHead>النوع</TableHead>
+              <TableHead>الماركة</TableHead>
+              <TableHead className="text-right">ثمن الشرا</TableHead>
               <TableHead className="text-right">
                 <button
                   type="button"
                   onClick={() => handleSort("salePrice")}
                   className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-black dark:text-slate-300 ml-auto"
                 >
-                  Prix de vente
+                  ثمن البيع
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </TableHead>
@@ -481,12 +481,12 @@ export function ProductsTable() {
                   onClick={() => handleSort("quantity")}
                   className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-black dark:text-slate-300 mx-auto"
                 >
-                  Stock
+                  الستوك
                   <ArrowUpDown className="h-3 w-3" />
                 </button>
               </TableHead>
-              <TableHead className="text-center">Statut</TableHead>
-              <TableHead className="w-16 text-right">Actions</TableHead>
+              <TableHead className="text-center">الحالة</TableHead>
+              <TableHead className="w-16 text-right">خدمات</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -497,10 +497,10 @@ export function ProductsTable() {
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <AlertTriangle className="h-8 w-8 text-slate-300" />
                     <p className="text-sm font-semibold text-[#111B35] dark:text-white">
-                      Aucun produit trouvé
+                      ما لقينا حتى سلعة
                     </p>
                     <p className="text-xs text-slate-400">
-                      Essayez d&apos;ajuster vos critères de recherche ou réinitialisez les filtres.
+                      بدّل اللي كتقلّب عليه، ولا مسح الفيلتر وشوف كلشي.
                     </p>
                     <Button
                       variant="outline"
@@ -508,7 +508,7 @@ export function ProductsTable() {
                       onClick={resetFilters}
                       className="mt-2 text-xs rounded-xl"
                     >
-                      Réinitialiser les filtres
+                      مسح الفيلتر
                     </Button>
                   </div>
                 </TableCell>
@@ -556,7 +556,7 @@ export function ProductsTable() {
 
                     {/* Name & link */}
                     <TableCell className="max-w-[280px]">
-                      <div className="flex flex-col">
+                      <div dir="auto" className="flex flex-col">
                         <Link
                           href={`/products/${p.id}`}
                           className="font-semibold text-xs text-[#111B35] hover:text-[#155DFC] transition-colors line-clamp-1 dark:text-white dark:hover:text-blue-400"
@@ -626,10 +626,10 @@ export function ProductsTable() {
                         )}
                         title={
                           isOutOfStock
-                            ? "Rupture de stock"
+                            ? "سالات من الستوك — خاصك تكومندي"
                             : isLowStock
-                            ? `Stock faible (seuil : ${p.alertThreshold})`
-                            : "Stock suffisant"
+                            ? `قريبة تسالي — عيّطتي لينا ملي توصل ل ${p.alertThreshold}`
+                            : "كافياك مزيان"
                         }
                       >
                         {p.quantity}
@@ -646,7 +646,7 @@ export function ProductsTable() {
                             : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400"
                         )}
                       >
-                        {p.status === "active" ? "Actif" : "Inactif"}
+                        {p.status === "active" ? "كتباع" : "محبوسة"}
                       </span>
                     </TableCell>
 
@@ -671,7 +671,7 @@ export function ProductsTable() {
                               className="flex items-center gap-2 cursor-pointer text-xs"
                             >
                               <Eye className="h-3.5 w-3.5 text-slate-400" />
-                              <span>Voir le produit</span>
+                              <span>شوف السلعة</span>
                             </Link>
                           </DropdownMenuItem>
 
@@ -681,7 +681,7 @@ export function ProductsTable() {
                               className="flex items-center gap-2 cursor-pointer text-xs"
                             >
                               <Edit2 className="h-3.5 w-3.5 text-slate-400" />
-                              <span>Modifier</span>
+                              <span>بدّل فيها</span>
                             </Link>
                           </DropdownMenuItem>
 
@@ -690,7 +690,7 @@ export function ProductsTable() {
                             className="flex items-center gap-2 cursor-pointer text-xs"
                           >
                             <Printer className="h-3.5 w-3.5 text-slate-400" />
-                            <span>Imprimer étiquette</span>
+                            <span>طبع ليتيكيت</span>
                           </DropdownMenuItem>
 
                           <DropdownMenuItem
@@ -698,7 +698,7 @@ export function ProductsTable() {
                             className="flex items-center gap-2 cursor-pointer text-xs"
                           >
                             <Copy className="h-3.5 w-3.5 text-slate-400" />
-                            <span>Dupliquer</span>
+                            <span>دير نسخة منها</span>
                           </DropdownMenuItem>
 
                           <DropdownMenuSeparator />
@@ -708,7 +708,7 @@ export function ProductsTable() {
                             className="flex items-center gap-2 cursor-pointer text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/30"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            <span>Supprimer</span>
+                            <span>مسحها</span>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -725,25 +725,25 @@ export function ProductsTable() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border-t border-slate-100 bg-slate-50/50 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/30">
           <div className="flex items-center gap-2">
             <span>
-              Affichage de{" "}
+              كتشوف من{" "}
               <strong className="text-slate-800 dark:text-slate-200">
                 {sortedProducts.length === 0 ? 0 : (page - 1) * pageSize + 1}
               </strong>{" "}
-              à{" "}
+              حتى ل{" "}
               <strong className="text-slate-800 dark:text-slate-200">
                 {Math.min(page * pageSize, sortedProducts.length)}
               </strong>{" "}
-              sur{" "}
+              من{" "}
               <strong className="text-slate-800 dark:text-slate-200">
                 {sortedProducts.length}
               </strong>{" "}
-              produit{sortedProducts.length > 1 ? "s" : ""}
+              سلعة
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <span>{view === "cards" ? "Par page :" : "Lignes :"}</span>
+              <span>{view === "cards" ? "ف كل صفحة :" : "سطور :"}</span>
               <Select
                 value={String(pageSize)}
                 onValueChange={(val) => {
@@ -771,7 +771,7 @@ export function ProductsTable() {
                 disabled={page <= 1}
                 className="h-8 rounded-lg text-xs"
               >
-                Précédent
+                اللي قبل
               </Button>
               <span className="px-2 font-medium">
                 {page} / {totalPages}
@@ -783,7 +783,7 @@ export function ProductsTable() {
                 disabled={page >= totalPages}
                 className="h-8 rounded-lg text-xs"
               >
-                Suivant
+                اللي من بعد
               </Button>
             </div>
           </div>
@@ -806,23 +806,23 @@ export function ProductsTable() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la suppression du produit</AlertDialogTitle>
+            <AlertDialogTitle>واش بصح بغيتي تمسح هاد السلعة؟</AlertDialogTitle>
             <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer le produit{" "}
+              غادي تمسح{" "}
               <strong className="text-slate-900 dark:text-white">
                 &ldquo;{deleteCandidate?.name}&rdquo;
               </strong>{" "}
-              (SKU: {deleteCandidate?.sku}) ?
+              (الكود: {deleteCandidate?.sku}) من الكاطالوݣ.
               <br />
               <span className="text-[11px] text-amber-600 block mt-2">
-                * Note démo : cette action supprime l&apos;élément en mémoire pour cette session uniquement.
+                ⚠ ملاحظة: دابا باقي بلا باز دوني — ملي تعاود تفتح التطبيق السلعة ترجع.
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>لا، بلاتي</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmDelete}>
-              Supprimer le produit
+              إيه، مسحها
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -832,23 +832,23 @@ export function ProductsTable() {
       <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la suppression groupée</AlertDialogTitle>
+            <AlertDialogTitle>واش بصح بغيتي تمسحهم كاملين؟</AlertDialogTitle>
             <AlertDialogDescription>
-              Êtes-vous sûr de vouloir supprimer les{" "}
+              غادي تمسح{" "}
               <strong className="text-slate-900 dark:text-white">
-                {selectedIds.length} produits sélectionnés
+                {selectedIds.length} ديال السلع اللي ختاريتي
               </strong>{" "}
               ?
               <br />
               <span className="text-[11px] text-amber-600 block mt-2">
-                * Note démo : cette action supprime les éléments en mémoire pour cette session uniquement.
+                ⚠ ملاحظة: دابا باقي بلا باز دوني — ملي تعاود تفتح التطبيق السلع ترجع.
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>لا، بلاتي</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmBulkDelete}>
-              Supprimer les {selectedIds.length} produits
+              إيه، مسحهم كاملين
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

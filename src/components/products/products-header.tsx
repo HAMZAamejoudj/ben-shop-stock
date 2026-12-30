@@ -17,12 +17,12 @@ export function ProductsHeader() {
   // Functional CSV export of all current catalog products
   const handleExportCSV = () => {
     if (products.length === 0) {
-      toast.error("Aucun produit à exporter.");
+      toast.error("ما كاينة حتى سلعة باش تخرجها.");
       return;
     }
 
     const headers =
-      "SKU,Nom,Marque,Catégorie,Sous-catégorie,Prix Achat HT,Prix Vente TTC,Quantite,Seuil,Garantie,Fournisseur,Statut\n";
+      "الكود,السمية,الماركة,النوع,النوع الصغير,ثمن الشرا,ثمن البيع,الكمية,حد التنبيه,الݣارونتي,الفورنيسور,الحالة\n";
     const rows = products
       .map(
         (p) =>
@@ -41,7 +41,7 @@ export function ProductsHeader() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success(`${products.length} produit(s) exporté(s) en CSV.`);
+    toast.success(`خرجنا ${products.length} ديال السلع ف فيشي Excel.`);
   };
 
   return (
@@ -51,11 +51,11 @@ export function ProductsHeader() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111B35] dark:text-white">
-              Produits
+              السلعة ديالك
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400">
-            Gérez votre catalogue, vos prix et vos articles en stock.
+            هنا كاينة كاع السلعة اللي عندك ف المحل: الأثمنة، شحال باقي ف الستوك، وزيادة سلعة جديدة.
           </p>
         </div>
 
@@ -70,8 +70,8 @@ export function ProductsHeader() {
             className="h-9 rounded-xl text-xs gap-1.5 font-medium"
           >
             <Printer className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Imprimer des étiquettes</span>
-            <span className="sm:hidden">Étiquettes</span>
+            <span className="hidden sm:inline">طبع ليتيكيت</span>
+            <span className="sm:hidden">ليتيكيت</span>
           </Button>
 
           {/* Exporter CSV */}
@@ -83,8 +83,8 @@ export function ProductsHeader() {
             className="h-9 rounded-xl text-xs gap-1.5 font-medium"
           >
             <Download className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Exporter CSV</span>
-            <span className="sm:hidden">Export</span>
+            <span className="hidden sm:inline">خرّج الليستة (Excel)</span>
+            <span className="sm:hidden">خرّج</span>
           </Button>
 
           {/* Importer des produits */}
@@ -96,8 +96,8 @@ export function ProductsHeader() {
             className="h-9 rounded-xl text-xs gap-1.5 font-medium"
           >
             <Upload className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Importer des produits</span>
-            <span className="sm:hidden">Import</span>
+            <span className="hidden sm:inline">دخّل سلعة من فيشي</span>
+            <span className="sm:hidden">دخّل</span>
           </Button>
 
           {/* Ajouter un produit */}
@@ -108,7 +108,7 @@ export function ProductsHeader() {
           >
             <Link href="/products/new">
               <Plus className="h-4 w-4" />
-              <span>Ajouter un produit</span>
+              <span>زيد سلعة جديدة</span>
             </Link>
           </Button>
         </div>
