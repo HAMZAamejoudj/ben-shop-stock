@@ -45,7 +45,7 @@ export function SupplierFormDialog({
 }: SupplierFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent dir="rtl" className="sm:max-w-lg">
         {open && (
           <SupplierFormBody supplier={supplier} onDone={() => onOpenChange(false)} />
         )}
@@ -100,12 +100,12 @@ function SupplierFormBody({
       : addSupplier(payload);
 
     if (!result.success) {
-      toast.error(result.error ?? "Enregistrement impossible.");
+      toast.error(result.error ?? "ما قدرناش نسجّلو.");
       return;
     }
 
     toast.success(
-      supplier ? `Fiche de ${payload.name} mise à jour.` : `${payload.name} ajouté.`
+      supplier ? `دوسي ${payload.name} تبدّل.` : `${payload.name} تزاد.`
     );
     onDone();
   };
@@ -114,11 +114,10 @@ function SupplierFormBody({
     <form onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>
-          {supplier ? "Modifier le fournisseur" : "Nouveau fournisseur"}
+          {supplier ? "بدّل الفورنيسور" : "فورنيسور جديد"}
         </DialogTitle>
         <DialogDescription>
-          Chez qui vous achetez votre marchandise, et à quelles conditions vous
-          réglez.
+          عند شكون كتشري السلعة، شكون كتعيّط ليه، وإمتا خاصك تخلّصو.
         </DialogDescription>
       </DialogHeader>
 
@@ -126,25 +125,25 @@ function SupplierFormBody({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="sup-name">
-              Nom du fournisseur <span className="text-rose-600">*</span>
+              سمية الفورنيسور <span className="text-rose-600">*</span>
             </Label>
             <Input
               id="sup-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Disway Maroc"
+              placeholder="مثلا: Disway Maroc"
               className="h-11"
               autoFocus
             />
             {supplier && (
               <p className="text-sm text-slate-500">
-                Renommer met à jour tous les articles qui viennent de lui.
+              إلا بدّلتي السمية، غادي تتبدّل ف كل السلعة اللي جاية منو.
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sup-kind">Genre</Label>
+            <Label htmlFor="sup-kind">شنو هو</Label>
             <Select value={kind} onValueChange={(v) => setKind(v as SupplierKind)}>
               <SelectTrigger id="sup-kind" className="h-11">
                 <SelectValue />
@@ -160,7 +159,7 @@ function SupplierFormBody({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sup-terms">Conditions de paiement</Label>
+            <Label htmlFor="sup-terms">إمتا كتخلّصو</Label>
             <Select
               value={paymentTerms}
               onValueChange={(v) => setPaymentTerms(v as PaymentTerms)}
@@ -179,19 +178,19 @@ function SupplierFormBody({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sup-contact">Personne à appeler</Label>
+            <Label htmlFor="sup-contact">شكون كتعيّط ليه</Label>
             <Input
               id="sup-contact"
               value={contactName}
               onChange={(e) => setContactName(e.target.value)}
-              placeholder="Rachid Benomar"
+              placeholder="مثلا: رشيد بنعمر"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="sup-phone">
-              Téléphone <span className="text-rose-600">*</span>
+              التيليفون <span className="text-rose-600">*</span>
             </Label>
             <Input
               id="sup-phone"
@@ -199,40 +198,42 @@ function SupplierFormBody({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+212 522 678 900"
+              dir="ltr"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sup-email">Email</Label>
+            <Label htmlFor="sup-email">الإيميل</Label>
             <Input
               id="sup-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="commandes@fournisseur.ma"
+              dir="ltr"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sup-city">Ville</Label>
+            <Label htmlFor="sup-city">المدينة</Label>
             <Input
               id="sup-city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="Casablanca"
+              placeholder="مثلا: الدار البيضاء"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="sup-address">Adresse</Label>
+            <Label htmlFor="sup-address">العنوان</Label>
             <Input
               id="sup-address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Zone Industrielle Sidi Maârouf"
+              placeholder="مثلا: المنطقة الصناعية سيدي معروف"
               className="h-11"
             />
           </div>
@@ -244,17 +245,18 @@ function SupplierFormBody({
               value={ice}
               onChange={(e) => setIce(e.target.value)}
               placeholder="001543278000045"
+              dir="ltr"
               className="h-11"
             />
           </div>
 
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="sup-notes">Notes</Label>
+            <Label htmlFor="sup-notes">ملاحظات</Label>
             <Textarea
               id="sup-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Délai de livraison, remises, qualité des pièces..."
+              placeholder="مثلا: كيوصل ف 3 أيام، كيعطي ريميز، القطع ديالو مزيانين…"
               rows={3}
             />
           </div>
@@ -262,11 +264,11 @@ function SupplierFormBody({
           <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
             <div>
               <Label htmlFor="sup-active" className="text-base">
-                Fournisseur actif
+                باقي كنخدم معاه
               </Label>
               <p className="text-sm text-slate-500">
-                Désactivez-le si vous n&apos;achetez plus chez lui, au lieu de le
-                supprimer.
+                إلا بقيتيش كتشري عندو، طفّي هادي عوض ما تمسحو — باش تبقى عندك
+                السلعة القديمة ديالو.
               </p>
             </div>
             <Switch id="sup-active" checked={isActive} onCheckedChange={setIsActive} />
@@ -276,13 +278,13 @@ function SupplierFormBody({
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          Annuler
+          سمح
         </Button>
         <Button
           type="submit"
           className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
         >
-          {supplier ? "Enregistrer" : "Ajouter le fournisseur"}
+          {supplier ? "سجّل البدال" : "زيد الفورنيسور"}
         </Button>
       </DialogFooter>
     </form>

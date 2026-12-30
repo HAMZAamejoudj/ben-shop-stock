@@ -71,7 +71,7 @@ export const INITIAL_REPAIRS: RepairRecord[] = [
       phone: "+212 661 234 567",
       whatsapp: "+212 661 234 567",
       email: "karim.alami@gmail.com",
-      address: "Gauthier, Casablanca",
+      address: "ݣوتييه، الدار البيضاء",
     },
     device: {
       type: "smartphone",

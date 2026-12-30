@@ -11,7 +11,7 @@ import {
   AlertTriangle,
   Ban,
   FileText,
-  ChevronRight,
+  ChevronLeft,
   Banknote,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -90,15 +90,15 @@ const STATUS_STYLE: Record<
 type Filter = "open" | "late" | "unpaid" | "all";
 
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "open", label: "En attente de livraison" },
-  { id: "late", label: "En retard" },
-  { id: "unpaid", label: "Reste à payer" },
-  { id: "all", label: "Toutes les commandes" },
+  { id: "open", label: "كنتسناو السلعة" },
+  { id: "late", label: "متأخرين" },
+  { id: "unpaid", label: "باقي خاصنا نخلّصو" },
+  { id: "all", label: "كل الكوموندات" },
 ];
 
 function formatDate(iso?: string): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("fr-FR", {
+  return new Date(iso).toLocaleDateString("ar-MA-u-nu-latn", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -213,24 +213,24 @@ export function PurchasesView() {
     if (!cancelCandidate) return;
     const result = cancelOrder(cancelCandidate.id);
     if (!result.success) {
-      toast.error(result.error ?? "Annulation impossible.");
+      toast.error(result.error ?? "ما قدرناش نلغيو الكوموند.");
     } else {
-      toast.success(`Commande ${cancelCandidate.reference} annulée.`);
+      toast.success(`الكوموند ${cancelCandidate.reference} تلغا.`);
     }
     setCancelCandidate(null);
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* العنوان */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#111B35] dark:text-white">
-            Achats
+            الشريان
           </h1>
           <p className="mt-1 text-base text-slate-600 dark:text-slate-400">
-            Ce que vous avez commandé aux fournisseurs, ce qui est arrivé et ce
-            qu&apos;il reste à payer.
+            شنو كوماندّيتي عند الفورنيسورات، شنو وصل منو، وشحال باقي خاصك
+            تخلّص.
           </p>
         </div>
 
@@ -239,48 +239,48 @@ export function PurchasesView() {
           className="h-11 shrink-0 gap-2 rounded-xl bg-[#155DFC] text-base font-semibold text-white hover:bg-[#1150DC]"
         >
           <Plus className="h-4 w-4" />
-          Nouvelle commande
+          كوموند جديد
         </Button>
       </div>
 
-      {/* KPIs */}
+      {/* الأرقام */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           icon={Truck}
-          label="Livraisons attendues"
+          label="سلعة كنتسناوها"
           value={String(stats.awaiting)}
-          hint="Commandes pas encore complètes"
+          hint="كوموندات باقي ما كملوش"
           tone="blue"
         />
         <KpiCard
           icon={AlertTriangle}
-          label="En retard"
+          label="متأخرين"
           value={String(stats.late)}
-          hint="La date annoncée est passée"
+          hint="التاريخ اللي قالو ليك دوز"
           tone={stats.late > 0 ? "rose" : "slate"}
         />
         <KpiCard
           icon={Wallet}
-          label="Reste à payer"
+          label="باقي خاصنا نخلّصو"
           value={formatCurrency(stats.owed, { showDecimals: false })}
-          hint="Dû aux fournisseurs"
+          hint="اللي كنسالو للفورنيسورات"
           tone={stats.owed > 0 ? "amber" : "slate"}
         />
         <KpiCard
           icon={PackageCheck}
-          label="Reçu ce mois-ci"
+          label="اللي وصل هاد الشهر"
           value={formatCurrency(stats.receivedThisMonth, { showDecimals: false })}
-          hint="Marchandise entrée en stock"
+          hint="سلعة دخلات للستوك"
           tone="emerald"
         />
       </div>
 
-      {/* Filters */}
+      {/* الفيلتر */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E8EEF5] bg-white p-4 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Chercher une commande, un fournisseur, un article..."
+          placeholder="قلّب على كوموند، فورنيسور ولا سلعة…"
           className="h-11 min-w-[240px] flex-1 basis-64 md:max-w-md"
         />
 
@@ -289,7 +289,7 @@ export function PurchasesView() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tous les fournisseurs</SelectItem>
+            <SelectItem value="all">كل الفورنيسورات</SelectItem>
             {suppliers.map((name) => (
               <SelectItem key={name} value={name}>
                 {name}
@@ -317,15 +317,15 @@ export function PurchasesView() {
         ))}
       </div>
 
-      {/* Orders */}
+      {/* الكوموندات */}
       {visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-[#1A2E54] dark:bg-[#0B1528]">
           <ShoppingBag className="mx-auto h-9 w-9 text-slate-300" />
           <p className="mt-3 text-base font-semibold text-slate-700 dark:text-slate-200">
-            Aucune commande ici
+            ما كاين حتى كوموند هنا
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Changez le filtre, ou créez une commande fournisseur.
+            بدّل الفيلتر، ولا دير كوموند جديد عند شي فورنيسور.
           </p>
         </div>
       ) : (
@@ -361,23 +361,23 @@ export function PurchasesView() {
         open={cancelCandidate !== null}
         onOpenChange={(open) => !open && setCancelCandidate(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Annuler la commande {cancelCandidate?.reference} ?
+              واش نلغيو الكوموند {cancelCandidate?.reference}؟
             </AlertDialogTitle>
             <AlertDialogDescription>
-              La commande restera dans l&apos;historique, marquée annulée. Le
-              stock n&apos;est pas touché.
+              الكوموند غادي يبقى ف التاريخ مكتوب عليه &ldquo;تلغا&rdquo;.
+              الستوك ما غاديش يتبدّل.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Retour</AlertDialogCancel>
+            <AlertDialogCancel>رجع</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmCancel}
               className="bg-rose-600 hover:bg-rose-700"
             >
-              Annuler la commande
+              إيه، لغيه
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -449,13 +449,13 @@ function OrderCard({
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-      <span className={cn("absolute inset-y-0 left-0 w-1.5", style.accent)} />
+      <span className={cn("absolute inset-y-0 start-0 w-1.5", style.accent)} />
 
-      <div className="p-4 pl-6 sm:p-5 sm:pl-7">
+      <div className="p-4 ps-6 sm:p-5 sm:ps-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-bold text-[#111B35] dark:text-white">
+              <h2 dir="auto" className="text-lg font-bold text-[#111B35] dark:text-white">
                 {order.supplierName}
               </h2>
               <span
@@ -469,31 +469,37 @@ function OrderCard({
               </span>
               {late > 0 && (
                 <span className="rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
-                  En retard de {late} jour{late > 1 ? "s" : ""}
+                  متأخر بـ <span className="tabular-nums">{late}</span>{" "}
+                  {late > 1 ? "أيام" : "يوم"}
                 </span>
               )}
             </div>
 
-            <p className="mt-1 font-mono text-sm text-slate-500">
-              {order.reference}
-              {order.invoiceNumber && ` · facture ${order.invoiceNumber}`}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-sm text-slate-500">
+              <span dir="ltr">{order.reference}</span>
+              {order.invoiceNumber && (
+                <span className="font-sans">
+                  · الفاكتورة <span dir="ltr">{order.invoiceNumber}</span>
+                </span>
+              )}
             </p>
           </div>
 
-          <div className="text-right">
-            <p className="text-2xl font-extrabold tabular-nums text-[#111B35] dark:text-white">
+          <div className="text-end">
+            <p className="text-2xl font-extrabold tabular-nums whitespace-nowrap text-[#111B35] dark:text-white">
               {formatCurrency(totals.totalTTC, { showDecimals: false })}
             </p>
-            <p className="text-sm text-slate-500">TTC</p>
+            <p className="text-sm text-slate-500">بالضريبة</p>
           </div>
         </div>
 
-        {/* Delivery progress */}
+        {/* شحال وصل */}
         <div className="mt-4">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              Reçu {totals.quantityReceived} / {totals.quantityOrdered} article
-              {totals.quantityOrdered > 1 ? "s" : ""}
+              وصلو <span className="tabular-nums">{totals.quantityReceived}</span>{" "}
+              من <span className="tabular-nums">{totals.quantityOrdered}</span>{" "}
+              {totals.quantityOrdered > 1 ? "حوايج" : "حاجة"}
             </span>
             <span className="tabular-nums text-slate-500">
               {totals.receivedPercent} %
@@ -510,30 +516,30 @@ function OrderCard({
           </div>
         </div>
 
-        {/* Facts */}
+        {/* التفاصيل */}
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-sm lg:grid-cols-4 dark:border-slate-800">
           <div>
-            <dt className="text-slate-500">Commandé le</dt>
+            <dt className="text-slate-500">كوماندّيتيه نهار</dt>
             <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">
               {formatDate(order.orderDate)}
             </dd>
           </div>
           <div>
             <dt className="text-slate-500">
-              {order.receivedDate ? "Reçu le" : "Livraison prévue"}
+              {order.receivedDate ? "وصل نهار" : "غادي يوصل نهار"}
             </dt>
             <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">
               {formatDate(order.receivedDate ?? order.expectedDate)}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Payé</dt>
+            <dt className="text-slate-500">اللي خلّصتي</dt>
             <dd className="mt-0.5 font-semibold tabular-nums text-slate-800 dark:text-slate-200">
               {formatCurrency(totals.totalPaid, { showDecimals: false })}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Reste à payer</dt>
+            <dt className="text-slate-500">باقي خاصك تخلّص</dt>
             <dd
               className={cn(
                 "mt-0.5 font-bold tabular-nums",
@@ -542,12 +548,12 @@ function OrderCard({
             >
               {totals.remaining > 0
                 ? formatCurrency(totals.remaining, { showDecimals: false })
-                : "Soldée"}
+                : "خلّصتي كلشي"}
             </dd>
           </div>
         </dl>
 
-        {/* Lines */}
+        {/* السلعة */}
         <ul className="mt-4 space-y-1.5 border-t border-slate-100 pt-4 dark:border-slate-800">
           {order.lines.map((line) => {
             const remaining = line.quantityOrdered - line.quantityReceived;
@@ -557,17 +563,19 @@ function OrderCard({
                 className="flex flex-wrap items-center justify-between gap-2 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />
-                  <span className="truncate text-slate-700 dark:text-slate-300">
+                  <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                  <span dir="auto" className="truncate text-slate-700 dark:text-slate-300">
                     {line.productName}
                   </span>
                 </span>
-                <span className="shrink-0 tabular-nums text-slate-500">
-                  {line.quantityReceived}/{line.quantityOrdered} ×{" "}
-                  {formatCurrency(line.unitCost, { showDecimals: false })}
+                <span className="flex shrink-0 items-center gap-2 text-slate-500">
+                  <span className="tabular-nums whitespace-nowrap">
+                    {line.quantityReceived}/{line.quantityOrdered} ×{" "}
+                    {formatCurrency(line.unitCost, { showDecimals: false })}
+                  </span>
                   {remaining > 0 && order.status !== "cancelled" && (
-                    <span className="ml-2 font-semibold text-amber-700">
-                      {remaining} en reliquat
+                    <span className="font-semibold whitespace-nowrap text-amber-700">
+                      باقي <span className="tabular-nums">{remaining}</span>
                     </span>
                   )}
                 </span>
@@ -577,12 +585,15 @@ function OrderCard({
         </ul>
 
         {order.notes && (
-          <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900/40 dark:text-slate-400">
+          <p
+            dir="auto"
+            className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900/40 dark:text-slate-400"
+          >
             {order.notes}
           </p>
         )}
 
-        {/* Actions */}
+        {/* الزرار */}
         <div className="mt-4 flex flex-wrap gap-2">
           {canReceive && (
             <Button
@@ -590,7 +601,7 @@ function OrderCard({
               className="h-11 gap-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
             >
               <PackageCheck className="h-4 w-4" />
-              Réceptionner
+              السلعة وصلات
             </Button>
           )}
           {canPay && (
@@ -600,7 +611,7 @@ function OrderCard({
               className="h-11 gap-2 rounded-xl"
             >
               <Banknote className="h-4 w-4" />
-              Enregistrer un paiement
+              سجّل خلاص
             </Button>
           )}
           {canCancel && (
@@ -610,7 +621,7 @@ function OrderCard({
               className="h-11 gap-2 rounded-xl text-slate-500 hover:text-rose-600"
             >
               <Ban className="h-4 w-4" />
-              Annuler
+              لغي الكوموند
             </Button>
           )}
         </div>
@@ -630,7 +641,7 @@ function PaymentDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent dir="rtl" className="sm:max-w-md">
         {open && order && (
           <PaymentBody order={order} onDone={() => onOpenChange(false)} />
         )}
@@ -666,7 +677,7 @@ function PaymentBody({
     });
 
     if (!result.success) {
-      toast.error(result.error ?? "Paiement refusé.");
+      toast.error(result.error ?? "الخلاص ما تقبلش.");
       return;
     }
 
@@ -674,38 +685,40 @@ function PaymentBody({
       setInvoiceNumber(order.id, invoice);
     }
 
-    toast.success("Paiement enregistré.");
+    toast.success("الخلاص تسجّل.");
     onDone();
   };
 
   return (
     <form onSubmit={submit}>
       <DialogHeader>
-        <DialogTitle>Paiement — {order.supplierName}</DialogTitle>
+        <DialogTitle>
+          خلاص — <span dir="auto">{order.supplierName}</span>
+        </DialogTitle>
       </DialogHeader>
 
       <div className="space-y-4 py-5">
         <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-900/40">
           <div className="flex justify-between">
-            <span className="text-slate-600">Total TTC</span>
+            <span className="text-slate-600">المجموع بالضريبة</span>
             <span className="font-semibold tabular-nums">
               {formatCurrency(totals.totalTTC)}
             </span>
           </div>
           <div className="mt-1 flex justify-between">
-            <span className="text-slate-600">Déjà payé</span>
+            <span className="text-slate-600">اللي خلّصتي من قبل</span>
             <span className="font-semibold tabular-nums">
               {formatCurrency(totals.totalPaid)}
             </span>
           </div>
           <div className="mt-1 flex justify-between border-t border-slate-200 pt-1 font-bold text-rose-700">
-            <span>Reste à payer</span>
+            <span>باقي خاصك تخلّص</span>
             <span className="tabular-nums">{formatCurrency(totals.remaining)}</span>
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="pay-amount">Montant versé (DH)</Label>
+          <Label htmlFor="pay-amount">شحال غادي تخلّص دابا (DH)</Label>
           <Input
             id="pay-amount"
             type="number"
@@ -713,12 +726,13 @@ function PaymentBody({
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="h-11 text-lg font-bold tabular-nums"
+            dir="ltr"
+            className="h-11 text-start text-lg font-bold tabular-nums"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="pay-method">Moyen</Label>
+          <Label htmlFor="pay-method">كيفاش غادي تخلّص</Label>
           <Select
             value={method}
             onValueChange={(v) => setMethod(v as PurchasePayment["method"])}
@@ -739,37 +753,39 @@ function PaymentBody({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="pay-ref">Référence (chèque, virement)</Label>
+          <Label htmlFor="pay-ref">الرقم ديال الشيك ولا الفيرمون</Label>
           <Input
             id="pay-ref"
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            className="h-11"
-            placeholder="CHQ-..., VIR-..."
+            dir="ltr"
+            className="h-11 text-start"
+            placeholder="CHQ-… ، VIR-…"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="pay-invoice">N° de facture fournisseur</Label>
+          <Label htmlFor="pay-invoice">رقم الفاكتورة ديال الفورنيسور</Label>
           <Input
             id="pay-invoice"
             value={invoice}
             onChange={(e) => setInvoice(e.target.value)}
-            className="h-11"
-            placeholder="FA-..."
+            dir="ltr"
+            className="h-11 text-start"
+            placeholder="FA-…"
           />
         </div>
       </div>
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          Annuler
+          سمح
         </Button>
         <Button
           type="submit"
           className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
         >
-          Enregistrer
+          سجّل الخلاص
         </Button>
       </DialogFooter>
     </form>

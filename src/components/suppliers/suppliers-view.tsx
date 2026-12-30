@@ -12,7 +12,7 @@ import {
   Mail,
   MapPin,
   MessageSquare,
-  ArrowRight,
+  ArrowLeft,
   AlertTriangle,
   PackageSearch,
 } from "lucide-react";
@@ -124,9 +124,9 @@ export function SuppliersView() {
     if (!pendingDelete) return;
     const result = deleteSupplier(pendingDelete.id);
     if (result.success) {
-      toast.success(`${pendingDelete.name} supprimé.`);
+      toast.success(`${pendingDelete.name} تمسح.`);
     } else {
-      toast.error(result.error ?? "Suppression impossible.");
+      toast.error(result.error ?? "ما قدرناش نمسحوه.");
     }
     setPendingDelete(null);
   };
@@ -139,11 +139,10 @@ export function SuppliersView() {
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
             <Truck className="h-7 w-7 text-[#155DFC]" />
-            Mes fournisseurs
+            الفورنيسورات ديالي
           </h1>
           <p className="mt-1.5 text-base text-slate-600">
-            Chez qui vous achetez, qui appeler, et ce qu&apos;il faut recommander
-            chez chacun.
+            فين كتشري، شكون كتعيّط ليه، وشنو خاصك تعاود تكوماندي عند كل واحد.
           </p>
         </div>
 
@@ -155,19 +154,19 @@ export function SuppliersView() {
           className="h-12 gap-2 rounded-xl bg-[#155DFC] text-sm font-semibold text-white hover:bg-[#1150DC]"
         >
           <Plus className="h-4 w-4" />
-          Nouveau fournisseur
+          زيد فورنيسور جديد
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <SummaryCard label="Fournisseurs actifs" value={String(counts.active)} />
+        <SummaryCard label="الفورنيسورات اللي كنخدمو معاهم" value={String(counts.active)} />
         <SummaryCard
-          label="Articles à recommander"
+          label="سلعة خاصك تعاود تكوماندي"
           value={String(totalToReorder)}
           tone={totalToReorder > 0 ? "warn" : undefined}
         />
         <SummaryCard
-          label="Valeur du stock fournie"
+          label="ثمن الستوك اللي جابوه"
           value={formatCurrency(
             [...stats.values()].reduce((sum, s) => sum + s.value, 0),
             { showDecimals: false }
@@ -180,11 +179,12 @@ export function SuppliersView() {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <div>
             <p className="text-base font-bold text-amber-900">
-              {unlisted.length} fournisseur(s) sans fiche
+              <span className="tabular-nums">{unlisted.length}</span> ديال
+              الفورنيسورات بلا دوسي
             </p>
             <p className="text-sm text-amber-700">
-              Des articles viennent de : {unlisted.join(", ")}. Créez leur fiche
-              pour avoir le contact sous la main.
+              كاينة سلعة جاية من: <span dir="auto">{unlisted.join("، ")}</span>.
+              صاوب ليهم دوسي باش يكون عندك التيليفون ديالهم ف يدك.
             </p>
           </div>
         </div>
@@ -193,7 +193,7 @@ export function SuppliersView() {
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap gap-2">
           <FilterChip active={filter === "active"} onClick={() => setFilter("active")} count={counts.active}>
-            Actifs
+            كنخدم معاهم
           </FilterChip>
           <FilterChip
             active={filter === "reorder"}
@@ -201,25 +201,26 @@ export function SuppliersView() {
             count={counts.reorder}
             tone="warn"
           >
-            À recommander
+            خاصك تكوماندي عندهم
           </FilterChip>
           <FilterChip active={filter === "all"} onClick={() => setFilter("all")} count={counts.all}>
-            Tous
+            كلهم
           </FilterChip>
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Nom, contact, ville, téléphone..."
-            className="h-12 pl-10"
+            placeholder="السمية، الشخص، المدينة ولا التيليفون…"
+            className="h-12 ps-10"
           />
         </div>
 
         <p className="text-sm text-slate-600">
-          {visible.length} fournisseur(s) affiché(s)
+          كاينين <span className="tabular-nums">{visible.length}</span> ديال
+          الفورنيسورات
         </p>
       </div>
 
@@ -243,7 +244,7 @@ export function SuppliersView() {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-lg font-bold text-[#111B35]">
+                      <p dir="auto" className="text-lg font-bold text-[#111B35]">
                         {supplier.name}
                       </p>
                       <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">
@@ -251,19 +252,22 @@ export function SuppliersView() {
                       </span>
                       {!supplier.isActive && (
                         <span className="rounded-lg bg-slate-200 px-2 py-0.5 text-sm font-semibold text-slate-600">
-                          Inactif
+                          موقّف
                         </span>
                       )}
                       {(entry?.toReorder ?? 0) > 0 && (
                         <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-800">
-                          {entry?.toReorder} à recommander
+                          <span className="tabular-nums">
+                            {entry?.toReorder}
+                          </span>{" "}
+                          خاصك تكوماندي
                         </span>
                       )}
                     </div>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
                       {supplier.contactName && (
-                        <span className="whitespace-nowrap font-medium text-slate-800">
+                        <span dir="auto" className="whitespace-nowrap font-medium text-slate-800">
                           {supplier.contactName}
                         </span>
                       )}
@@ -272,52 +276,49 @@ export function SuppliersView() {
                         className="inline-flex items-center gap-1.5 font-medium text-[#155DFC] hover:underline"
                       >
                         <Phone className="h-3.5 w-3.5" />
-                        {supplier.phone}
+                        <span dir="ltr">{supplier.phone}</span>
                       </a>
                       {supplier.email && (
                         <span className="inline-flex min-w-0 items-center gap-1.5">
                           <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                          <span className="truncate">{supplier.email}</span>
+                          <span className="truncate" dir="ltr">{supplier.email}</span>
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                         <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                        {supplier.city}
+                        <span dir="auto">{supplier.city}</span>
                       </span>
                     </div>
 
                     {supplier.notes && (
-                      <p className="mt-2 text-sm italic text-slate-500">
+                      <p dir="auto" className="mt-2 text-sm italic text-slate-500">
                         {supplier.notes}
                       </p>
                     )}
 
                     <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-slate-100 pt-3.5 sm:grid-cols-4">
                       <div>
-                        <dt className="text-sm text-slate-500">Articles fournis</dt>
+                        <dt className="text-sm text-slate-500">شحال من سلعة</dt>
                         <dd className="text-base font-bold tabular-nums text-[#111B35]">
                           {entry?.articles ?? 0}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-sm text-slate-500">En stock</dt>
+                        <dt className="text-sm text-slate-500">كاين ف الستوك</dt>
                         <dd className="text-base font-bold tabular-nums text-[#111B35]">
                           {entry?.units ?? 0}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-sm text-slate-500">Valeur</dt>
+                        <dt className="text-sm text-slate-500">الثمن</dt>
                         <dd className="text-base font-bold tabular-nums text-[#111B35]">
                           {formatCurrency(entry?.value ?? 0, { showDecimals: false })}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-sm text-slate-500">Règlement</dt>
+                        <dt className="text-sm text-slate-500">الخلاص</dt>
                         <dd className="text-base font-bold text-[#111B35]">
-                          {PAYMENT_TERMS_LABEL[supplier.paymentTerms].replace(
-                            "Paiement ",
-                            ""
-                          )}
+                          {PAYMENT_TERMS_LABEL[supplier.paymentTerms]}
                         </dd>
                       </div>
                     </dl>
@@ -349,8 +350,8 @@ export function SuppliersView() {
                         href={`/products?supplier=${encodeURIComponent(supplier.name)}`}
                       >
                         <PackageSearch className="h-4 w-4 text-slate-600" />
-                        Ses articles
-                        <ArrowRight className="h-4 w-4" />
+                        السلعة ديالو
+                        <ArrowLeft className="h-4 w-4" />
                       </Link>
                     </Button>
                   )}
@@ -363,7 +364,7 @@ export function SuppliersView() {
                     }}
                   >
                     <Pencil className="h-4 w-4 text-slate-600" />
-                    Modifier
+                    بدّل
                   </Button>
                   <Button
                     variant="outline"
@@ -371,7 +372,7 @@ export function SuppliersView() {
                     onClick={() => setPendingDelete(supplier)}
                   >
                     <Trash2 className="h-4 w-4 text-rose-600" />
-                    Supprimer
+                    مسح
                   </Button>
                 </div>
               </div>
@@ -384,10 +385,10 @@ export function SuppliersView() {
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-14 text-center">
           <Truck className="mx-auto h-8 w-8 text-slate-300" />
           <p className="mt-3 text-base font-semibold text-slate-700">
-            Aucun fournisseur ne correspond
+            ما لقينا حتى فورنيسور
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Changez le filtre ou la recherche.
+            بدّل الفيلتر ولا اللي كتقلّب عليه.
           </p>
         </div>
       )}
@@ -402,23 +403,24 @@ export function SuppliersView() {
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => !open && setPendingDelete(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Supprimer le fournisseur « {pendingDelete?.name} » ?
+              واش نمسحو الفورنيسور &laquo;{" "}
+              <span dir="auto">{pendingDelete?.name}</span> &raquo;؟
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Si des articles viennent encore de lui, la suppression sera refusée :
-              passez-le en inactif à la place.
+              إلا كانت باقي شي سلعة جاية منو، ما غاديش نخلّيوك تمسحو. ف هاد
+              الحالة دير عليه &ldquo;موقّف&rdquo; عوض ما تمسحو.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>سمح</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              Supprimer
+              إيه، مسحو
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -2,14 +2,14 @@ import { PageContainer } from "@/components/layout/page-container";
 import { PurchasesView } from "@/components/purchases/purchases-view";
 
 export const metadata = {
-  title: "Achats & Réceptions | Ben Alla Info Management",
+  title: "الشريان | Ben Alla Info",
   description:
-    "Commandes fournisseurs, réception de la marchandise et suivi de ce qui reste à payer.",
+    "الكوموندات اللي درتي عند الفورنيسورات، السلعة اللي وصلات، وشحال باقي خاصك تخلّص.",
 };
 
 export default function PurchasesPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer dir="rtl" className="space-y-6">
       <PurchasesView />
     </PageContainer>
   );

@@ -42,7 +42,7 @@ interface DraftLine {
 export function NewOrderDialog({ open, onOpenChange }: NewOrderDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent dir="rtl" className="sm:max-w-3xl">
         {open && <NewOrderBody onDone={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
@@ -121,12 +121,12 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
     });
 
     if (!result.success) {
-      toast.error(result.error ?? "Création impossible.");
+      toast.error(result.error ?? "ما قدرناش نصاوبو الكوموند.");
       return;
     }
 
-    toast.success(`Commande ${result.order?.reference} créée.`, {
-      description: "Le stock montera à la réception de la livraison.",
+    toast.success(`الكوموند ${result.order?.reference} تصاوب.`, {
+      description: "الستوك ما غاديش يتبدّل دابا — غادي يزيد ملي توصل السلعة.",
     });
     onDone();
   };
@@ -136,21 +136,21 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <ShoppingBag className="h-5 w-5 text-[#155DFC]" />
-          Nouvelle commande fournisseur
+          كوموند جديد عند فورنيسور
         </DialogTitle>
         <DialogDescription>
-          Ce que vous commandez, et à quel prix. Le stock ne bouge pas
-          maintenant : il montera quand la marchandise arrivera.
+          كتب شنو كتكوماندي وبشحال. الستوك ما غاديش يتحرّك دابا: غادي يزيد
+          غير ملي توصلك السلعة وتقول ليا وصلات.
         </DialogDescription>
       </DialogHeader>
 
       <div className="max-h-[55vh] space-y-5 overflow-y-auto py-5 pr-1">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="po-supplier">Fournisseur</Label>
+            <Label htmlFor="po-supplier">الفورنيسور</Label>
             <Select value={supplierName} onValueChange={setSupplierName}>
               <SelectTrigger id="po-supplier" className="h-11">
-                <SelectValue placeholder="Choisir un fournisseur" />
+                <SelectValue placeholder="ختار فورنيسور" />
               </SelectTrigger>
               <SelectContent>
                 {activeSuppliers.map((s) => (
@@ -163,19 +163,20 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="po-expected">Livraison annoncée</Label>
+            <Label htmlFor="po-expected">إمتا قال ليك غادي توصل</Label>
             <Input
               id="po-expected"
               type="date"
               value={expectedDate}
               onChange={(e) => setExpectedDate(e.target.value)}
-              className="h-11"
+              dir="ltr"
+              className="h-11 text-start"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label>Articles commandés</Label>
+          <Label>السلعة اللي كتكوماندي</Label>
 
           <div className="space-y-2">
             {lines.map((line) => (
@@ -184,13 +185,13 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
                 className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-end"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <span className="text-sm text-slate-500">Article</span>
+                  <span className="text-sm text-slate-500">السلعة</span>
                   <Select
                     value={line.productId}
                     onValueChange={(v) => pickProduct(line.key, v)}
                   >
                     <SelectTrigger className="h-11">
-                      <SelectValue placeholder="Choisir un article" />
+                      <SelectValue placeholder="ختار سلعة" />
                     </SelectTrigger>
                     <SelectContent>
                       {sortedProducts.map((p) => (
@@ -203,25 +204,27 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
                 </div>
 
                 <div className="w-full space-y-1.5 sm:w-24">
-                  <span className="text-sm text-slate-500">Qté</span>
+                  <span className="text-sm text-slate-500">شحال</span>
                   <Input
                     type="number"
                     min={1}
                     value={line.quantity}
                     onChange={(e) => setLine(line.key, { quantity: e.target.value })}
+                    dir="ltr"
                     className="h-11 text-center tabular-nums"
                   />
                 </div>
 
                 <div className="w-full space-y-1.5 sm:w-32">
-                  <span className="text-sm text-slate-500">Prix HT</span>
+                  <span className="text-sm text-slate-500">الثمن بلا ضريبة</span>
                   <Input
                     type="number"
                     min={0}
                     step="0.01"
                     value={line.unitCost}
                     onChange={(e) => setLine(line.key, { unitCost: e.target.value })}
-                    className="h-11 text-right tabular-nums"
+                    dir="ltr"
+                    className="h-11 text-start tabular-nums"
                   />
                 </div>
 
@@ -235,7 +238,7 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
                       prev.length > 1 ? prev.filter((l) => l.key !== line.key) : prev
                     )
                   }
-                  aria-label="Retirer cette ligne"
+                  aria-label="حيّد هاد السطر"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -260,13 +263,13 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
             }
           >
             <Plus className="h-4 w-4" />
-            Ajouter un article
+            زيد سلعة أخرى
           </Button>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="po-shipping">Transport et frais (HT)</Label>
+            <Label htmlFor="po-shipping">النقل والمصاريف (بلا ضريبة)</Label>
             <Input
               id="po-shipping"
               type="number"
@@ -274,36 +277,38 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
               step="0.01"
               value={shippingCost}
               onChange={(e) => setShippingCost(e.target.value)}
-              className="h-11 tabular-nums"
+              dir="ltr"
+              className="h-11 text-start tabular-nums"
             />
             <p className="text-sm text-slate-500">
-              Réparti sur les articles au moment de la réception.
+              غادي يتقسم على السلعة ملي توصل، باش تعرف شحال كتكلّفك كل وحدة
+              بصح.
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="po-notes">Notes</Label>
+            <Label htmlFor="po-notes">ملاحظات</Label>
             <Textarea
               id="po-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="Conditions négociées, reliquat attendu..."
+              placeholder="مثلا: تفاهمنا على الثمن، باقي عندو عشرة كيصيفطهم من بعد…"
             />
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>Marchandise HT</span>
+            <span>السلعة بلا ضريبة</span>
             <span className="tabular-nums">{formatCurrency(goodsHT)}</span>
           </div>
           <div className="mt-1 flex items-center justify-between text-sm text-slate-600">
-            <span>Transport HT</span>
+            <span>النقل بلا ضريبة</span>
             <span className="tabular-nums">{formatCurrency(shipping)}</span>
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-2 text-base font-bold text-[#111B35]">
-            <span>Total TTC (TVA 20 %)</span>
+            <span>المجموع بالضريبة (TVA 20%)</span>
             <span className="tabular-nums">{formatCurrency(totalTTC)}</span>
           </div>
         </div>
@@ -311,13 +316,13 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          Annuler
+          سمح
         </Button>
         <Button
           type="submit"
           className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
         >
-          Créer la commande
+          صاوب الكوموند
         </Button>
       </DialogFooter>
     </form>

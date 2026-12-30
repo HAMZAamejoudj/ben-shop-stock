@@ -31,7 +31,7 @@ export const INITIAL_PURCHASE_ORDERS: PurchaseOrder[] = [
     shippingCost: 450,
     vatRate: 20,
     payments: [],
-    notes: "Livraison annoncée avant la fin du mois.",
+    notes: "قال ليا غادي توصل قبل ما يسالي الشهر.",
     createdBy: "Yassine B.",
   },
   {
@@ -73,7 +73,7 @@ export const INITIAL_PURCHASE_ORDERS: PurchaseOrder[] = [
         reference: "VIR-884120",
       },
     ],
-    notes: "6 casques en reliquat, annoncés pour début janvier.",
+    notes: "باقي 6 ديال الكاسكات، قال ليا غادي يصيفطهم ف أول يناير.",
     createdBy: "Yassine B.",
   },
   {

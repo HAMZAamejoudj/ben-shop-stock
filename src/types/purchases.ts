@@ -53,16 +53,16 @@ export interface PurchaseOrder {
 }
 
 export const PURCHASE_STATUS_LABEL: Record<PurchaseStatus, string> = {
-  draft: "Brouillon",
-  ordered: "Commandé",
-  partial: "Reçu en partie",
-  received: "Reçu",
-  cancelled: "Annulé",
+  draft: "مازال مسوّدة",
+  ordered: "تكوماندات",
+  partial: "وصلات شي منها",
+  received: "وصلات كاملة",
+  cancelled: "تلغات",
 };
 
 export const PAYMENT_METHOD_LABEL: Record<PurchasePayment["method"], string> = {
-  cash: "Espèces",
-  virement: "Virement",
-  cheque: "Chèque",
-  traite: "Traite",
+  cash: "كاش",
+  virement: "فيرمون بانكير",
+  cheque: "شيك",
+  traite: "ترات",
 };

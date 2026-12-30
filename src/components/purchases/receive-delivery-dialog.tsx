@@ -31,7 +31,7 @@ export function ReceiveDeliveryDialog({
 }: ReceiveDeliveryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent dir="rtl" className="sm:max-w-2xl">
         {open && order && (
           <ReceiveBody order={order} onDone={() => onOpenChange(false)} />
         )}
@@ -76,13 +76,13 @@ function ReceiveBody({
 
     const result = receiveDelivery(order.id, received);
     if (!result.success) {
-      toast.error(result.error ?? "Réception impossible.");
+      toast.error(result.error ?? "ما قدرناش ندخّلو السلعة.");
       return;
     }
 
     const total = received.reduce((n, r) => n + r.quantity, 0);
-    toast.success(`${total} article(s) entrés en stock.`, {
-      description: `Commande ${order.reference} · prix de revient mis à jour.`,
+    toast.success(`${total} ديال الحوايج دخلو للستوك.`, {
+      description: `الكوموند ${order.reference} — وثمن التكلفة تحسب من جديد.`,
     });
     onDone();
   };
@@ -92,12 +92,12 @@ function ReceiveBody({
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <Truck className="h-5 w-5 text-[#155DFC]" />
-          Réceptionner la livraison
+          السلعة وصلات
         </DialogTitle>
         <DialogDescription>
-          Comptez ce qui est réellement arrivé. Le stock monte des quantités
-          saisies et le prix de revient de chaque article est recalculé avec sa
-          part de transport.
+          حسب بعينيك شنو وصل بصح وكتبو هنا. الستوك غادي يزيد بهاد الأرقام،
+          وثمن التكلفة ديال كل حاجة غادي يتحسب من جديد ومعاه حصتو من ثمن
+          النقل.
         </DialogDescription>
       </DialogHeader>
 
@@ -108,22 +108,33 @@ function ReceiveBody({
             className="flex flex-col gap-3 rounded-xl border border-slate-200 p-3.5 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold text-[#111B35]">
+              <p
+                dir="auto"
+                className="truncate text-base font-semibold text-[#111B35]"
+              >
                 {line.productName}
               </p>
               <p className="mt-0.5 text-sm text-slate-600">
-                <span className="font-mono">{line.sku}</span> · commandé{" "}
-                {line.quantityOrdered} · déjà reçu {line.quantityReceived}
+                <span className="font-mono" dir="ltr">
+                  {line.sku}
+                </span>{" "}
+                · كوماندّيتي{" "}
+                <span className="tabular-nums">{line.quantityOrdered}</span> ·
+                وصلك من قبل{" "}
+                <span className="tabular-nums">{line.quantityReceived}</span>
               </p>
               <p className="mt-0.5 text-sm text-slate-500">
-                Achat {formatCurrency(line.unitCost, { showDecimals: false })} →
-                revient{" "}
-                <strong className="text-slate-700">
+                شريتيها بـ{" "}
+                <span className="tabular-nums">
+                  {formatCurrency(line.unitCost, { showDecimals: false })}
+                </span>{" "}
+                ← كتكلّفك{" "}
+                <strong className="tabular-nums text-slate-700">
                   {formatCurrency(getLandedUnitCost(order, line), {
                     showDecimals: false,
                   })}
                 </strong>{" "}
-                avec transport
+                مع النقل
               </p>
             </div>
 
@@ -136,11 +147,12 @@ function ReceiveBody({
                 onChange={(e) =>
                   setQuantities((prev) => ({ ...prev, [line.id]: e.target.value }))
                 }
+                dir="ltr"
                 className="h-11 w-24 text-center text-base font-bold tabular-nums"
-                aria-label={`Quantité reçue pour ${line.productName}`}
+                aria-label={`شحال وصل من ${line.productName}`}
               />
               <span className="whitespace-nowrap text-sm text-slate-500">
-                / {remaining} restant{remaining > 1 ? "s" : ""}
+                من <span className="tabular-nums">{remaining}</span> باقيين
               </span>
             </div>
           </div>
@@ -148,14 +160,14 @@ function ReceiveBody({
 
         {outstanding.length === 0 && (
           <p className="py-6 text-center text-base text-slate-600">
-            Toute la commande a déjà été reçue.
+            الكوموند كامل وصل، ما بقا والو.
           </p>
         )}
       </div>
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          Annuler
+          سمح
         </Button>
         <Button
           type="submit"
@@ -163,7 +175,7 @@ function ReceiveBody({
           className="h-11 gap-2 bg-emerald-600 text-white hover:bg-emerald-700"
         >
           <PackageCheck className="h-4 w-4" />
-          Entrer en stock
+          دخّلها للستوك
         </Button>
       </DialogFooter>
     </form>

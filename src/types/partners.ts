@@ -28,15 +28,19 @@ export interface Supplier {
 }
 
 export const SUPPLIER_KIND_LABEL: Record<SupplierKind, string> = {
-  grossiste: "Grossiste",
-  importateur: "Importateur",
-  constructeur: "Constructeur",
-  particulier: "Particulier / Reprise",
+  grossiste: "ݣروسيست",
+  importateur: "كيستورد من برا",
+  constructeur: "الشركة اللي كتصنع",
+  particulier: "واحد عادي / شرا مستعمل",
 };
 
+/**
+ * Short on the card, where four of them sit in a row; the dialog has room
+ * for the sentence.
+ */
 export const PAYMENT_TERMS_LABEL: Record<PaymentTerms, string> = {
-  comptant: "Paiement comptant",
-  "15j": "Paiement à 15 jours",
-  "30j": "Paiement à 30 jours",
-  "60j": "Paiement à 60 jours",
+  comptant: "كاش دغيا",
+  "15j": "من بعد 15 يوم",
+  "30j": "من بعد 30 يوم",
+  "60j": "من بعد 60 يوم",
 };
