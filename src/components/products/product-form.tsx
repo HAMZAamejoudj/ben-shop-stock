@@ -21,8 +21,10 @@ import {
   Save,
   Check,
   Package,
+  Camera,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CameraScannerDialog } from "@/components/shared/camera-scanner-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,9 +47,15 @@ import type { Product, ProductType, ProductStatus, ItemCondition } from "@/types
 interface ProductFormProps {
   initialProduct?: Product;
   isEdit?: boolean;
+  /** Code scanned at the till or in the stockroom for an unknown article. */
+  scannedBarcode?: string;
 }
 
-export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps) {
+export function ProductForm({
+  initialProduct,
+  isEdit = false,
+  scannedBarcode,
+}: ProductFormProps) {
   const router = useRouter();
   const { addProduct, updateProduct, products } = useProductsStore();
 
@@ -62,7 +70,10 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
     initialProduct?.internalReference || ""
   );
   const [sku, setSku] = React.useState(initialProduct?.sku || "");
-  const [barcode, setBarcode] = React.useState(initialProduct?.barcode || "");
+  const [barcode, setBarcode] = React.useState(
+    initialProduct?.barcode || scannedBarcode || ""
+  );
+  const [cameraOpen, setCameraOpen] = React.useState(false);
   const [brand, setBrand] = React.useState(initialProduct?.brand || "Lenovo");
   const [category, setCategory] = React.useState(
     initialProduct?.category || "Laptops, Tablets & PCs"
@@ -458,14 +469,24 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="barcode">Code-barres</Label>
-                    <button
-                      type="button"
-                      onClick={handleGenerateBarcode}
-                      className="text-[10px] text-[#155DFC] hover:underline font-semibold flex items-center gap-1"
-                    >
-                      <BarcodeIcon className="h-3 w-3" />
-                      Générer Code 128
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setCameraOpen(true)}
+                        className="flex items-center gap-1 text-[10px] font-semibold text-[#155DFC] hover:underline"
+                      >
+                        <Camera className="h-3 w-3" />
+                        Scanner le carton
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleGenerateBarcode}
+                        className="flex items-center gap-1 text-[10px] font-semibold text-[#155DFC] hover:underline"
+                      >
+                        <BarcodeIcon className="h-3 w-3" />
+                        Générer Code 128
+                      </button>
+                    </div>
                   </div>
                   <Input
                     id="barcode"
@@ -473,6 +494,23 @@ export function ProductForm({ initialProduct, isEdit = false }: ProductFormProps
                     value={barcode}
                     onChange={(e) => setBarcode(e.target.value)}
                     className="rounded-xl font-mono text-xs"
+                  />
+                  {scannedBarcode && barcode === scannedBarcode && (
+                    <p className="text-[11px] text-emerald-700">
+                      Code scanné repris automatiquement. Complétez le nom et le
+                      prix : au prochain scan, l&apos;article sera reconnu.
+                    </p>
+                  )}
+
+                  <CameraScannerDialog
+                    open={cameraOpen}
+                    onOpenChange={setCameraOpen}
+                    onScan={(code) => {
+                      setBarcode(code);
+                      toast.success(`Code-barres enregistré : ${code}`);
+                    }}
+                    title="Scanner le code du carton"
+                    description="Visez le code-barres imprimé sur l'emballage de l'article."
                   />
                 </div>
               </div>

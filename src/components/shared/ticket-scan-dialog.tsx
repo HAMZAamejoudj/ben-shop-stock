@@ -8,6 +8,8 @@ import {
   Receipt,
   Package,
   SearchX,
+  Camera,
+  PackagePlus,
   ArrowRight,
   CornerDownLeft,
 } from "lucide-react";
@@ -19,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { CameraScannerDialog } from "@/components/shared/camera-scanner-dialog";
 import { Button } from "@/components/ui/button";
 import { useRepairsStore } from "@/stores/repairs-store";
 import { usePosStore } from "@/stores/pos-store";
@@ -72,6 +75,7 @@ function ScanPanel({ onDone }: { onDone: () => void }) {
 
   const [code, setCode] = React.useState("");
   const [submitted, setSubmitted] = React.useState("");
+  const [cameraOpen, setCameraOpen] = React.useState(false);
 
   // Focus on mount via a ref callback — the panel only exists while open.
   const focusOnMount = React.useCallback((node: HTMLInputElement | null) => {
@@ -185,20 +189,43 @@ function ScanPanel({ onDone }: { onDone: () => void }) {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-1.5 text-xs text-slate-500">
               <CornerDownLeft className="h-3.5 w-3.5" />
               La douchette valide toute seule
             </p>
-            <Button
-              type="submit"
-              disabled={!code.trim()}
-              className="h-11 rounded-xl bg-[#155DFC] px-6 text-base font-semibold hover:bg-blue-700"
-            >
-              Rechercher
-            </Button>
+            <div className="flex gap-2">
+              {/* Away from the counter, the phone's camera is the scanner. */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCameraOpen(true)}
+                className="h-11 gap-2 rounded-xl px-4 text-base font-semibold"
+              >
+                <Camera className="h-4.5 w-4.5 text-[#155DFC]" />
+                Caméra
+              </Button>
+              <Button
+                type="submit"
+                disabled={!code.trim()}
+                className="h-11 rounded-xl bg-[#155DFC] px-6 text-base font-semibold hover:bg-blue-700"
+              >
+                Rechercher
+              </Button>
+            </div>
           </div>
         </form>
+
+        <CameraScannerDialog
+          open={cameraOpen}
+          onOpenChange={setCameraOpen}
+          onScan={(scanned) => {
+            setCode(scanned);
+            setSubmitted(scanned);
+          }}
+          title="Scanner un ticket ou un article"
+          description="Visez le code-barres du bon de dépôt, du ticket de caisse ou de l'étiquette."
+        />
 
         {/* Results */}
         {submitted && (
@@ -213,6 +240,22 @@ function ScanPanel({ onDone }: { onDone: () => void }) {
                   Vérifiez le numéro, ou cherchez par IMEI, numéro de série ou téléphone
                   du client.
                 </p>
+                {/* A plain numeric code is almost always an unlisted article. */}
+                {/^[0-9]{6,}$/.test(submitted.trim()) && (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      router.push(
+                        `/products/new?barcode=${encodeURIComponent(submitted.trim())}`
+                      );
+                      onDone();
+                    }}
+                    className="mt-1 h-11 gap-2 rounded-xl bg-[#155DFC] text-sm font-semibold text-white hover:bg-[#1150DC]"
+                  >
+                    <PackagePlus className="h-4 w-4" />
+                    Créer un article avec ce code
+                  </Button>
+                )}
               </div>
             ) : (
               hits.map((hit) => {

@@ -1,8 +1,11 @@
 "use client";
 
+import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   Search,
   ScanLine,
+  Camera,
   Headphones,
   Smartphone,
   Laptop,
@@ -14,6 +17,8 @@ import { Input } from "@/components/ui/input";
 import { usePosStore } from "@/stores/pos-store";
 import { useProductsStore } from "@/stores/products-store";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { CameraScannerDialog } from "@/components/shared/camera-scanner-dialog";
 
 interface PosHeaderProps {
   searchInputRef: React.RefObject<HTMLInputElement | null>;
@@ -72,6 +77,8 @@ const CATEGORY_SHORTCUTS = [
 ];
 
 export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
+  const router = useRouter();
+  const [cameraOpen, setCameraOpen] = React.useState(false);
   const {
     categoryFilter,
     setCategoryFilter,
@@ -84,32 +91,54 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
 
   const products = useProductsStore((state) => state.products);
 
+  /**
+   * Handles one scanned code, whatever read it: the USB wand typing into
+   * the field, or the camera.
+   *
+   * An unknown code is not a dead end. It is almost always an article the
+   * shop has not entered yet, so the toast offers to open the product form
+   * with the code already filled in.
+   */
+  const handleScannedCode = React.useCallback(
+    (raw: string) => {
+      const query = raw.trim().toLowerCase();
+      if (!query) return;
+
+      const found =
+        products.find((p) => p.barcode.toLowerCase() === query) ||
+        products.find((p) => p.sku.toLowerCase() === query) ||
+        products.find((p) => p.internalReference.toLowerCase() === query);
+
+      if (found) {
+        const res = addToCart(found);
+        if (res.success) {
+          toast.success(`Ajouté au panier : ${found.name}`, {
+            description: `SKU : ${found.sku} • Prix : ${found.salePrice} DH`,
+          });
+        } else {
+          toast.error(res.error || "Impossible d'ajouter cet article.");
+        }
+      } else {
+        toast.error(`Aucun article avec le code ${raw.trim()}`, {
+          description: "Cet article n'est pas encore dans votre catalogue.",
+          duration: 8000,
+          action: {
+            label: "Créer l'article",
+            onClick: () =>
+              router.push(`/products/new?barcode=${encodeURIComponent(raw.trim())}`),
+          },
+        });
+      }
+
+      setBarcodeScanInput("");
+      barcodeInputRef.current?.focus();
+    },
+    [products, addToCart, setBarcodeScanInput, barcodeInputRef, router]
+  );
+
   const handleBarcodeSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    const query = barcodeScanInput.trim().toLowerCase();
-    if (!query) return;
-
-    // Strict match by barcode or SKU
-    const found =
-      products.find((p) => p.barcode.toLowerCase() === query) ||
-      products.find((p) => p.sku.toLowerCase() === query) ||
-      products.find((p) => p.internalReference.toLowerCase() === query);
-
-    if (found) {
-      const res = addToCart(found);
-      if (res.success) {
-        toast.success(`Ajouté au panier : ${found.name}`, {
-          description: `SKU : ${found.sku} • Prix : ${found.salePrice} DH`,
-        });
-      } else {
-        toast.error(res.error || "Impossible d'ajouter cet article.");
-      }
-    } else {
-      toast.error(`Produit introuvable pour le code scanné "${barcodeScanInput}".`);
-    }
-
-    setBarcodeScanInput("");
-    barcodeInputRef.current?.focus();
+    handleScannedCode(barcodeScanInput);
   };
 
   return (
@@ -163,14 +192,34 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
                 handleBarcodeSubmit();
               }
             }}
-            className="pl-9 pr-14 h-11 bg-blue-50/40 border-blue-200 text-sm font-mono placeholder:text-slate-400 shadow-xs focus-visible:ring-blue-500"
+            className="h-11 border-blue-200 bg-blue-50/40 pl-9 pr-24 font-mono text-sm shadow-xs placeholder:text-slate-400 focus-visible:ring-blue-500"
           />
-          <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
-            <kbd className="rounded bg-blue-100 border border-blue-300 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700 shadow-2xs">
+          <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+            <kbd className="pointer-events-none hidden rounded border border-blue-300 bg-blue-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700 shadow-2xs sm:inline-block">
               F4
             </kbd>
+            {/* No USB wand on a phone: use its camera. */}
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8 shrink-0 text-blue-700 hover:bg-blue-100"
+              onClick={() => setCameraOpen(true)}
+              aria-label="Scanner avec la caméra"
+              title="Scanner avec la caméra"
+            >
+              <Camera className="h-4.5 w-4.5" />
+            </Button>
           </div>
         </form>
+
+        <CameraScannerDialog
+          open={cameraOpen}
+          onOpenChange={setCameraOpen}
+          onScan={handleScannedCode}
+          title="Scanner un article"
+          description="Visez le code-barres sur l'article ou son carton."
+        />
       </div>
 
       {/* Category Shortcut Badges */}

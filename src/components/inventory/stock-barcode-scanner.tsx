@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   ExternalLink,
   PackageX,
+  Camera,
   RotateCcw,
   Tag,
   MapPin,
@@ -23,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { CameraScannerDialog } from "@/components/shared/camera-scanner-dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useProductsStore } from "@/stores/products-store";
@@ -38,6 +40,7 @@ export function StockBarcodeScanner() {
   const products = useProductsStore((state) => state.products);
 
   const [scanQuery, setScanQuery] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [matchedProductId, setMatchedProductId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [recentScans, setRecentScans] = useState<Product[]>([]);
@@ -172,6 +175,17 @@ export function StockBarcodeScanner() {
                 )}
                 <Button
                   type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setCameraOpen(true)}
+                  className="h-8 w-8 text-slate-300 hover:bg-slate-700 hover:text-white"
+                  aria-label="Scanner avec la caméra"
+                  title="Scanner avec la caméra"
+                >
+                  <Camera className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
                   size="sm"
                   onClick={() => handleScan(scanQuery)}
                   className="h-8 px-3 text-xs bg-[#155DFC] hover:bg-[#155DFC]/90 text-white"
@@ -180,6 +194,17 @@ export function StockBarcodeScanner() {
                 </Button>
               </div>
             </div>
+
+            <CameraScannerDialog
+              open={cameraOpen}
+              onOpenChange={setCameraOpen}
+              onScan={(code) => {
+                setScanQuery(code);
+                handleScan(code);
+              }}
+              title="Scanner un article du stock"
+              description="Visez le code-barres sur l'article ou sur son carton."
+            />
           </div>
 
           <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
@@ -324,8 +349,11 @@ export function StockBarcodeScanner() {
                     size="sm"
                     className="h-8 gap-1.5 text-xs bg-[#155DFC] hover:bg-blue-700 text-white"
                   >
-                    <Link href="/products/new" onClick={() => setScannerOpen(false)}>
-                      Créer le produit
+                    <Link
+                      href={`/products/new?barcode=${encodeURIComponent(scanQuery.trim())}`}
+                      onClick={() => setScannerOpen(false)}
+                    >
+                      Créer le produit avec ce code
                     </Link>
                   </Button>
                 </div>
