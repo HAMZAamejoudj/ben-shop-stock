@@ -1,135 +1,133 @@
 "use client";
 
-import {
-  Wrench,
-  Search,
-  Package,
-  CheckCircle2,
-  AlertTriangle,
-  Coins,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { useState } from "react";
+import { Wrench, AlertTriangle, CheckCircle2, Coins } from "lucide-react";
 import { useRepairsStore } from "@/stores/repairs-store";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
+import { getDeadlineInfo, todayISO } from "@/lib/repair-display";
+import { cn } from "@/lib/utils";
 
 export function RepairsStats() {
-  const getKPIs = useRepairsStore((state) => state.getKPIs);
-  useRepairsStore((state) => state.repairs);
-  const kpis = getKPIs();
+  const repairs = useRepairsStore((state) => state.repairs);
+  const [today] = useState(todayISO);
+
+  const open = repairs.filter((r) => r.status !== "delivered" && r.status !== "cancelled");
+  const late = open.filter((r) => getDeadlineInfo(r, today).tone === "overdue");
+  const ready = repairs.filter((r) => r.status === "ready");
+  const owed = open.reduce((sum, r) => sum + r.remainingBalance, 0);
+
+  const cards = [
+    {
+      id: "open",
+      title: "Appareils dans l'atelier",
+      value: formatNumber(open.length),
+      unit: open.length > 1 ? "appareils" : "appareil",
+      hint:
+        open.filter((r) => r.priority === "urgent").length > 0
+          ? `dont ${open.filter((r) => r.priority === "urgent").length} en urgence`
+          : "aucune urgence",
+      icon: Wrench,
+      tone: "neutral" as const,
+    },
+    {
+      id: "late",
+      title: "En retard",
+      value: formatNumber(late.length),
+      unit: late.length > 1 ? "dossiers" : "dossier",
+      hint: "La date promise est dépassée",
+      icon: AlertTriangle,
+      tone: late.length > 0 ? ("danger" as const) : ("neutral" as const),
+    },
+    {
+      id: "ready",
+      title: "Prêts à rendre",
+      value: formatNumber(ready.length),
+      unit: ready.length > 1 ? "appareils" : "appareil",
+      hint: "Le client peut venir les chercher",
+      icon: CheckCircle2,
+      tone: ready.length > 0 ? ("success" as const) : ("neutral" as const),
+    },
+    {
+      id: "owed",
+      title: "Reste à encaisser",
+      value: formatCurrency(owed, { showDecimals: false }),
+      hint: "Sur les dossiers encore ouverts",
+      icon: Coins,
+      tone: owed > 0 ? ("warn" as const) : ("neutral" as const),
+      wide: true,
+    },
+  ];
+
+  const toneStyles = {
+    neutral: {
+      card: "border-slate-200 bg-white",
+      icon: "bg-slate-100 text-slate-600",
+      value: "text-[#111B35]",
+    },
+    danger: {
+      card: "border-rose-300 bg-rose-50/70",
+      icon: "bg-rose-200/70 text-rose-800",
+      value: "text-rose-900",
+    },
+    success: {
+      card: "border-emerald-300 bg-emerald-50/70",
+      icon: "bg-emerald-200/70 text-emerald-800",
+      value: "text-emerald-900",
+    },
+    warn: {
+      card: "border-amber-300 bg-amber-50/70",
+      icon: "bg-amber-200/70 text-amber-800",
+      value: "text-amber-900",
+    },
+  };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-      {/* 1. Réparations en cours */}
-      <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">En cours d&apos;atelier</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
-              {formatNumber(kpis.inProgressCount)}
-            </p>
-            <p className="text-[11px] font-medium text-blue-600 flex items-center gap-1">
-              <span>Interventions actives</span>
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Wrench className="h-5 w-5" />
-          </div>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map((card) => {
+        const Icon = card.icon;
+        const tone = toneStyles[card.tone];
 
-      {/* 2. En attente de diagnostic */}
-      <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Attente diagnostic</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
-              {formatNumber(kpis.waitingDiagnosisCount)}
-            </p>
-            <p className="text-[11px] font-medium text-slate-500">
-              À examiner au banc
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <Search className="h-5 w-5" />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 3. En attente de pièces */}
-      <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Attente pièces</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
-              {formatNumber(kpis.waitingPartsCount)}
-            </p>
-            <p className="text-[11px] font-medium text-amber-600">
-              Commande fournisseur
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Package className="h-5 w-5" />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 4. Réparations prêtes */}
-      <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Prêts au retrait</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
-              {formatNumber(kpis.readyCount)}
-            </p>
-            <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
-              <span>Clients à notifier</span>
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 5. Réparations en retard */}
-      <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">En retard</p>
-            <p className="text-2xl font-bold text-rose-600 tracking-tight">
-              {formatNumber(kpis.overdueCount)}
-            </p>
-            <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
-              <AlertTriangle className="h-3 w-3" />
-              <span>Délai dépassé</span>
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="h-5 w-5" />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 6. Chiffre d'affaires des réparations */}
-      <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">CA Réparations</p>
-            <p className="text-xl font-bold text-slate-900 tracking-tight">
-              {formatCurrency(kpis.collectedRevenue)}
-            </p>
-            <div className="text-[10px] text-slate-500">
-              <span>Estimé : </span>
-              <span className="font-semibold text-slate-700">
-                {formatCurrency(kpis.estimatedRevenue)}
+        return (
+          <div
+            key={card.id}
+            className={cn(
+              "rounded-2xl border p-5 shadow-xs transition-all duration-150",
+              tone.card
+            )}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <span className="min-h-10 text-sm font-semibold leading-tight text-slate-600">
+                {card.title}
+              </span>
+              <span
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                  tone.icon
+                )}
+              >
+                <Icon className="h-5 w-5" />
               </span>
             </div>
+
+            <div className="mt-3 flex items-baseline gap-2">
+              <span
+                className={cn(
+                  "font-extrabold tracking-tight tabular-nums",
+                  card.wide ? "text-2xl sm:text-[28px] lg:text-3xl" : "text-3xl sm:text-4xl",
+                  tone.value
+                )}
+              >
+                {card.value}
+              </span>
+              {card.unit && (
+                <span className="text-sm font-medium text-slate-500">{card.unit}</span>
+              )}
+            </div>
+
+            <p className="mt-1.5 text-sm text-slate-500">{card.hint}</p>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-            <Coins className="h-5 w-5" />
-          </div>
-        </CardContent>
-      </Card>
+        );
+      })}
     </div>
   );
 }

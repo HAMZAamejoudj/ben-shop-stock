@@ -1,7 +1,7 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { RepairsHeader } from "@/components/repairs/repairs-header";
 import { RepairsStats } from "@/components/repairs/repairs-stats";
-import { RepairsTable } from "@/components/repairs/repairs-table";
+import { RepairsList } from "@/components/repairs/repairs-list";
 
 export const metadata = {
   title: "Gestion des réparations | Ben Alla Info Management",
@@ -14,11 +14,11 @@ export default function RepairsPage() {
       {/* 1. Header with Title, Actions & CSV Export */}
       <RepairsHeader />
 
-      {/* 2. 6 Workshop KPI Metrics */}
+      {/* 2. Four plain-language workshop KPIs */}
       <RepairsStats />
 
-      {/* 3. Interactive Repairs Table with Search & Multi-Filters */}
-      <RepairsTable />
+      {/* 3. Repair files as readable cards, with quick filters and search */}
+      <RepairsList />
     </PageContainer>
   );
 }

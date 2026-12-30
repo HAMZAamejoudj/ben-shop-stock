@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  AlertTriangle,
   Wrench,
   User,
   Laptop,
@@ -35,6 +36,14 @@ import {
   REPAIR_STATUS_CONFIG,
   PRIORITY_CONFIG,
 } from "@/types/repairs";
+import {
+  STATUS_PRESENTATION,
+  DEVICE_ICON,
+  getDeadlineInfo,
+  todayISO,
+} from "@/lib/repair-display";
+import { RepairProgressSteps } from "./repair-progress-steps";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { ChangeStatusDialog } from "./change-status-dialog";
 import { DeliverRepairDialog } from "./deliver-repair-dialog";
@@ -68,6 +77,9 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
   // Manual timeline note input
   const [newNote, setNewNote] = useState("");
 
+  // Captured once so render stays pure.
+  const [today] = useState(todayISO);
+
   if (!repair) {
     return (
       <div className="py-16 text-center space-y-4">
@@ -88,6 +100,10 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
 
   const statusConf = REPAIR_STATUS_CONFIG[repair.status];
   const priorityConf = PRIORITY_CONFIG[repair.priority];
+  const statusPresentation = STATUS_PRESENTATION[repair.status];
+  const StatusIcon = statusPresentation.icon;
+  const DeviceIcon = DEVICE_ICON[repair.device.type] ?? DEVICE_ICON.other;
+  const deadline = getDeadlineInfo(repair, today);
 
   const totalChecklist = repair.checklist.length;
   const completedChecklist = repair.checklist.filter((c) => c.checked).length;
@@ -123,176 +139,265 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* 1. Top Breadcrumb & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <Link
-            href="/repairs"
-            className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors gap-1 mb-1"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Retour aux réparations</span>
-          </Link>
+      {/* 1. Identity, status and what to do next */}
+      <div className="space-y-4">
+        <Link
+          href="/repairs"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-[#155DFC]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Retour aux réparations</span>
+        </Link>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-mono">
-              {repair.repairNumber}
-            </h1>
-            <Badge
-              variant="outline"
-              className={`${statusConf.bgClass} ${statusConf.textClass} ${statusConf.borderClass} text-xs font-bold gap-1`}
-            >
-              {statusConf.label}
-            </Badge>
-            <Badge
-              variant="outline"
-              className={`${priorityConf.badgeClass} text-xs font-semibold`}
-            >
-              Priorité : {priorityConf.label}
-            </Badge>
-            <span className="text-xs font-mono text-slate-400">
-              Réf interne : {repair.id}
-            </span>
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+          <div className="min-w-0 space-y-2.5">
+            {/* The device is the subject; the ticket number is the reference. */}
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                <DeviceIcon className="h-6 w-6" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#111B35] sm:text-3xl">
+                  {repair.device.brand} {repair.device.model}
+                </h1>
+                <p className="mt-1 text-base text-slate-600">
+                  {repair.customer.name} ·{" "}
+                  <a
+                    href={`tel:${repair.customer.phone.replace(/\s/g, "")}`}
+                    className="font-medium text-[#155DFC] hover:underline"
+                  >
+                    {repair.customer.phone}
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold",
+                  statusPresentation.chipClass
+                )}
+              >
+                <StatusIcon className="h-4 w-4" />
+                {statusConf.label}
+              </span>
+
+              <span className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-sm font-bold text-[#155DFC]">
+                {repair.repairNumber}
+              </span>
+
+              {repair.priority === "urgent" && (
+                <span className={cn("rounded-xl border px-3 py-1.5 text-sm", priorityConf.badgeClass)}>
+                  Urgent
+                </span>
+              )}
+
+              <span className="text-sm text-slate-500">
+                Déposé le {formatDate(repair.receptionDate, "short")}
+              </span>
+            </div>
           </div>
 
-          <p className="text-xs text-slate-500 flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-slate-800">
-              {repair.device.brand} {repair.device.model}
-            </span>
-            <span>•</span>
-            <span>Client : {repair.customer.name} ({repair.customer.phone})</span>
-            <span>•</span>
-            <span>Dépôt le {formatDate(repair.receptionDate, "short")}</span>
-          </p>
-        </div>
+          {/* Actions — same height, two per row on a phone */}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap xl:justify-end">
+            {repair.status !== "delivered" && repair.status !== "cancelled" && (
+              <Button
+                onClick={() => setStatusDialogOpen(true)}
+                variant="outline"
+                className="h-11 gap-2 rounded-xl text-sm font-semibold"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+                Changer l&apos;étape
+              </Button>
+            )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button
-            variant="outline"
-            onClick={() => setStatusDialogOpen(true)}
-            className="text-xs sm:text-sm font-semibold h-9 gap-1.5 border-slate-200"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-600" />
-            Changer statut
-          </Button>
-
-          <Button
-            variant="outline"
-            asChild
-            className="text-xs sm:text-sm font-semibold h-9 gap-1.5 border-slate-200"
-          >
-            <Link href={`/repairs/${repair.id}/receipt`}>
-              <Printer className="h-3.5 w-3.5 text-emerald-600" />
-              Imprimer bon
-            </Link>
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={() => setNotifyDialogOpen(true)}
-            className="text-xs sm:text-sm font-semibold h-9 gap-1.5 border-slate-200"
-          >
-            <MessageSquare className="h-3.5 w-3.5 text-emerald-600" />
-            WhatsApp
-          </Button>
-
-          <Button
-            onClick={() => setPaymentDialogOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold h-9 gap-1.5 shadow-sm"
-          >
-            <Coins className="h-3.5 w-3.5" />
-            Règlement
-          </Button>
-
-          {repair.status !== "delivered" && (
-            <Button
-              onClick={() => setDeliverDialogOpen(true)}
-              className="bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold h-9 gap-1.5 shadow-sm"
-            >
-              <Truck className="h-3.5 w-3.5" />
-              Remettre au client
+            <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm font-semibold">
+              <Link href={`/repairs/${repair.id}/receipt`}>
+                <Printer className="h-4 w-4 text-slate-600" />
+                Imprimer le bon
+              </Link>
             </Button>
-          )}
+
+            <Button
+              onClick={() => setNotifyDialogOpen(true)}
+              variant="outline"
+              className="h-11 gap-2 rounded-xl text-sm font-semibold"
+            >
+              <MessageSquare className="h-4 w-4 text-emerald-600" />
+              WhatsApp
+            </Button>
+
+            {repair.remainingBalance > 0 && (
+              <Button
+                onClick={() => setPaymentDialogOpen(true)}
+                className="h-11 gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
+              >
+                <Coins className="h-4 w-4" />
+                Encaisser
+              </Button>
+            )}
+
+            {repair.status !== "delivered" && repair.status !== "cancelled" && (
+              <Button
+                onClick={() => setDeliverDialogOpen(true)}
+                className="col-span-2 h-11 gap-2 rounded-xl bg-teal-600 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 sm:col-span-1"
+              >
+                <Truck className="h-4 w-4" />
+                Remettre au client
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 2. Highlights KPI Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <Card className="border-slate-200 shadow-2xs">
-          <CardContent className="p-3.5">
-            <span className="text-[11px] font-medium text-slate-500 block">
-              Technicien assigné
-            </span>
-            <span className="text-sm font-bold text-slate-900 block mt-0.5">
-              {repair.technician}
-            </span>
-          </CardContent>
-        </Card>
-
-        <Card className="border-slate-200 shadow-2xs">
-          <CardContent className="p-3.5">
-            <span className="text-[11px] font-medium text-slate-500 block">
-              Livraison estimée
-            </span>
-            <span className="text-sm font-bold text-slate-900 block mt-0.5">
+      {/* 2. Alerts that must not be missed */}
+      {(deadline.tone === "overdue" || deadline.tone === "today") && (
+        <div
+          className={cn(
+            "flex items-start gap-3 rounded-2xl border px-4 py-3.5",
+            deadline.tone === "overdue"
+              ? "border-rose-300 bg-rose-50"
+              : "border-amber-300 bg-amber-50"
+          )}
+        >
+          <AlertTriangle
+            className={cn(
+              "mt-0.5 h-5 w-5 shrink-0",
+              deadline.tone === "overdue" ? "text-rose-700" : "text-amber-700"
+            )}
+          />
+          <div>
+            <p
+              className={cn(
+                "text-base font-bold",
+                deadline.tone === "overdue" ? "text-rose-900" : "text-amber-900"
+              )}
+            >
+              {deadline.label}
+            </p>
+            <p
+              className={cn(
+                "text-sm",
+                deadline.tone === "overdue" ? "text-rose-700" : "text-amber-700"
+              )}
+            >
+              Date promise au client :{" "}
               {repair.estimatedDeliveryDate
                 ? formatDate(repair.estimatedDeliveryDate, "short")
-                : "Non définie"}
-            </span>
-          </CardContent>
-        </Card>
+                : "non définie"}
+              . Prévenez le client si le délai glisse encore.
+            </p>
+          </div>
+        </div>
+      )}
 
-        <Card className="border-slate-200 shadow-2xs">
-          <CardContent className="p-3.5">
-            <span className="text-[11px] font-medium text-slate-500 block">
-              Total Devis (TTC)
-            </span>
-            <span className="text-sm font-bold text-slate-900 font-mono block mt-0.5">
-              {formatCurrency(repair.currentQuote.totalTTC)}
-            </span>
-          </CardContent>
-        </Card>
+      {/* 3. Where the device is in the workshop flow */}
+      <RepairProgressSteps status={repair.status} />
 
-        <Card className="border-slate-200 shadow-2xs">
-          <CardContent className="p-3.5">
-            <span className="text-[11px] font-medium text-slate-500 block">
-              Reste à régler
-            </span>
-            <span
-              className={`text-sm font-bold font-mono block mt-0.5 ${
-                repair.remainingBalance > 0 ? "text-rose-600" : "text-emerald-600"
-              }`}
-            >
-              {formatCurrency(repair.remainingBalance)}
-            </span>
-          </CardContent>
-        </Card>
+      {/* 4. The next thing to do, spelled out */}
+      {repair.status !== "delivered" && repair.status !== "cancelled" && (
+        <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3.5">
+          <span
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1",
+              statusPresentation.iconClass
+            )}
+          >
+            <StatusIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
+              Prochaine étape
+            </p>
+            <p className="text-base font-bold text-[#111B35]">
+              {statusPresentation.nextAction}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 5. The four numbers that matter */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <span className="text-sm font-semibold text-slate-600">Réparateur</span>
+          <p className="mt-2 truncate text-xl font-bold text-[#111B35]">
+            {repair.technician}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <span className="text-sm font-semibold text-slate-600">À rendre le</span>
+          <p className="mt-2 text-xl font-bold text-[#111B35]">
+            {repair.estimatedDeliveryDate
+              ? formatDate(repair.estimatedDeliveryDate, "short")
+              : "Non définie"}
+          </p>
+          {deadline.label && (
+            <p className={cn("mt-0.5 text-sm", deadline.className)}>{deadline.label}</p>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <span className="text-sm font-semibold text-slate-600">Total du devis</span>
+          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#111B35]">
+            {formatCurrency(repair.currentQuote.totalTTC, { showDecimals: false })}
+          </p>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Déjà payé {formatCurrency(repair.totalPaid, { showDecimals: false })}
+          </p>
+        </div>
+
+        <div
+          className={cn(
+            "rounded-2xl border p-5 shadow-xs",
+            repair.remainingBalance > 0
+              ? "border-rose-300 bg-rose-50/70"
+              : "border-emerald-300 bg-emerald-50/70"
+          )}
+        >
+          <span className="text-sm font-semibold text-slate-600">Reste à payer</span>
+          <p
+            className={cn(
+              "mt-2 text-2xl font-extrabold tabular-nums",
+              repair.remainingBalance > 0 ? "text-rose-900" : "text-emerald-900"
+            )}
+          >
+            {repair.remainingBalance > 0
+              ? formatCurrency(repair.remainingBalance, { showDecimals: false })
+              : "Soldé"}
+          </p>
+          <p className="mt-0.5 text-sm text-slate-500">
+            {repair.remainingBalance > 0
+              ? "À encaisser avant la remise"
+              : "Rien à encaisser"}
+          </p>
+        </div>
       </div>
 
       {/* 3. Detail Tabs Layout */}
       <Tabs defaultValue="overview" className="space-y-4">
         <div className="overflow-x-auto pb-1 max-w-full">
-          <TabsList className="bg-slate-100 p-1 rounded-xl h-10 inline-flex w-max min-w-full sm:min-w-0 justify-start">
-            <TabsTrigger value="overview" className="text-xs font-semibold whitespace-nowrap">
+          <TabsList className="inline-flex h-12 w-max min-w-full justify-start rounded-xl bg-slate-100 p-1 sm:min-w-0">
+            <TabsTrigger value="overview" className="whitespace-nowrap px-4 text-sm font-semibold">
               Vue d&apos;ensemble
             </TabsTrigger>
-            <TabsTrigger value="diagnostic" className="text-xs font-semibold gap-1.5 whitespace-nowrap">
+            <TabsTrigger value="diagnostic" className="gap-1.5 whitespace-nowrap px-4 text-sm font-semibold">
               Diagnostic & Checklist
               <Badge variant="outline" className="text-[10px] py-0 px-1 bg-white">
                 {checklistPercent}%
               </Badge>
             </TabsTrigger>
-            <TabsTrigger value="parts" className="text-xs font-semibold gap-1.5 whitespace-nowrap">
+            <TabsTrigger value="parts" className="gap-1.5 whitespace-nowrap px-4 text-sm font-semibold">
               Pièces détachées ({repair.parts.length})
             </TabsTrigger>
-            <TabsTrigger value="quote" className="text-xs font-semibold gap-1.5 whitespace-nowrap">
+            <TabsTrigger value="quote" className="gap-1.5 whitespace-nowrap px-4 text-sm font-semibold">
               Devis & Paiements ({repair.payments.length})
             </TabsTrigger>
-            <TabsTrigger value="photos" className="text-xs font-semibold whitespace-nowrap">
+            <TabsTrigger value="photos" className="whitespace-nowrap px-4 text-sm font-semibold">
               Photos & Documents
             </TabsTrigger>
-            <TabsTrigger value="timeline" className="text-xs font-semibold whitespace-nowrap">
+            <TabsTrigger value="timeline" className="whitespace-nowrap px-4 text-sm font-semibold">
               Historique ({repair.timeline.length})
             </TabsTrigger>
           </TabsList>
