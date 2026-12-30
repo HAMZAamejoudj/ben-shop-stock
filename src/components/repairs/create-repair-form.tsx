@@ -42,14 +42,14 @@ import {
 import { toast } from "sonner";
 
 const ACCESSORY_OPTIONS = [
-  { id: "Chargeur secteur", label: "Chargeur secteur" },
-  { id: "Sacoche / Housse", label: "Sacoche / Housse" },
-  { id: "Câble USB", label: "Câble USB" },
-  { id: "Coque de protection", label: "Coque de protection" },
-  { id: "Carte mémoire SD", label: "Carte mémoire SD" },
-  { id: "Carte SIM", label: "Carte SIM" },
-  { id: "Batterie externe", label: "Batterie externe" },
-  { id: "Boîte d'origine", label: "Boîte d'origine" },
+  { id: "Chargeur secteur", label: "شارجور" },
+  { id: "Sacoche / Housse", label: "ساكوش ولا كوك" },
+  { id: "Câble USB", label: "كابل USB" },
+  { id: "Coque de protection", label: "كوك ديال الحماية" },
+  { id: "Carte mémoire SD", label: "كارط ميموار SD" },
+  { id: "Carte SIM", label: "كارط SIM" },
+  { id: "Batterie externe", label: "باطري إكسترن" },
+  { id: "Boîte d'origine", label: "الكارطونة الأصلية" },
 ];
 
 export function CreateRepairForm() {
@@ -165,15 +165,15 @@ export function CreateRepairForm() {
     if (e) e.preventDefault();
 
     if (!isCustomerValid) {
-      toast.error("Veuillez renseigner le nom et le téléphone du client.");
+      toast.error("كتب سمية الكليان ورقم التيليفون ديالو.");
       return;
     }
     if (!isDeviceValid) {
-      toast.error("Veuillez indiquer la marque et le modèle de l'appareil.");
+      toast.error("كتب الماركة والموديل ديال الجهاز.");
       return;
     }
     if (!isIssueValid) {
-      toast.error("Veuillez spécifier la panne déclarée.");
+      toast.error("كتب شنو المشكل اللي قال ليك الكليان.");
       return;
     }
 
@@ -237,7 +237,7 @@ export function CreateRepairForm() {
 
     if (result.success && result.repair) {
       toast.success(
-        `Ordre de réparation ${result.repair.repairNumber} créé avec succès !`
+        `الدوسي ${result.repair.repairNumber} تحلّ.`
       );
       router.push(`/repairs/${result.repair.id}`);
     } else {
@@ -255,13 +255,13 @@ export function CreateRepairForm() {
             className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors gap-1 mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Retour aux réparations</span>
+            <span>رجع للريباراسيون</span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Nouvelle réparation
+            دوسي جديد
           </h1>
           <p className="text-xs text-slate-500">
-            Création d&apos;ordre de réparation (OR), état des lieux à la réception et devis préliminaire.
+            حلّ دوسي جديد: سجّل الكليان، الجهاز، حالتو ملي وصل، والثمن التقريبي.
           </p>
         </div>
 
@@ -272,7 +272,7 @@ export function CreateRepairForm() {
             asChild
             className="text-xs sm:text-sm h-9 border-slate-200"
           >
-            <Link href="/repairs">Annuler</Link>
+            <Link href="/repairs">خرج</Link>
           </Button>
 
           <Button
@@ -280,7 +280,7 @@ export function CreateRepairForm() {
             className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold h-9 gap-1.5 shadow-sm"
           >
             <Plus className="h-4 w-4" />
-            Créer l&apos;ordre de réparation
+            حلّ الدوسي
           </Button>
         </div>
       </div>
@@ -295,10 +295,10 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <User className="h-4 w-4 text-blue-600" />
-                  <span>Section A — Informations Client</span>
+                  <span>القسم A — الكليان</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 1/7
+                  1 من 7
                 </span>
               </CardTitle>
             </CardHeader>
@@ -314,7 +314,7 @@ export function CreateRepairForm() {
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
-                  Sélectionner un client existant
+                  ختار كليان قديم
                 </button>
                 <button
                   type="button"
@@ -325,21 +325,21 @@ export function CreateRepairForm() {
                       : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
-                  Nouveau client / Passage comptoir
+                  كليان جديد
                 </button>
               </div>
 
               {customerMode === "existing" && (
                 <div className="space-y-1.5 bg-blue-50/40 p-3 rounded-xl border border-blue-100">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Rechercher dans le fichier client :
+                    قلّب ف الكليان:
                   </Label>
                   <Select
                     value={selectedCustomerId}
                     onValueChange={handleSelectExistingCustomer}
                   >
                     <SelectTrigger className="h-9 text-xs bg-white border-slate-200">
-                      <SelectValue placeholder="Choisir un client enregistré..." />
+                      <SelectValue placeholder="ختار كليان مسجّل…" />
                     </SelectTrigger>
                     <SelectContent>
                       {customers.map((c) => (
@@ -355,10 +355,10 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Nom complet du client <span className="text-rose-500">*</span>
+                    السمية كاملة <span className="text-rose-500">*</span>
                   </Label>
                   <Input
-                    placeholder="Ex: Mohamed Alami"
+                    placeholder="مثلا: محمد العلمي"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     className="h-9 text-xs border-slate-200"
@@ -368,7 +368,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Téléphone principal <span className="text-rose-500">*</span>
+                    رقم التيليفون <span className="text-rose-500">*</span>
                   </Label>
                   <Input
                     placeholder="+212 661 234 567"
@@ -381,7 +381,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Numéro WhatsApp (Notifications) :
+                    رقم واتساب (باش تعيّط ليه):
                   </Label>
                   <Input
                     placeholder="+212 661 234 567"
@@ -393,7 +393,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Adresse email (optionnel) :
+                    الإيميل (ماشي إجباري):
                   </Label>
                   <Input
                     type="email"
@@ -407,10 +407,10 @@ export function CreateRepairForm() {
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Adresse de résidence / Ville (optionnel) :
+                  العنوان / المدينة (ماشي إجباري):
                 </Label>
                 <Input
-                  placeholder="Ex: Maarif, Casablanca"
+                  placeholder="مثلا: المعاريف، الدار البيضا"
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
                   className="h-9 text-xs border-slate-200"
@@ -425,10 +425,10 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Laptop className="h-4 w-4 text-blue-600" />
-                  <span>Section B — Informations sur l&apos;Appareil</span>
+                  <span>القسم B — الجهاز</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 2/7
+                  2 من 7
                 </span>
               </CardTitle>
             </CardHeader>
@@ -436,21 +436,21 @@ export function CreateRepairForm() {
               <div className="p-2.5 rounded-lg bg-amber-50/60 border border-amber-200 text-amber-900 text-[11px] flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
                 <span>
-                  <strong>Règle d&apos;intégrité magasin :</strong> Cet appareil déposé appartient au client. Il est enregistré sous un dossier de maintenance atelier et n&apos;est pas injecté dans le stock commercial vendable.
+                  <strong>قاعدة ديال المحل:</strong> هاد الجهاز ديال الكليان. كيتسجّل ف دوسي ديال الريباراسيون، وما كيدخلش للستوك ديال السلعة اللي كتباع.
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Type d&apos;appareil <span className="text-rose-500">*</span>
+                    نوع الجهاز <span className="text-rose-500">*</span>
                   </Label>
                   <Select
                     value={deviceType}
                     onValueChange={(val) => setDeviceType(val as DeviceType)}
                   >
                     <SelectTrigger className="h-9 text-xs border-slate-200">
-                      <SelectValue placeholder="Type d'appareil" />
+                      <SelectValue placeholder="نوع الجهاز" />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(DEVICE_TYPE_LABELS).map(([k, label]) => (
@@ -467,7 +467,7 @@ export function CreateRepairForm() {
                     Marque <span className="text-rose-500">*</span>
                   </Label>
                   <Input
-                    placeholder="Ex: HP, Apple, Lenovo, Samsung..."
+                    placeholder="مثلا: HP، Apple، Lenovo، Samsung…"
                     value={deviceBrand}
                     onChange={(e) => setDeviceBrand(e.target.value)}
                     className="h-9 text-xs border-slate-200"
@@ -477,10 +477,10 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Modèle précis <span className="text-rose-500">*</span>
+                    الموديل بالضبط <span className="text-rose-500">*</span>
                   </Label>
                   <Input
-                    placeholder="Ex: EliteBook 840 G7, iPhone 14 Pro..."
+                    placeholder="مثلا: EliteBook 840 G7، iPhone 14 Pro…"
                     value={deviceModel}
                     onChange={(e) => setDeviceModel(e.target.value)}
                     className="h-9 text-xs border-slate-200"
@@ -492,10 +492,10 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Numéro de série (S/N) :
+                    رقم السيري (S/N):
                   </Label>
                   <Input
-                    placeholder="Ex: 5CG01234XYZ"
+                    placeholder="مثلا: 5CG01234XYZ"
                     value={deviceSerialNumber}
                     onChange={(e) => setDeviceSerialNumber(e.target.value)}
                     className="h-9 text-xs font-mono border-slate-200"
@@ -504,7 +504,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Numéro IMEI (Smartphone) :
+                    رقم IMEI (ديال التيليفون):
                   </Label>
                   <Input
                     placeholder="Ex: 357894123456789"
@@ -516,10 +516,10 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Couleur :
+                    اللون:
                   </Label>
                   <Input
-                    placeholder="Ex: Gris Sidéral, Noir, Bleu..."
+                    placeholder="مثلا: رمادي، كحل، زرق…"
                     value={deviceColor}
                     onChange={(e) => setDeviceColor(e.target.value)}
                     className="h-9 text-xs border-slate-200"
@@ -531,23 +531,23 @@ export function CreateRepairForm() {
               {(deviceType === "laptop" || deviceType === "desktop" || deviceType === "gaming_pc") && (
                 <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-200 space-y-2">
                   <span className="font-semibold text-xs text-slate-800 block">
-                    Configuration technique (PC) :
+                    معلومات البيسي:
                   </span>
                   <div className="grid grid-cols-3 gap-3">
                     <Input
-                      placeholder="Processeur (ex: Core i7-10610U)"
+                      placeholder="البروسيسور"
                       value={processor}
                       onChange={(e) => setProcessor(e.target.value)}
                       className="h-8 text-xs bg-white"
                     />
                     <Input
-                      placeholder="RAM (ex: 16 Go DDR4)"
+                      placeholder="الرام (16 Go)"
                       value={ram}
                       onChange={(e) => setRam(e.target.value)}
                       className="h-8 text-xs bg-white"
                     />
                     <Input
-                      placeholder="Stockage (ex: 512 Go SSD)"
+                      placeholder="الديسك (512 Go)"
                       value={storage}
                       onChange={(e) => setStorage(e.target.value)}
                       className="h-8 text-xs bg-white"
@@ -559,17 +559,17 @@ export function CreateRepairForm() {
               {deviceType === "smartphone" && (
                 <div className="p-3 bg-slate-50/60 rounded-xl border border-slate-200 space-y-2">
                   <span className="font-semibold text-xs text-slate-800 block">
-                    Attributs téléphone :
+                    معلومات التيليفون:
                   </span>
                   <div className="grid grid-cols-2 gap-3">
                     <Input
-                      placeholder="Capacité stockage (ex: 128 Go, 256 Go)"
+                      placeholder="السعة (128 Go)"
                       value={capacity}
                       onChange={(e) => setCapacity(e.target.value)}
                       className="h-8 text-xs bg-white"
                     />
                     <Input
-                      placeholder="Réf ticket/facture Ben Alla Info (si acheté ici)"
+                      placeholder="رقم التشيكي ولا الفاتورة (إلا شراه من عندك)"
                       value={originalSaleReference}
                       onChange={(e) => setOriginalSaleReference(e.target.value)}
                       className="h-8 text-xs bg-white"
@@ -588,7 +588,7 @@ export function CreateRepairForm() {
                   htmlFor="dev-warranty"
                   className="text-xs font-medium text-slate-700 cursor-pointer"
                 >
-                  Appareil sous garantie constructeur ou SAV magasin
+                  مازال ف الݣارانتي (ديال المصنع ولا ديال المحل)
                 </Label>
               </div>
             </CardContent>
@@ -600,10 +600,10 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Camera className="h-4 w-4 text-blue-600" />
-                  <span>Section C — État des Lieux Physique à la Réception</span>
+                  <span>القسم C — حالة الجهاز ملي وصل</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 3/7
+                  3 من 7
                 </span>
               </CardTitle>
             </CardHeader>
@@ -612,14 +612,14 @@ export function CreateRepairForm() {
               <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-blue-900 text-xs flex items-start gap-2.5">
                 <ShieldAlert className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
                 <div>
-                  <strong>Sécurité & Confidentialité des Données :</strong> Conformément à la politique Ben Alla Info, ne demandez ni ne stockez jamais en clair les mots de passe, codes PIN ou schémas de déverrouillage du client.
+                  <strong>الأمان والسرية:</strong> ما تطلبش من الكليان الكود، الموط دو پاس ولا الشيما ديال الحل، وما تكتبهومش هنا.
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    État de l&apos;écran / Dalle :
+                    الإيكران:
                   </Label>
                   <Select
                     value={screenCondition}
@@ -629,18 +629,18 @@ export function CreateRepairForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Intact" className="text-xs">Intact (aucun dommage)</SelectItem>
-                      <SelectItem value="Rayures légères" className="text-xs">Rayures légères d&apos;usage</SelectItem>
-                      <SelectItem value="Vitre fissurée" className="text-xs">Vitre fissurée (tactile ok)</SelectItem>
-                      <SelectItem value="Dalle OLED/LCD brisée" className="text-xs">Dalle OLED/LCD brisée (taches/lignes)</SelectItem>
-                      <SelectItem value="Écran noir" className="text-xs">Écran noir / pas d&apos;affichage</SelectItem>
+                      <SelectItem value="Intact" className="text-xs">ما فيه والو</SelectItem>
+                      <SelectItem value="Rayures légères" className="text-xs">شوية ديال الخدوش عادي</SelectItem>
+                      <SelectItem value="Vitre fissurée" className="text-xs">الزاج مشقوق (التاكتيل خدام)</SelectItem>
+                      <SelectItem value="Dalle OLED/LCD brisée" className="text-xs">الإيكران متهرس (بقع ولا خطوط)</SelectItem>
+                      <SelectItem value="Écran noir" className="text-xs">الإيكران كحل، ما كيورّي والو</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    État du châssis / Coque :
+                    الشاسي:
                   </Label>
                   <Select
                     value={chassisCondition}
@@ -650,17 +650,17 @@ export function CreateRepairForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Bon état" className="text-xs">Bon état général</SelectItem>
-                      <SelectItem value="Traces d'usure normales" className="text-xs">Traces d&apos;usure normales</SelectItem>
-                      <SelectItem value="Coins enfoncés / Chocs" className="text-xs">Coins enfoncés suite à choc</SelectItem>
-                      <SelectItem value="Châssis voilé / Tordu" className="text-xs">Châssis voilé / déformé</SelectItem>
+                      <SelectItem value="Bon état" className="text-xs">حالة مزيانة</SelectItem>
+                      <SelectItem value="Traces d'usure normales" className="text-xs">شوية ديال التهراس عادي</SelectItem>
+                      <SelectItem value="Coins enfoncés / Chocs" className="text-xs">الركنات داخلين من ضربة</SelectItem>
+                      <SelectItem value="Châssis voilé / Tordu" className="text-xs">الشاسي معوّج</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    État de la batterie :
+                    البطارية:
                   </Label>
                   <Select
                     value={batteryCondition}
@@ -670,17 +670,17 @@ export function CreateRepairForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Normale" className="text-xs">Normale</SelectItem>
-                      <SelectItem value="Faible autonomie" className="text-xs">Faible autonomie</SelectItem>
-                      <SelectItem value="Gonflée" className="text-xs">Batterie gonflée (urgent)</SelectItem>
-                      <SelectItem value="Hors service" className="text-xs">Batterie HS / non reconnue</SelectItem>
+                      <SelectItem value="Normale" className="text-xs">عادية</SelectItem>
+                      <SelectItem value="Faible autonomie" className="text-xs">ما كتقادش بزاف</SelectItem>
+                      <SelectItem value="Gonflée" className="text-xs">البطارية منفوخة (مستعجل)</SelectItem>
+                      <SelectItem value="Hors service" className="text-xs">البطارية خاسرة ولا ما كتبانش</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Boutons physiques & touches :
+                    البوطونات:
                   </Label>
                   <Select
                     value={buttonsCondition}
@@ -690,17 +690,17 @@ export function CreateRepairForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Fonctionnels" className="text-xs">Tous fonctionnels</SelectItem>
-                      <SelectItem value="Bouton Power dur" className="text-xs">Bouton Power dur / enfoncé</SelectItem>
-                      <SelectItem value="Volume HS" className="text-xs">Touches volume défectueuses</SelectItem>
-                      <SelectItem value="Clavier défaillant" className="text-xs">Touches clavier manquantes ou bloquées</SelectItem>
+                      <SelectItem value="Fonctionnels" className="text-xs">كاملين خدامين</SelectItem>
+                      <SelectItem value="Bouton Power dur" className="text-xs">بوطون الطفي قاسح ولا داخل</SelectItem>
+                      <SelectItem value="Volume HS" className="text-xs">بوطونات الصوت خاسرين</SelectItem>
+                      <SelectItem value="Clavier défaillant" className="text-xs">بوطونات الكلافيي ناقصين ولا مقفولين</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    État de charge / Connecteur :
+                    بلاصة الشارجور:
                   </Label>
                   <Select
                     value={chargingCondition}
@@ -710,10 +710,10 @@ export function CreateRepairForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Fonctionnelle" className="text-xs">Charge normale</SelectItem>
-                      <SelectItem value="Faux contact port" className="text-xs">Faux contact sur le port</SelectItem>
-                      <SelectItem value="Ne charge pas" className="text-xs">Ne charge pas du tout</SelectItem>
-                      <SelectItem value="Port cassé" className="text-xs">Port physique arraché / cassé</SelectItem>
+                      <SelectItem value="Fonctionnelle" className="text-xs">كيشرجي عادي</SelectItem>
+                      <SelectItem value="Faux contact port" className="text-xs">البورط كيقطع</SelectItem>
+                      <SelectItem value="Ne charge pas" className="text-xs">ما كيشرجيش بالمرة</SelectItem>
+                      <SelectItem value="Port cassé" className="text-xs">البورط متقلّع ولا متهرس</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -729,16 +729,16 @@ export function CreateRepairForm() {
                   htmlFor="dev-power"
                   className="text-xs font-semibold text-slate-800 cursor-pointer"
                 >
-                  Appareil allumé et réactif au moment du dépôt au comptoir
+                  الجهاز كان كيشعل وكيخدم ملي وصل للمحل
                 </Label>
               </div>
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Dommages visibles ou marques constatées :
+                  العطب اللي كيبان:
                 </Label>
                 <Input
-                  placeholder="Ex: Fissure coin droit, rayure sur capot arrière..."
+                  placeholder="مثلا: شقّ ف الركنة اليمنى، خدش ف الغطا ديال اللور…"
                   value={visibleDamage}
                   onChange={(e) => setVisibleDamage(e.target.value)}
                   className="h-9 text-xs border-slate-200"
@@ -747,10 +747,10 @@ export function CreateRepairForm() {
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Autres observations préalables :
+                  ملاحظات أخرى:
                 </Label>
                 <Textarea
-                  placeholder="Notes complémentaires sur l'état physique constaté conjointement avec le client..."
+                  placeholder="ملاحظات أخرى على حالة الجهاز، شفتيها مع الكليان…"
                   value={otherObservations}
                   onChange={(e) => setOtherObservations(e.target.value)}
                   className="min-h-[50px] text-xs border-slate-200"
@@ -765,16 +765,16 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Paperclip className="h-4 w-4 text-blue-600" />
-                  <span>Section D — Accessoires Déposés avec l&apos;Appareil</span>
+                  <span>القسم D — الحوايج اللي خلّا معاه</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 4/7
+                  4 من 7
                 </span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 sm:p-5 space-y-3 text-xs">
               <p className="text-slate-500">
-                Cochez les éléments laissés par le client. Ils figureront sur le bon de prise en charge :
+                عمّر الخانات ديال الحوايج اللي خلّا معاه. غادي يتكتبو ف التشيكي:
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -808,10 +808,10 @@ export function CreateRepairForm() {
 
               <div className="space-y-1 pt-1">
                 <Label className="text-xs text-slate-600">
-                  Précisions sur les accessoires (marques, état) :
+                  تفاصيل على الحوايج (الماركة، الحالة):
                 </Label>
                 <Input
-                  placeholder="Ex: Chargeur Apple USB-C 30W blanc, sacoche HP noire..."
+                  placeholder="مثلا: شارجور Apple USB-C 30W بيض، ساكوش HP كحلة…"
                   value={accessoriesNotes}
                   onChange={(e) => setAccessoriesNotes(e.target.value)}
                   className="h-8 text-xs border-slate-200"
@@ -826,10 +826,10 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-rose-600" />
-                  <span>Section E — Panne Déclarée & Diagnostic Initial</span>
+                  <span>القسم E — المشكل وأول نظرة</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 5/7
+                  5 من 7
                 </span>
               </CardTitle>
             </CardHeader>
@@ -837,10 +837,10 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2 space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Panne principale déclarée <span className="text-rose-500">*</span>
+                    شنو قال ليك الكليان <span className="text-rose-500">*</span>
                   </Label>
                   <Input
-                    placeholder="Ex: Ne s'allume plus du tout, surchauffe et s'éteint, écran cassé..."
+                    placeholder="مثلا: ما بقاش كيقلع، كيسخون وكيطفى، الإيكران متهرس…"
                     value={reportedIssue}
                     onChange={(e) => setReportedIssue(e.target.value)}
                     className="h-9 text-xs border-slate-200 font-medium"
@@ -850,7 +850,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Niveau de priorité :
+                    مستعجل ولا لا:
                   </Label>
                   <Select
                     value={priority}
@@ -860,10 +860,10 @@ export function CreateRepairForm() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="low" className="text-xs">Faible (Délai souple)</SelectItem>
-                      <SelectItem value="normal" className="text-xs">Normale (Standard atelier)</SelectItem>
+                      <SelectItem value="low" className="text-xs">ما مستعجلش</SelectItem>
+                      <SelectItem value="normal" className="text-xs">عادي</SelectItem>
                       <SelectItem value="urgent" className="text-xs font-semibold text-rose-600">
-                        Urgente (Client prioritaire)
+                        مستعجل
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -872,10 +872,10 @@ export function CreateRepairForm() {
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Description détaillée des symptômes :
+                  الشرح كامل:
                 </Label>
                 <Textarea
-                  placeholder="Circonstances de la panne (chute, liquide, surtension), fréquence du problème, bruits anormaux..."
+                  placeholder="كيفاش وقع (طاح، دخل ليه الما، كوران)، شحال من مرة، واش كيصوّت…"
                   value={detailedDescription}
                   onChange={(e) => setDetailedDescription(e.target.value)}
                   className="min-h-[60px] text-xs border-slate-200"
@@ -884,10 +884,10 @@ export function CreateRepairForm() {
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Symptômes visibles constatés au comptoir :
+                  شنو شفتي نتا ف المحل:
                 </Label>
                 <Input
-                  placeholder="Ex: Écran noir, LED clignote blanc 3x, ventilateur tourne à 100%..."
+                  placeholder="مثلا: الإيكران كحل، الضو كيشعل 3 مرات، الفونتيلاتور كيدور بزاف…"
                   value={symptoms}
                   onChange={(e) => setSymptoms(e.target.value)}
                   className="h-8 text-xs border-slate-200"
@@ -897,10 +897,10 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Intervention demandée par le client :
+                    شنو طلب منك الكليان:
                   </Label>
                   <Input
-                    placeholder="Ex: Réparation circuit de charge, remplacement écran..."
+                    placeholder="مثلا: صاوب سيركوي ديال الشارج، بدّل الإيكران…"
                     value={requestedRepair}
                     onChange={(e) => setRequestedRepair(e.target.value)}
                     className="h-8 text-xs border-slate-200"
@@ -909,10 +909,10 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Diagnostic préliminaire comptoir :
+                    أول نظرة ديالك:
                   </Label>
                   <Input
-                    placeholder="Ex: Suspicion court-circuit primaire, dalle HS..."
+                    placeholder="مثلا: يمكن كور سيركوي، الإيكران خاسر…"
                     value={initialDiagnosis}
                     onChange={(e) => setInitialDiagnosis(e.target.value)}
                     className="h-8 text-xs border-slate-200"
@@ -928,10 +928,10 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-blue-600" />
-                  <span>Section F — Affectation Atelier & Calendrier</span>
+                  <span>القسم F — شكون غادي يصاوبو وإمتا</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 6/7
+                  6 من 7
                 </span>
               </CardTitle>
             </CardHeader>
@@ -939,7 +939,7 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Technicien assigné <span className="text-rose-500">*</span>
+                    شكون غادي يصاوبو <span className="text-rose-500">*</span>
                   </Label>
                   <Select value={technician} onValueChange={setTechnician}>
                     <SelectTrigger className="h-9 text-xs border-slate-200">
@@ -957,7 +957,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Date de dépôt :
+                    وصل نهار:
                   </Label>
                   <Input
                     type="date"
@@ -969,7 +969,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Diagnostic prévu le :
+                    غادي نشوفوه نهار:
                   </Label>
                   <Input
                     type="date"
@@ -981,7 +981,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-slate-700">
-                    Livraison estimée :
+                    غادي يخرج نهار:
                   </Label>
                   <Input
                     type="date"
@@ -994,10 +994,10 @@ export function CreateRepairForm() {
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold text-slate-700">
-                  Notes internes d&apos;atelier (confidentiel) :
+                  ملاحظات داخلية (غير ليك):
                 </Label>
                 <Textarea
-                  placeholder="Informations réservées aux techniciens et à l'encadrement atelier..."
+                  placeholder="معلومات غير ليك وللريباراتور…"
                   value={internalNotes}
                   onChange={(e) => setInternalNotes(e.target.value)}
                   className="min-h-[50px] text-xs border-slate-200"
@@ -1012,10 +1012,10 @@ export function CreateRepairForm() {
               <CardTitle className="text-sm font-bold text-slate-800 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Coins className="h-4 w-4 text-emerald-600" />
-                  <span>Section G — Estimation Financière & Acompte (DH)</span>
+                  <span>القسم G — الثمن والأفانس (DH)</span>
                 </span>
                 <span className="text-xs font-normal text-slate-500">
-                  Étape 7/7
+                  7 من 7
                 </span>
               </CardTitle>
             </CardHeader>
@@ -1023,7 +1023,7 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="space-y-1">
                   <Label className="text-[11px] font-semibold text-slate-600">
-                    Frais diagnostic :
+                    ثمن الكشف:
                   </Label>
                   <Input
                     type="number"
@@ -1036,7 +1036,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-[11px] font-semibold text-slate-600">
-                    Coût estimé pièces :
+                    ثمن القطع:
                   </Label>
                   <Input
                     type="number"
@@ -1049,7 +1049,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-[11px] font-semibold text-slate-600">
-                    Main-d&apos;œuvre estimée :
+                    اليد العاملة:
                   </Label>
                   <Input
                     type="number"
@@ -1062,7 +1062,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-[11px] font-semibold text-slate-600">
-                    Autres frais :
+                    مصاريف أخرى:
                   </Label>
                   <Input
                     type="number"
@@ -1077,7 +1077,7 @@ export function CreateRepairForm() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                 <div className="space-y-1">
                   <Label className="text-[11px] font-semibold text-slate-600">
-                    Remise commerciale accordée (DH) :
+                    الريميز (DH):
                   </Label>
                   <Input
                     type="number"
@@ -1090,7 +1090,7 @@ export function CreateRepairForm() {
 
                 <div className="space-y-1">
                   <Label className="text-[11px] font-semibold text-emerald-700">
-                    Acompte perçu à l&apos;accueil (Espèces) :
+                    الأفانس اللي خدا (كاش):
                   </Label>
                   <Input
                     type="number"
@@ -1112,7 +1112,7 @@ export function CreateRepairForm() {
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">
-                    Prévisualisation OR
+                    نظرة على التشيكي
                   </span>
                   <div className="text-xl font-mono font-black tracking-tight text-white mt-0.5">
                     {previewOrNumber}
@@ -1122,7 +1122,7 @@ export function CreateRepairForm() {
                   variant="outline"
                   className="bg-blue-600/30 text-blue-300 border-blue-500/50 text-[11px] font-semibold"
                 >
-                  Statut : Reçu
+                  المرحلة: وصل للمحل
                 </Badge>
               </div>
             </CardHeader>
@@ -1131,35 +1131,35 @@ export function CreateRepairForm() {
               {/* Summary Items */}
               <div className="space-y-2.5 divide-y divide-slate-100">
                 <div className="flex justify-between items-start pt-1">
-                  <span className="text-slate-500">Client :</span>
+                  <span className="text-slate-500">الكليان:</span>
                   <span className="font-bold text-slate-800 text-right">
                     {customerName || "Non renseigné"}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-start pt-2">
-                  <span className="text-slate-500">Téléphone :</span>
+                  <span className="text-slate-500">التيليفون:</span>
                   <span className="font-mono text-slate-700">
                     {customerPhone.trim() || "-"}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-start pt-2">
-                  <span className="text-slate-500">Appareil :</span>
+                  <span className="text-slate-500">الجهاز:</span>
                   <span className="font-semibold text-slate-800 text-right">
                     {deviceBrand} {deviceModel || "-"}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-start pt-2">
-                  <span className="text-slate-500">Panne :</span>
+                  <span className="text-slate-500">المشكل:</span>
                   <span className="font-medium text-slate-700 text-right max-w-[180px] truncate">
                     {reportedIssue || "-"}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-start pt-2">
-                  <span className="text-slate-500">Priorité :</span>
+                  <span className="text-slate-500">مستعجل:</span>
                   <Badge
                     variant="outline"
                     className={`text-[10px] font-bold ${
@@ -1173,7 +1173,7 @@ export function CreateRepairForm() {
                 </div>
 
                 <div className="flex justify-between items-start pt-2">
-                  <span className="text-slate-500">Technicien :</span>
+                  <span className="text-slate-500">الريباراتور:</span>
                   <span className="text-slate-800 font-medium">
                     {technician}
                   </span>
@@ -1183,24 +1183,24 @@ export function CreateRepairForm() {
               {/* Financial Box */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex justify-between text-slate-600">
-                  <span>Devis total estimé (TTC) :</span>
-                  <span className="font-mono font-bold text-slate-900">
+                  <span>الثمن كامل تقريبا:</span>
+                  <span className="whitespace-nowrap font-mono font-bold tabular-nums text-slate-900">
                     {formatCurrency(estimatedTotalTTC)}
                   </span>
                 </div>
 
                 {depositReceived > 0 && (
                   <div className="flex justify-between text-emerald-700">
-                    <span>Acompte initial encaissé :</span>
-                    <span className="font-mono font-semibold">
+                    <span>الأفانس:</span>
+                    <span className="whitespace-nowrap font-mono font-semibold tabular-nums">
                       -{formatCurrency(depositReceived)}
                     </span>
                   </div>
                 )}
 
                 <div className="flex justify-between pt-2 border-t border-slate-200 font-bold text-sm">
-                  <span className="text-slate-800">Reste estimé :</span>
-                  <span className="font-mono text-blue-600">
+                  <span className="text-slate-800">باقي عليه تقريبا:</span>
+                  <span className="whitespace-nowrap font-mono tabular-nums text-blue-600">
                     {formatCurrency(estimatedRemaining)}
                   </span>
                 </div>
@@ -1209,7 +1209,7 @@ export function CreateRepairForm() {
               {/* Requirement Checklist */}
               <div className="space-y-1.5 pt-1">
                 <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
-                  Vérification des prérequis :
+                  واش كمّلتي كلشي:
                 </span>
                 <div className="space-y-1 text-[11px]">
                   <div className="flex items-center gap-2">
@@ -1219,7 +1219,7 @@ export function CreateRepairForm() {
                       <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                     )}
                     <span className={isCustomerValid ? "text-slate-700" : "text-amber-700"}>
-                      Coordonnées client complètes
+                      معلومات الكليان كاملة
                     </span>
                   </div>
 
@@ -1230,7 +1230,7 @@ export function CreateRepairForm() {
                       <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                     )}
                     <span className={isDeviceValid ? "text-slate-700" : "text-amber-700"}>
-                      Marque et modèle renseignés
+                      الماركة والموديل
                     </span>
                   </div>
 
@@ -1241,7 +1241,7 @@ export function CreateRepairForm() {
                       <AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                     )}
                     <span className={isIssueValid ? "text-slate-700" : "text-amber-700"}>
-                      Panne principale déclarée
+                      شنو قال ليك الكليان
                     </span>
                   </div>
                 </div>
@@ -1255,7 +1255,7 @@ export function CreateRepairForm() {
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-10 shadow-sm"
                 >
                   <Plus className="h-4 w-4 mr-1.5" />
-                  Créer l&apos;ordre de réparation
+                  حلّ الدوسي
                 </Button>
 
                 <Button
@@ -1264,7 +1264,7 @@ export function CreateRepairForm() {
                   asChild
                   className="w-full text-xs h-9 border-slate-200"
                 >
-                  <Link href="/repairs">Annuler</Link>
+                  <Link href="/repairs">خرج</Link>
                 </Button>
               </div>
             </CardContent>

@@ -19,39 +19,39 @@ export function RepairsStats() {
   const cards = [
     {
       id: "open",
-      title: "Appareils dans l'atelier",
+      title: "أجهزة ف المحل",
       value: formatNumber(open.length),
-      unit: open.length > 1 ? "appareils" : "appareil",
+      unit: "جهاز",
       hint:
         open.filter((r) => r.priority === "urgent").length > 0
-          ? `dont ${open.filter((r) => r.priority === "urgent").length} en urgence`
-          : "aucune urgence",
+          ? `منهم ${open.filter((r) => r.priority === "urgent").length} مستعجلين`
+          : "ما كاين حتى مستعجل",
       icon: Wrench,
       tone: "neutral" as const,
     },
     {
       id: "late",
-      title: "En retard",
+      title: "فاتهم الوقت",
       value: formatNumber(late.length),
-      unit: late.length > 1 ? "dossiers" : "dossier",
-      hint: "La date promise est dépassée",
+      unit: "دوسي",
+      hint: "دوزتي النهار اللي وعدتي فيه الكليان",
       icon: AlertTriangle,
       tone: late.length > 0 ? ("danger" as const) : ("neutral" as const),
     },
     {
       id: "ready",
-      title: "Prêts à rendre",
+      title: "واجدين",
       value: formatNumber(ready.length),
-      unit: ready.length > 1 ? "appareils" : "appareil",
-      hint: "Le client peut venir les chercher",
+      unit: "جهاز",
+      hint: "عيّط للكليان يجي يهزّهم",
       icon: CheckCircle2,
       tone: ready.length > 0 ? ("success" as const) : ("neutral" as const),
     },
     {
       id: "owed",
-      title: "Reste à encaisser",
+      title: "باقي ما خلّصوش",
       value: formatCurrency(owed, { showDecimals: false }),
-      hint: "Sur les dossiers encore ouverts",
+      hint: "ف الدوسيات اللي مازال محلولين",
       icon: Coins,
       tone: owed > 0 ? ("warn" as const) : ("neutral" as const),
       wide: true,

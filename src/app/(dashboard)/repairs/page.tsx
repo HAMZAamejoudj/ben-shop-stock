@@ -4,13 +4,13 @@ import { RepairsStats } from "@/components/repairs/repairs-stats";
 import { RepairsList } from "@/components/repairs/repairs-list";
 
 export const metadata = {
-  title: "Gestion des réparations | Ben Alla Info Management",
-  description: "Gérez les appareils déposés, les diagnostics, les interventions et les livraisons.",
+  title: "الريباراسيون | Ben Alla Info",
+  description: "كل جهاز خلّاه عندك شي كليان: فين واصل، شحال غادي يكلّف، وإمتا غادي يهزّو.",
 };
 
 export default function RepairsPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer dir="rtl" className="space-y-6">
       {/* 1. Header with Title, Actions & CSV Export */}
       <RepairsHeader />
 

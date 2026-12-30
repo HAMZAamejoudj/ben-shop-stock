@@ -29,12 +29,12 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
   if (!repair) {
     return (
       <div className="py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-slate-800">Dossier introuvable</h2>
+        <h2 className="text-xl font-bold text-slate-800">ما لقيناش هاد الدوسي</h2>
         <p className="text-sm text-slate-500">
-          La réparation <span className="font-mono font-bold">{repairId}</span> n&apos;a pas été trouvée.
+          الريباراسيون <span className="font-mono font-bold">{repairId}</span> ما كايناش ف التطبيق.
         </p>
         <Button asChild variant="outline">
-          <Link href="/repairs">Retour aux réparations</Link>
+          <Link href="/repairs">رجع للريباراسيون</Link>
         </Button>
       </div>
     );
@@ -53,7 +53,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
           >
             <Link href={`/repairs/${repair.id}`}>
               <ArrowLeft className="h-4 w-4 mr-1.5" />
-              Retour au dossier
+              رجع للدوسي
             </Link>
           </Button>
 
@@ -70,7 +70,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Bon A4 Complet
+              ورقة A4 كاملة
             </button>
             <button
               type="button"
@@ -81,7 +81,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Ticket Thermique 80 mm
+              تشيكي صغير 80 مم
             </button>
             <button
               type="button"
@@ -92,7 +92,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Étiquette Atelier (Appareil)
+              إتيكيت على الجهاز
             </button>
           </div>
         </div>
@@ -103,7 +103,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold h-9 gap-1.5 shadow-sm"
           >
             <Printer className="h-4 w-4" />
-            Imprimer le bon (Ctrl+P)
+            طبع (Ctrl+P)
           </Button>
 
           <Button
@@ -113,7 +113,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
           >
             <Link href="/repairs/new">
               <Plus className="h-3.5 w-3.5 mr-1" />
-              Nouveau dossier
+              دوسي جديد
             </Link>
           </Button>
         </div>
@@ -132,13 +132,13 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
               <div className="space-y-1">
                 <ReceiptLogo width={230} className="mb-1.5" />
                 <p className="text-xs font-semibold text-slate-700">
-                  Atelier Spécialisé Informatique, Smartphones & Micro-soudure
+                  متخصصين ف البيسيات، التيليفونات والميكرو سودير
                 </p>
                 <p className="text-[11px] text-slate-600">
-                  Site web : https://benallainfo.ma • Tél SAV : +212 722 542 765
+                  الموقع: https://benallainfo.ma • التيليفون: +212 722 542 765
                 </p>
                 <p className="text-[10px] text-slate-500 font-mono">
-                  Magasin Principal, Casablanca • ICE : 002345678000091
+                  المحل الكبير، الدار البيضا • ICE: 002345678000091
                 </p>
               </div>
 
@@ -150,52 +150,52 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                   Réf : {repair.id}
                 </div>
                 <div className="text-[11px] text-slate-600">
-                  Dépôt le : <strong>{formatDate(repair.receptionDate, "short")}</strong>
+                  وصل نهار: <strong>{formatDate(repair.receptionDate, "short")}</strong>
                 </div>
               </div>
             </div>
 
             {/* Title Bar */}
             <div className="bg-slate-100 p-2.5 rounded-lg text-center font-bold text-xs uppercase tracking-wider text-slate-800">
-              Bon de Prise en Charge Atelier — Ordre de Réparation
+              تشيكي ديال الريباراسيون
             </div>
 
             {/* 2-Columns Client & Device */}
             <div className="grid grid-cols-2 gap-6">
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1.5">
                 <span className="font-bold text-slate-900 block pb-1 border-b border-slate-200 text-xs uppercase">
-                  Informations Client
+                  معلومات الكليان
                 </span>
                 <div>
-                  <span className="text-slate-500">Nom :</span>{" "}
+                  <span className="text-slate-500">السمية:</span>{" "}
                   <strong className="text-slate-900">{repair.customer.name}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">Téléphone :</span>{" "}
+                  <span className="text-slate-500">التيليفون:</span>{" "}
                   <span className="font-mono font-semibold">{repair.customer.phone}</span>
                 </div>
                 {repair.customer.email && (
                   <div>
-                    <span className="text-slate-500">Email :</span> {repair.customer.email}
+                    <span className="text-slate-500">الإيميل:</span> {repair.customer.email}
                   </div>
                 )}
                 {repair.customer.address && (
                   <div>
-                    <span className="text-slate-500">Ville :</span> {repair.customer.address}
+                    <span className="text-slate-500">المدينة:</span> {repair.customer.address}
                   </div>
                 )}
               </div>
 
               <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1.5">
                 <span className="font-bold text-slate-900 block pb-1 border-b border-slate-200 text-xs uppercase">
-                  Appareil Déposé
+                  الجهاز اللي خلّاه
                 </span>
                 <div>
-                  <span className="text-slate-500">Type :</span>{" "}
+                  <span className="text-slate-500">النوع:</span>{" "}
                   <strong className="text-slate-900">{repair.device.typeLabel}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">Marque & Modèle :</span>{" "}
+                  <span className="text-slate-500">الماركة والموديل:</span>{" "}
                   <strong className="text-slate-900">{repair.device.brand} {repair.device.model}</strong>
                 </div>
                 {repair.device.serialNumber && (
@@ -216,20 +216,20 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             {/* Diagnostic & Breakdown */}
             <div className="p-3.5 rounded-xl border border-slate-200 space-y-2">
               <span className="font-bold text-slate-900 block text-xs uppercase">
-                Panne Signalée & Constat Atelier
+                المشكل وشنو لقينا
               </span>
               <div className="p-2.5 bg-slate-50 rounded-lg">
-                <span className="font-semibold text-slate-800">Panne déclarée :</span>{" "}
+                <span className="font-semibold text-slate-800">شنو قال ليك:</span>{" "}
                 <span className="text-slate-900">{repair.issue.reportedIssue}</span>
               </div>
               {repair.issue.detailedDescription && (
                 <p className="text-[11px] text-slate-600">
-                  Détails : {repair.issue.detailedDescription}
+                  الشرح: {repair.issue.detailedDescription}
                 </p>
               )}
               {repair.issue.technicianDiagnosis && (
                 <div className="p-2.5 bg-blue-50/60 border border-blue-100 rounded-lg">
-                  <span className="font-semibold text-blue-900">Diagnostic initial :</span>{" "}
+                  <span className="font-semibold text-blue-900">أول نظرة:</span>{" "}
                   <span className="text-blue-950">{repair.issue.technicianDiagnosis}</span>
                 </div>
               )}
@@ -239,22 +239,22 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-1">
                 <span className="font-semibold text-slate-800 block">
-                  État physique constaté au dépôt :
+                  حالة الجهاز ملي وصل:
                 </span>
                 <ul className="list-disc list-inside text-[11px] text-slate-600 space-y-0.5">
-                  <li>Écran : {repair.device.condition.screenCondition}</li>
-                  <li>Châssis : {repair.device.condition.chassisCondition}</li>
-                  <li>Batterie : {repair.device.condition.batteryCondition}</li>
-                  <li>Allumé au dépôt : {repair.device.condition.poweredOnAtIntake ? "Oui" : "Non"}</li>
+                  <li>الإيكران: {repair.device.condition.screenCondition}</li>
+                  <li>الشاسي: {repair.device.condition.chassisCondition}</li>
+                  <li>البطارية: {repair.device.condition.batteryCondition}</li>
+                  <li>كان كيشعل ملي وصل: {repair.device.condition.poweredOnAtIntake ? "إيه" : "لا"}</li>
                   {repair.device.condition.visibleDamage && (
-                    <li>Dommages : {repair.device.condition.visibleDamage}</li>
+                    <li>العطب اللي كيبان: {repair.device.condition.visibleDamage}</li>
                   )}
                 </ul>
               </div>
 
               <div className="space-y-1">
                 <span className="font-semibold text-slate-800 block">
-                  Accessoires laissés :
+                  الحوايج اللي خلّا:
                 </span>
                 <div className="text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
                   {repair.accessories.items.length > 0
@@ -272,20 +272,20 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             {/* Financials & Deposit */}
             <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2">
               <div className="flex justify-between items-center text-xs">
-                <span>Devis estimé préliminaire (TTC) :</span>
-                <span className="font-mono font-bold text-sm text-slate-900">
+                <span>الثمن التقريبي:</span>
+                <span className="font-mono font-bold tabular-nums text-sm text-slate-900">
                   {formatCurrency(repair.currentQuote.totalTTC)}
                 </span>
               </div>
               <div className="flex justify-between items-center text-xs text-emerald-700">
-                <span>Acompte initial encaissé :</span>
-                <span className="font-mono font-bold">
+                <span>الأفانس اللي خلّص:</span>
+                <span className="font-mono font-bold tabular-nums">
                   {formatCurrency(repair.depositReceived)}
                 </span>
               </div>
               <div className="flex justify-between items-center text-xs font-bold pt-1.5 border-t border-slate-200">
-                <span>Solde estimé restant dû :</span>
-                <span className="font-mono font-extrabold text-blue-700">
+                <span>باقي عليه تقريبا:</span>
+                <span className="font-mono font-extrabold tabular-nums text-blue-700">
                   {formatCurrency(repair.remainingBalance)}
                 </span>
               </div>
@@ -297,33 +297,33 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
               <div className="flex flex-col items-center justify-center space-y-1">
                 <ScannableBarcode value={repair.repairNumber} height={46} barWidth={1.8} fontSize={13} />
                 <span className="text-[9px] text-slate-500">
-                  Scannez ce code au comptoir pour retrouver le dossier
+                  سكاني هاد الكود ف المحل باش تلقا الدوسي
                 </span>
               </div>
 
               {/* Service Terms */}
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[9px] text-slate-500 space-y-1 leading-relaxed">
-                <strong className="text-slate-700 block">Conditions de prise en charge :</strong>
-                <p>1. Tout appareil non réclamé dans un délai de 3 mois suivant la notification sera considéré comme abandonné.</p>
-                <p>2. La sauvegarde préalable des données personnelles relève de la responsabilité du client avant tout dépôt en atelier.</p>
-                <p>3. Les pièces remplacées bénéficient d&apos;une garantie de 3 mois pièces et main-d&apos;œuvre (hors casse ou oxydation).</p>
-                <p>4. Ce bon original est strictement requis pour toute réclamation ou restitution du matériel.</p>
+                <strong className="text-slate-700 block">الشروط:</strong>
+                <p>1. إلا بقا الجهاز 3 شهور من بعد ما عيّطنا ليك وما جيتيش تهزّو، كنعتبروه متخلّى عليه.</p>
+                <p>2. خاصك تسيفي الداتا ديالك (تصاور، كونطاكات…) قبل ما تخلّي الجهاز ف المحل.</p>
+                <p>3. القطع اللي كنبدلو عندها ݣارانتي 3 شهور — القطعة واليد العاملة (ما كتدخلش الطيحة ولا الما).</p>
+                <p>4. هاد التشيكي هو الأصلي — خاصك تجيبو معاك باش تهزّ الجهاز ولا تشتكي.</p>
               </div>
 
               {/* Signature Zones */}
               <div className="grid grid-cols-2 gap-8 pt-4">
                 <div className="border-t border-slate-300 pt-1 text-center">
                   <span className="text-[10px] font-semibold text-slate-700 block">
-                    Signature & Accord Client
+                    التوقيع ديال الكليان
                   </span>
                   <div className="h-14 flex items-end justify-center text-[10px] text-slate-400 italic">
-                    (Mention &quot;Bon pour accord&quot;)
+                    (كتب «موافق» وسيني)
                   </div>
                 </div>
 
                 <div className="border-t border-slate-300 pt-1 text-center">
                   <span className="text-[10px] font-semibold text-slate-700 block">
-                    Visa Réception Atelier Ben Alla Info
+                    توقيع المحل Ben Alla Info
                   </span>
                   <div className="h-14 flex items-end justify-center text-[10px] text-slate-700 font-medium">
                     {repair.technician}
@@ -347,29 +347,29 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                 <ReceiptLogo width={175} />
               </div>
               <p className="text-[10px] font-sans font-medium text-slate-800">
-                Atelier SAV & Réparations
+                ريباراسيون وصيانة
               </p>
               <p className="text-[9px] font-sans text-slate-700">
-                Tél : +212 722 542 765 • benallainfo.ma
+                التيليفون: +212 722 542 765 • benallainfo.ma
               </p>
             </div>
 
             {/* Metadata */}
             <div className="py-1 text-[10px] space-y-1 border-b border-dashed border-black">
               <div className="flex justify-between font-bold text-xs">
-                <span>ORDRE RÉPARATION :</span>
+                <span>رقم الدوسي:</span>
                 <span>{repair.repairNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span>Date de dépôt :</span>
+                <span>وصل نهار:</span>
                 <span>{formatDate(repair.receptionDate, "short")}</span>
               </div>
               <div className="flex justify-between">
-                <span>Client :</span>
+                <span>الكليان:</span>
                 <span className="font-semibold">{repair.customer.name}</span>
               </div>
               <div className="flex justify-between">
-                <span>Tél :</span>
+                <span>التيليفون:</span>
                 <span>{repair.customer.phone}</span>
               </div>
             </div>
@@ -380,10 +380,10 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
               {repair.device.imei && <div>IMEI : {repair.device.imei}</div>}
               {repair.device.serialNumber && <div>S/N : {repair.device.serialNumber}</div>}
               <div className="pt-1 text-slate-800">
-                <strong>Panne :</strong> {repair.issue.reportedIssue}
+                <strong>المشكل:</strong> {repair.issue.reportedIssue}
               </div>
               <div>
-                <strong>Accessoires :</strong>{" "}
+                <strong>الحوايج:</strong>{" "}
                 {repair.accessories.items.length > 0 ? repair.accessories.items.join(", ") : "Aucun"}
               </div>
             </div>
@@ -391,15 +391,15 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
             {/* Financials */}
             <div className="py-1 text-[10px] space-y-1 border-b border-black">
               <div className="flex justify-between">
-                <span>Devis estimé :</span>
+                <span>الثمن التقريبي:</span>
                 <span>{repair.currentQuote.totalTTC.toFixed(2)} DH</span>
               </div>
               <div className="flex justify-between">
-                <span>Acompte reçu :</span>
+                <span>الأفانس:</span>
                 <span>{repair.depositReceived.toFixed(2)} DH</span>
               </div>
               <div className="flex justify-between font-bold text-xs pt-1 border-t border-black">
-                <span>RESTE ESTIMÉ :</span>
+                <span>باقي عليه:</span>
                 <span>{repair.remainingBalance.toFixed(2)} DH</span>
               </div>
             </div>
@@ -410,7 +410,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                 <ScannableBarcode value={repair.repairNumber} height={38} barWidth={1.5} fontSize={11} />
               </div>
               <p className="text-[8px] text-slate-600 leading-tight">
-                Conservez impérativement ce ticket pour retirer votre matériel.
+                حافظ على هاد التشيكي — بلاه ما تقدرش تهز الجهاز.
               </p>
             </div>
           </div>
@@ -433,7 +433,7 @@ export function RepairReceipt({ repairId }: RepairReceiptProps) {
                 {repair.device.brand} {repair.device.model}
               </span>
               <span className="text-[9px] text-slate-700 block">
-                Client : {repair.customer.name}
+                الكليان: {repair.customer.name}
               </span>
               {repair.device.imei && (
                 <span className="text-[9px] font-mono block">

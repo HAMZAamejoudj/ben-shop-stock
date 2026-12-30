@@ -1,8 +1,8 @@
 import { RepairsKanbanBoard } from "@/components/repairs/repairs-kanban-board";
 
 export const metadata = {
-  title: "Suivi des réparations (Kanban) | Ben Alla Info Management",
-  description: "Tableau de suivi visuel du flux des ordres de réparation en atelier.",
+  title: "لوحة لاتولي | Ben Alla Info",
+  description: "لوحة كتوريك كل جهاز فين واصل ف لاتولي، عمود بعمود.",
 };
 
 export default function RepairsBoardPage() {

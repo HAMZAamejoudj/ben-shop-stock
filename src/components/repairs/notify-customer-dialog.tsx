@@ -69,7 +69,7 @@ export function NotifyCustomerDialog({
   const handleCopy = () => {
     navigator.clipboard.writeText(message);
     setCopied(true);
-    toast.success("Message copié dans le presse-papiers !");
+    toast.success("الرسالة تنسخات — لصّقها فين بغيتي.");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -77,7 +77,7 @@ export function NotifyCustomerDialog({
     const encoded = encodeURIComponent(message);
     const url = `https://wa.me/${cleanPhone}?text=${encoded}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    toast.info("WhatsApp Web ouvert dans un nouvel onglet.");
+    toast.info("واتساب تحلّ ف أونݣلي جديد.");
   };
 
   return (
@@ -86,7 +86,7 @@ export function NotifyCustomerDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <MessageSquare className="h-5 w-5 text-emerald-600" />
-            <span>Notifier le client —</span>
+            <span>عيّط للكليان —</span>
             <span className="font-mono text-blue-600">{repair.repairNumber}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -98,7 +98,7 @@ export function NotifyCustomerDialog({
           {/* Template buttons */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              Modèle de notification :
+              ختار الرسالة:
             </Label>
             <div className="grid grid-cols-2 gap-1.5">
               <Button
@@ -108,7 +108,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("received")}
                 className="text-[11px] h-8 justify-start"
               >
-                1. Dépôt / Réception
+                1. وصل الجهاز
               </Button>
               <Button
                 type="button"
@@ -117,7 +117,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("quote_ready")}
                 className="text-[11px] h-8 justify-start"
               >
-                2. Devis disponible
+                2. الثمن واجد
               </Button>
               <Button
                 type="button"
@@ -126,7 +126,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("in_progress")}
                 className="text-[11px] h-8 justify-start"
               >
-                3. Intervention en cours
+                3. كيتصاوب دابا
               </Button>
               <Button
                 type="button"
@@ -135,7 +135,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("ready")}
                 className="text-[11px] h-8 justify-start"
               >
-                4. Appareil prêt au retrait
+                4. الجهاز واجد، يجي يهزّو
               </Button>
             </div>
           </div>
@@ -143,7 +143,7 @@ export function NotifyCustomerDialog({
           {/* Editable text */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              Contenu du message :
+              الرسالة:
             </Label>
             <Textarea
               rows={6}
@@ -154,7 +154,7 @@ export function NotifyCustomerDialog({
           </div>
 
           <p className="text-[11px] text-slate-400 italic">
-            * Mode démonstration : Le message est préparé pour WhatsApp Web ou SMS manuel. Aucun envoi automatique n&apos;est déclenché sans votre confirmation externe.
+            * نسخة تجريبية: الرسالة غير كتوجّد ليك لواتساب ولا SMS. حتى شي حاجة ما كتصيفط بوحدها.
           </p>
         </div>
 
@@ -179,7 +179,7 @@ export function NotifyCustomerDialog({
             className="text-xs h-9 bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
           >
             <ExternalLink className="h-4 w-4" />
-            Ouvrir WhatsApp
+            حلّ واتساب
           </Button>
         </DialogFooter>
       </DialogContent>

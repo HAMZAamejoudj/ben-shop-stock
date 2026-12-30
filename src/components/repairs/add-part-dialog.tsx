@@ -70,13 +70,13 @@ export function AddPartDialog({
     if (!repair || !selectedProduct) return;
 
     if (quantity <= 0) {
-      toast.error("La quantité doit être supérieure à zéro.");
+      toast.error("العدد خاصو يكون أكبر من صفر.");
       return;
     }
 
     if (quantity > selectedProduct.quantity) {
       toast.error(
-        `Stock insuffisant : seulement ${selectedProduct.quantity} unité(s) disponibles.`
+        `ما عندكش بزاف: غير ${selectedProduct.quantity} وحدة ف الستوك.`
       );
       return;
     }
@@ -90,7 +90,7 @@ export function AddPartDialog({
 
     if (result.success) {
       toast.success(
-        `Pièce prévue "${selectedProduct.name}" ajoutée au dossier (non déduite du stock pour l'instant).`
+        `القطعة تزادت ف الدوسي "${selectedProduct.name}" ajoutée au dossier (non déduite du stock pour l'instant).`
       );
       setSelectedProductId(null);
       setSearchQuery("");
@@ -109,7 +109,7 @@ export function AddPartDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Package className="h-5 w-5 text-blue-600" />
-            <span>Ajouter une pièce détachée du catalogue</span>
+            <span>زيد قطعة من الكاطالوݣ</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
             Sélectionnez un composant en stock pour le dossier {repair.repairNumber}. La pièce sera marquée &quot;prévue&quot; sans déduction immédiate de stock.
@@ -121,7 +121,7 @@ export function AddPartDialog({
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="Rechercher composant, SSD, écran, câble, SKU..."
+              placeholder="قلّب على قطعة: SSD، إيكران، كابل، الكود…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-xs border-slate-200"
@@ -132,7 +132,7 @@ export function AddPartDialog({
           <div className="border border-slate-200 rounded-xl overflow-hidden max-h-52 overflow-y-auto divide-y divide-slate-100 bg-white">
             {filteredProducts.length === 0 ? (
               <div className="py-8 text-center text-slate-400">
-                Aucun produit trouvé dans le catalogue.
+                ما لقينا حتى قطعة ف الكاطالوݣ.
               </div>
             ) : (
               filteredProducts.map((p) => {
@@ -200,13 +200,13 @@ export function AddPartDialog({
                     Stock magasin disponible : {selectedProduct.quantity} unité(s)
                   </span>
                 </div>
-                <Badge className="bg-blue-600 text-white text-[10px]">Sélectionné</Badge>
+                <Badge className="bg-blue-600 text-white text-[10px]">مختارة</Badge>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-200">
                 <div>
                   <Label className="text-[11px] text-slate-600 font-semibold">
-                    Quantité à affecter :
+                    شحال من وحدة:
                   </Label>
                   <Input
                     type="number"
@@ -220,7 +220,7 @@ export function AddPartDialog({
 
                 <div>
                   <Label className="text-[11px] text-slate-600 font-semibold">
-                    Prix facturé au client (TTC en DH) :
+                    بشحال غادي تبيعها ليه (DH):
                   </Label>
                   <Input
                     type="number"
@@ -242,7 +242,7 @@ export function AddPartDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            Annuler
+            خرج
           </Button>
           <Button
             type="button"
@@ -251,7 +251,7 @@ export function AddPartDialog({
             className="text-xs h-9 bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
           >
             <Plus className="h-4 w-4" />
-            Ajouter au dossier (Pièce prévue)
+            زيدها ف الدوسي
           </Button>
         </DialogFooter>
       </DialogContent>

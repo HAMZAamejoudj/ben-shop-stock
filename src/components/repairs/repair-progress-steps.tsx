@@ -30,9 +30,9 @@ export function RepairProgressSteps({ status }: { status: RepairStatus }) {
           <X className="h-5 w-5" />
         </span>
         <div>
-          <p className="text-base font-bold text-rose-900">Dossier annulé</p>
+          <p className="text-base font-bold text-rose-900">الدوسي تلغا</p>
           <p className="text-sm text-rose-700">
-            Aucune intervention n&apos;est prévue sur cet appareil.
+            ما كاينة حتى خدمة على هاد الجهاز.
           </p>
         </div>
       </div>

@@ -76,12 +76,12 @@ function BoardCard({
           {isUrgent && (
             <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold text-rose-700">
               <AlertTriangle className="h-3 w-3" />
-              Urgent
+              مستعجل
             </span>
           )}
           {deadline.tone === "overdue" && (
             <span className="rounded-md border border-rose-300 bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold text-rose-800">
-              En retard
+              فاتو الوقت
             </span>
           )}
         </div>
@@ -129,7 +129,7 @@ function BoardCard({
           >
             {repair.remainingBalance > 0
               ? formatCurrency(repair.remainingBalance, { showDecimals: false })
-              : "Soldé"}
+              : "خلّص"}
           </span>
         </div>
 
@@ -142,7 +142,7 @@ function BoardCard({
               className="h-9 flex-1 gap-1.5 rounded-lg bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
             >
               <Truck className="h-3.5 w-3.5" />
-              Remettre
+              عطيه ليه
             </Button>
           ) : (
             <Button
@@ -152,11 +152,11 @@ function BoardCard({
               className="h-9 flex-1 gap-1.5 rounded-lg text-xs font-semibold"
             >
               <ArrowRightLeft className="h-3.5 w-3.5" />
-              Étape suivante
+              المرحلة الجاية
             </Button>
           )}
           <Button asChild variant="outline" className="h-9 rounded-lg px-2.5 text-xs font-semibold">
-            <Link href={`/repairs/${repair.id}`}>Ouvrir</Link>
+            <Link href={`/repairs/${repair.id}`}>حلّو</Link>
           </Button>
         </div>
       </div>
@@ -229,16 +229,16 @@ export function RepairsKanbanBoard() {
   const totalOnBoard = columns.reduce((sum, c) => sum + c.items.length, 0);
 
   return (
-    <PageContainer className="max-w-[1700px] space-y-5">
+    <PageContainer dir="rtl" className="max-w-[1700px] space-y-5">
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
             <Kanban className="h-7 w-7 text-[#155DFC]" />
-            Tableau de l&apos;atelier
+            لوحة لاتولي
           </h1>
           <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
-            Où en est chaque appareil, de son dépôt jusqu&apos;à sa remise au client.
+            كل جهاز فين واصل، من اللي دخل للمحل حتى يهزّو الكليان. كل عمود هو مرحلة.
           </p>
         </div>
 
@@ -250,7 +250,7 @@ export function RepairsKanbanBoard() {
           >
             <Link href="/repairs">
               <TableIcon className="h-5 w-5" />
-              Vue liste
+              وريهم ف ليستة
             </Link>
           </Button>
           <Button
@@ -259,7 +259,7 @@ export function RepairsKanbanBoard() {
           >
             <Link href="/repairs/new">
               <Plus className="h-5 w-5" />
-              Nouveau dossier
+              دوسي جديد
             </Link>
           </Button>
         </div>
@@ -269,22 +269,22 @@ export function RepairsKanbanBoard() {
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Nom du client, N° de dossier, appareil…"
-              className="h-12 rounded-xl border-slate-200 pl-11 text-base"
+              placeholder="قلّب بسمية الكليان، رقم الدوسي ولا الجهاز…"
+              className="h-12 rounded-xl border-slate-200 ps-11 text-base"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-auto">
             <Select value={techFilter} onValueChange={setTechFilter}>
               <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                <SelectValue placeholder="Réparateur" />
+                <SelectValue placeholder="شكون كيصاوبو" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les réparateurs</SelectItem>
+                <SelectItem value="all">كاملين</SelectItem>
                 {technicians.map((t) => (
                   <SelectItem key={t} value={t}>
                     {t}
@@ -295,13 +295,13 @@ export function RepairsKanbanBoard() {
 
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
               <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-44">
-                <SelectValue placeholder="Priorité" />
+                <SelectValue placeholder="مستعجل ولا لا" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes priorités</SelectItem>
-                <SelectItem value="urgent">Urgente</SelectItem>
-                <SelectItem value="normal">Normale</SelectItem>
-                <SelectItem value="low">Faible</SelectItem>
+                <SelectItem value="all">كلشي</SelectItem>
+                <SelectItem value="urgent">مستعجل</SelectItem>
+                <SelectItem value="normal">عادي</SelectItem>
+                <SelectItem value="low">ما مستعجلش</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -318,14 +318,14 @@ export function RepairsKanbanBoard() {
               className="h-12 shrink-0 gap-2 rounded-xl text-sm text-slate-600 hover:text-slate-900"
             >
               <RotateCcw className="h-4 w-4" />
-              Réinitialiser
+              رجّع كلشي
             </Button>
           )}
         </div>
 
         <p className="mt-3 text-sm text-slate-500">
-          <span className="font-semibold text-slate-700">{totalOnBoard}</span> appareil
-          {totalOnBoard > 1 ? "s" : ""} dans l&apos;atelier
+          <span className="font-semibold text-slate-700">{totalOnBoard}</span> ديال الأجهزة ف
+          لاتولي
         </p>
       </div>
 
@@ -382,7 +382,7 @@ export function RepairsKanbanBoard() {
         {totalOnBoard === 0 && (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
             <p className="text-lg font-semibold text-slate-700">
-              Aucun appareil dans l&apos;atelier
+              ما كاين حتى جهاز ف لاتولي
             </p>
           </div>
         )}
@@ -424,7 +424,7 @@ export function RepairsKanbanBoard() {
 
                   {column.lateCount > 0 && (
                     <p className="mt-1.5 inline-block rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">
-                      {column.lateCount} en retard
+                      {column.lateCount} فاتهم الوقت
                     </p>
                   )}
                 </div>
@@ -433,7 +433,7 @@ export function RepairsKanbanBoard() {
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
                   {column.items.length === 0 ? (
                     <p className="py-10 text-center text-sm text-slate-400">
-                      Rien ici
+                      ما كاين والو هنا
                     </p>
                   ) : (
                     column.items.map((repair) => (

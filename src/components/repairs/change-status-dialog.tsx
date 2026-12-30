@@ -58,7 +58,7 @@ export function ChangeStatusDialog({
     }
 
     if (selectedStatus === "cancelled" && !reason.trim()) {
-      toast.error("Veuillez indiquer un motif pour justifier l'annulation.");
+      toast.error("كتب علاش بغيتي تلغي الدوسي.");
       return;
     }
 
@@ -68,7 +68,7 @@ export function ChangeStatusDialog({
 
     if (result.success) {
       toast.success(
-        `Statut mis à jour : ${REPAIR_STATUS_CONFIG[selectedStatus].label}`
+        `المرحلة تبدلات: ${REPAIR_STATUS_CONFIG[selectedStatus].label}`
       );
       setSelectedStatus(null);
       setReason("");
@@ -83,7 +83,7 @@ export function ChangeStatusDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
-            <span>Changer le statut —</span>
+            <span>بدّل المرحلة —</span>
             <span className="font-mono text-blue-600">{repair.repairNumber}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -95,7 +95,7 @@ export function ChangeStatusDialog({
           {/* Current Status */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
             <span className="text-xs font-semibold text-slate-600">
-              Statut actuel :
+              دابا فين واصل:
             </span>
             <Badge
               variant="outline"
@@ -108,12 +108,12 @@ export function ChangeStatusDialog({
           {/* Allowed Next Statuses */}
           <div className="space-y-2">
             <Label className="text-xs font-semibold text-slate-700">
-              Sélectionnez le nouveau statut :
+              ختار المرحلة الجديدة:
             </Label>
 
             {allowedStatuses.length === 0 ? (
               <p className="text-xs text-slate-500 italic p-2 bg-slate-50 rounded-lg">
-                Ce dossier a atteint un statut final. Aucune transition supplémentaire autorisée.
+                هاد الدوسي سالا. ما بقا والو تبدّل فيه.
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2">
@@ -142,7 +142,7 @@ export function ChangeStatusDialog({
                               variant="destructive"
                               className="text-[10px] py-0 px-1.5"
                             >
-                              Annulation
+                              علاش لغيتيه
                             </Badge>
                           )}
                           {target === "delivered" && (
@@ -150,7 +150,7 @@ export function ChangeStatusDialog({
                               variant="outline"
                               className="text-[10px] py-0 px-1.5 bg-teal-50 text-teal-700 border-teal-200"
                             >
-                              Remise client
+                              عطيتيه للكليان
                             </Badge>
                           )}
                         </div>
@@ -208,7 +208,7 @@ export function ChangeStatusDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            Annuler
+            خرج
           </Button>
           <Button
             type="button"
@@ -216,7 +216,7 @@ export function ChangeStatusDialog({
             disabled={!selectedStatus || isSubmitting}
             className="text-xs h-9 bg-blue-600 hover:bg-blue-700 text-white"
           >
-            Confirmer la transition
+            أكّد
           </Button>
         </DialogFooter>
       </DialogContent>

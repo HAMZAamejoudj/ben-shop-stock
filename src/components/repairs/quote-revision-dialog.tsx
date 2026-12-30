@@ -62,7 +62,7 @@ export function QuoteRevisionDialog({
 
     if (result.success) {
       toast.success(
-        `Révision de devis n°${repair.quotes.length + 1} créée avec succès (${formatCurrency(totalTTC)}). L'ancien devis est conservé dans l'historique.`
+        `الثمن الجديد رقم ${repair.quotes.length + 1} تسجّل (${formatCurrency(totalTTC)}). L'ancien devis est conservé dans l'historique.`
       );
       onOpenChange(false);
     } else {
@@ -76,7 +76,7 @@ export function QuoteRevisionDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Calculator className="h-5 w-5 text-indigo-600" />
-            <span>Créer une révision de devis —</span>
+            <span>بدّل الثمن —</span>
             <span className="font-mono text-blue-600">{repair.repairNumber}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -88,7 +88,7 @@ export function QuoteRevisionDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                Frais diagnostic (DH) :
+                ثمن الكشف (DH):
               </Label>
               <Input
                 type="number"
@@ -101,7 +101,7 @@ export function QuoteRevisionDialog({
 
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                Pièces détachées (DH) :
+                القطع (DH):
               </Label>
               <Input
                 type="number"
@@ -116,7 +116,7 @@ export function QuoteRevisionDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                Main-d&apos;œuvre atelier (DH) :
+                اليد العاملة (DH):
               </Label>
               <Input
                 type="number"
@@ -129,7 +129,7 @@ export function QuoteRevisionDialog({
 
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                Autres frais / Consommables (DH) :
+                مصاريف أخرى (DH):
               </Label>
               <Input
                 type="number"
@@ -143,7 +143,7 @@ export function QuoteRevisionDialog({
 
           <div>
             <Label className="text-[11px] text-slate-600 font-semibold">
-              Remise commerciale (DH) :
+              الريميز (DH):
             </Label>
             <Input
               type="number"
@@ -156,10 +156,10 @@ export function QuoteRevisionDialog({
 
           <div>
             <Label className="text-[11px] text-slate-600 font-semibold">
-              Motif de la révision / Justification :
+              علاش بدّلتي الثمن:
             </Label>
             <Textarea
-              placeholder="Ex: Découverte oxydation carte mère suite au démontage approfondi..."
+              placeholder="مثلا: ملي فكّيناه لقينا الكارط مير صدّات…"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="min-h-[60px] text-xs border-slate-200 mt-1"
@@ -169,7 +169,7 @@ export function QuoteRevisionDialog({
           {/* Recalculated Total Preview */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
             <span className="font-bold text-slate-800">
-              Nouveau Total Devis (TTC) :
+              الثمن الجديد كامل:
             </span>
             <span className="font-mono font-extrabold text-base text-blue-600">
               {formatCurrency(totalTTC)}
@@ -184,7 +184,7 @@ export function QuoteRevisionDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            Annuler
+            خرج
           </Button>
           <Button
             type="button"

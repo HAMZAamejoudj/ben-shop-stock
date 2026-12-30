@@ -16,8 +16,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `Bon de prise en charge ${resolved.id} | Ben Alla Info Management`,
-    description: `Impression A4, ticket 80mm et étiquette d'atelier pour l'ordre de réparation ${resolved.id}.`,
+    title: `التشيكي ${resolved.id} | Ben Alla Info`,
+    description: `طبع التشيكي ديال الدوسي ${resolved.id}: ورقة A4، تشيكي 80مم ولا إتيكيت.`,
   };
 }
 
@@ -27,14 +27,14 @@ export default async function RepairReceiptPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer>
+        <PageContainer dir="rtl">
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-            Préparation du bon de réparation...
+            كنوجّدو التشيكي…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer className="max-w-4xl py-6">
+      <PageContainer dir="rtl" className="max-w-4xl py-6">
         <RepairReceipt repairId={resolved.id} />
       </PageContainer>
     </Suspense>

@@ -98,7 +98,7 @@ function RepairCard({
               )}
             >
               <AlertTriangle className="h-3.5 w-3.5" />
-              Urgent
+              مستعجل
             </span>
           )}
 
@@ -121,7 +121,7 @@ function RepairCard({
             <DeviceIcon className="h-6 w-6" />
           </span>
 
-          <div className="min-w-0 flex-1">
+          <div dir="auto" className="min-w-0 flex-1">
             <Link
               href={`/repairs/${repair.id}`}
               className="block text-base font-bold leading-snug text-[#111B35] hover:text-[#155DFC] sm:text-lg"
@@ -135,7 +135,7 @@ function RepairCard({
         {/* Row 3 — customer, dates, money */}
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-3.5 lg:grid-cols-4">
           <div className="min-w-0">
-            <dt className="text-xs font-medium text-slate-500">Client</dt>
+            <dt className="text-xs font-medium text-slate-500">الكليان</dt>
             <dd className="truncate text-sm font-semibold text-slate-800">
               {repair.customer.name}
             </dd>
@@ -151,7 +151,7 @@ function RepairCard({
           </div>
 
           <div className="min-w-0">
-            <dt className="text-xs font-medium text-slate-500">Déposé le</dt>
+            <dt className="text-xs font-medium text-slate-500">وصل نهار</dt>
             <dd className="text-sm font-semibold text-slate-800">
               {formatDate(repair.receptionDate, "short")}
             </dd>
@@ -159,7 +159,7 @@ function RepairCard({
           </div>
 
           <div className="min-w-0">
-            <dt className="text-xs font-medium text-slate-500">Réparateur</dt>
+            <dt className="text-xs font-medium text-slate-500">شكون كيصاوبو</dt>
             <dd className="truncate text-sm font-semibold text-slate-800">
               {repair.technician}
             </dd>
@@ -167,7 +167,7 @@ function RepairCard({
 
           <div className="min-w-0">
             <dt className="text-xs font-medium text-slate-500">
-              {repair.remainingBalance > 0 ? "Reste à payer" : "Règlement"}
+              {repair.remainingBalance > 0 ? "باقي عليه" : "الخلاص"}
             </dt>
             <dd
               className={cn(
@@ -177,10 +177,10 @@ function RepairCard({
             >
               {repair.remainingBalance > 0
                 ? formatCurrency(repair.remainingBalance)
-                : "Soldé"}
+                : "خلّص كلشي"}
             </dd>
             <dd className="text-xs text-slate-500">
-              Devis {formatCurrency(repair.currentQuote.totalTTC)}
+              الثمن {formatCurrency(repair.currentQuote.totalTTC)}
             </dd>
           </div>
         </dl>
@@ -193,7 +193,7 @@ function RepairCard({
             className="h-10 flex-1 gap-1.5 rounded-xl text-sm font-semibold sm:flex-none"
           >
             <Link href={`/repairs/${repair.id}`}>
-              Ouvrir le dossier
+              حلّ الدوسي
               <ChevronRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -206,7 +206,7 @@ function RepairCard({
               className="h-10 flex-1 gap-1.5 rounded-xl text-sm font-semibold sm:flex-none"
             >
               <ArrowRightLeft className="h-4 w-4" />
-              Changer l&apos;étape
+              بدّل المرحلة
             </Button>
           )}
 
@@ -218,7 +218,7 @@ function RepairCard({
                 className="h-10 flex-1 gap-1.5 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 sm:flex-none"
               >
                 <MessageSquare className="h-4 w-4" />
-                Prévenir le client
+                عيّط للكليان
               </Button>
               <Button
                 type="button"
@@ -227,7 +227,7 @@ function RepairCard({
                 className="h-10 flex-1 gap-1.5 rounded-xl border-teal-300 text-sm font-semibold text-teal-700 hover:bg-teal-50 sm:flex-none"
               >
                 <Truck className="h-4 w-4" />
-                Remettre au client
+                عطيه الجهاز
               </Button>
             </>
           )}
@@ -236,9 +236,9 @@ function RepairCard({
             asChild
             variant="outline"
             className="h-10 w-10 shrink-0 rounded-xl p-0"
-            title="Imprimer le bon de dépôt"
+            title="طبع التشيكي"
           >
-            <Link href={`/repairs/${repair.id}/receipt`} aria-label="Imprimer le bon de dépôt">
+            <Link href={`/repairs/${repair.id}/receipt`} aria-label="طبع التشيكي">
               <Printer className="h-4 w-4" />
             </Link>
           </Button>
@@ -274,21 +274,21 @@ export function RepairsList() {
     const late = open.filter((r) => getDeadlineInfo(r, today).tone === "overdue");
 
     return [
-      { id: "open", label: "En cours", count: open.length },
-      { id: "late", label: "En retard", count: late.length, tone: "danger" as const },
+      { id: "open", label: "ف الخدمة", count: open.length },
+      { id: "late", label: "فاتهم الوقت", count: late.length, tone: "danger" as const },
       {
         id: "ready",
-        label: "Prêts à rendre",
+        label: "واجدين",
         count: repairs.filter((r) => r.status === "ready").length,
         tone: "success" as const,
       },
       {
         id: "unpaid",
-        label: "Reste à encaisser",
+        label: "باقي ما خلّصوش",
         count: open.filter((r) => r.remainingBalance > 0).length,
         tone: "warn" as const,
       },
-      { id: "all", label: "Tous les dossiers", count: repairs.length },
+      { id: "all", label: "كلشي", count: repairs.length },
     ];
   }, [repairs, today]);
 
@@ -411,25 +411,25 @@ export function RepairsList() {
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <Input
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setVisibleCount(10);
               }}
-              placeholder="Nom du client, téléphone, N° de dossier, IMEI…"
-              className="h-12 rounded-xl border-slate-200 pl-11 text-base"
+              placeholder="قلّب بسمية الكليان، التيليفون، رقم الدوسي ولا IMEI…"
+              className="h-12 rounded-xl border-slate-200 ps-11 text-base"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-auto">
             <Select value={techFilter} onValueChange={setTechFilter}>
               <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                <SelectValue placeholder="Réparateur" />
+                <SelectValue placeholder="شكون كيصاوبو" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les réparateurs</SelectItem>
+                <SelectItem value="all">كاملين</SelectItem>
                 {technicians.map((t) => (
                   <SelectItem key={t} value={t}>
                     {t}
@@ -440,13 +440,13 @@ export function RepairsList() {
 
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
               <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-44">
-                <SelectValue placeholder="Priorité" />
+                <SelectValue placeholder="مستعجل ولا لا" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes priorités</SelectItem>
-                <SelectItem value="urgent">Urgente</SelectItem>
-                <SelectItem value="normal">Normale</SelectItem>
-                <SelectItem value="low">Faible</SelectItem>
+                <SelectItem value="all">كلشي</SelectItem>
+                <SelectItem value="urgent">مستعجل</SelectItem>
+                <SelectItem value="normal">عادي</SelectItem>
+                <SelectItem value="low">ما مستعجلش</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -459,15 +459,14 @@ export function RepairsList() {
               className="h-12 shrink-0 gap-2 rounded-xl text-sm text-slate-600 hover:text-slate-900"
             >
               <RotateCcw className="h-4 w-4" />
-              Réinitialiser
+              رجّع كلشي
             </Button>
           )}
         </div>
 
         <p className="text-sm text-slate-500">
-          <span className="font-semibold text-slate-700">{filteredRepairs.length}</span>{" "}
-          dossier{filteredRepairs.length > 1 ? "s" : ""} affiché
-          {filteredRepairs.length > 1 ? "s" : ""}
+          مبيّن <span className="font-semibold text-slate-700">{filteredRepairs.length}</span>{" "}
+          ديال الدوسيات
         </p>
       </div>
 
@@ -475,13 +474,13 @@ export function RepairsList() {
       {filteredRepairs.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-20 text-center">
           <SearchX className="h-12 w-12 text-slate-300" />
-          <p className="text-lg font-semibold text-slate-700">Aucun dossier trouvé</p>
+          <p className="text-lg font-semibold text-slate-700">ما لقينا حتى دوسي</p>
           <p className="max-w-sm text-sm text-slate-500">
-            Essayez un autre nom, numéro de téléphone ou IMEI.
+            جرّب سمية أخرى، ولا رقم تيليفون، ولا IMEI.
           </p>
           {hasActiveFilters && (
             <Button variant="outline" onClick={handleReset} className="mt-1 rounded-xl">
-              Réinitialiser
+              رجّع كلشي
             </Button>
           )}
         </div>
@@ -505,7 +504,7 @@ export function RepairsList() {
                 onClick={() => setVisibleCount((c) => c + 10)}
                 className="h-12 rounded-xl px-8 text-base"
               >
-                Afficher plus ({filteredRepairs.length - visibleCount} restants)
+                وري كثر ({filteredRepairs.length - visibleCount} باقيين)
               </Button>
             </div>
           )}

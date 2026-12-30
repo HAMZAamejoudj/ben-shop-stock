@@ -22,64 +22,64 @@ export const REPAIR_STATUS_CONFIG: Record<
   }
 > = {
   received: {
-    label: "Reçu",
-    description: "Appareil déposé au comptoir, en attente de prise en charge",
+    label: "وصل للمحل",
+    description: "الكليان خلّى الجهاز، وباقي ما شافو حتى واحد",
     badgeVariant: "secondary",
     bgClass: "bg-slate-100",
     textClass: "text-slate-700",
     borderClass: "border-slate-200",
   },
   diagnosis: {
-    label: "Diagnostic",
-    description: "En cours d'examen technique par le réparateur",
+    label: "كيتشاف",
+    description: "الريباراتور كيشوف فين المشكل",
     badgeVariant: "outline",
     bgClass: "bg-blue-50",
     textClass: "text-blue-700",
     borderClass: "border-blue-200",
   },
   pending_quote: {
-    label: "En attente validation",
-    description: "Devis transmis au client, en attente d'approbation",
+    label: "كنتسناو الكليان",
+    description: "عطيناه الثمن، وكنتسناو واش موافق",
     badgeVariant: "warning",
     bgClass: "bg-amber-50",
     textClass: "text-amber-700",
     borderClass: "border-amber-200",
   },
   waiting_parts: {
-    label: "En attente pièce",
-    description: "Pièce détachée commandée ou en attente d'approvisionnement",
+    label: "كنتسناو القطعة",
+    description: "القطعة مكومندية وباقي ما وصلاتش",
     badgeVariant: "warning",
     bgClass: "bg-orange-50",
     textClass: "text-orange-700",
     borderClass: "border-orange-200",
   },
   in_progress: {
-    label: "En cours",
-    description: "Intervention technique et réparation en atelier",
+    label: "كيتصاوب",
+    description: "الريباراتور خدام عليه دابا ف لاتولي",
     badgeVariant: "default",
     bgClass: "bg-indigo-50",
     textClass: "text-indigo-700",
     borderClass: "border-indigo-200",
   },
   ready: {
-    label: "Prêt",
-    description: "Réparation achevée et validée, appareil prêt au retrait",
+    label: "واجد",
+    description: "تصاوب وتجرّب — عيّط للكليان يجي يهزّو",
     badgeVariant: "success",
     bgClass: "bg-emerald-50",
     textClass: "text-emerald-700",
     borderClass: "border-emerald-200",
   },
   delivered: {
-    label: "Livré",
-    description: "Appareil restitué au client, règlement finalisé",
+    label: "هزّو الكليان",
+    description: "الكليان هزّ الجهاز وخلّص",
     badgeVariant: "success",
     bgClass: "bg-teal-50",
     textClass: "text-teal-700",
     borderClass: "border-teal-200",
   },
   cancelled: {
-    label: "Annulé",
-    description: "Dossier annulé ou refusé par le client",
+    label: "تلغا",
+    description: "الكليان ما بغاش يصاوبو، ولا الدوسي تلغا",
     badgeVariant: "destructive",
     bgClass: "bg-rose-50",
     textClass: "text-rose-700",
@@ -109,14 +109,14 @@ export type DeviceType =
   | "other";
 
 export const DEVICE_TYPE_LABELS: Record<DeviceType, string> = {
-  smartphone: "Smartphone",
-  laptop: "PC Portable",
-  desktop: "PC Bureau",
-  gaming_pc: "PC Gamer",
-  console: "Console de jeux",
-  tablet: "Tablette",
-  scooter: "Trottinette électrique",
-  other: "Autre appareil",
+  smartphone: "تيليفون",
+  laptop: "بورطابل",
+  desktop: "بيسي ديال البيرو",
+  gaming_pc: "بيسي ݣامر",
+  console: "كونسول ديال اللعب",
+  tablet: "طابليط",
+  scooter: "تروتينيت",
+  other: "جهاز آخر",
 };
 
 export type RepairPriority = "low" | "normal" | "urgent";
@@ -126,17 +126,17 @@ export const PRIORITY_CONFIG: Record<
   { label: string; badgeClass: string; iconClass: string }
 > = {
   low: {
-    label: "Faible",
+    label: "ما مستعجلش",
     badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
     iconClass: "text-slate-400",
   },
   normal: {
-    label: "Normale",
+    label: "عادي",
     badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
     iconClass: "text-blue-500",
   },
   urgent: {
-    label: "Urgente",
+    label: "مستعجل",
     badgeClass: "bg-rose-50 text-rose-700 border-rose-200 font-semibold",
     iconClass: "text-rose-500",
   },
@@ -337,8 +337,8 @@ export interface RepairsKPIs {
 export const createRepairSchema = z.object({
   // Customer
   customerId: z.string().optional(),
-  customerName: z.string().min(2, "Le nom du client est requis (au moins 2 caractères)"),
-  customerPhone: z.string().min(8, "Un numéro de téléphone valide est requis"),
+  customerName: z.string().min(2, "كتب سمية الكليان"),
+  customerPhone: z.string().min(8, "كتب رقم تيليفون صحيح"),
   customerWhatsapp: z.string().optional(),
   customerEmail: z.string().email("Adresse email invalide").optional().or(z.literal("")),
   customerAddress: z.string().optional(),
@@ -355,7 +355,7 @@ export const createRepairSchema = z.object({
     "other",
   ]),
   deviceBrand: z.string().min(1, "La marque est requise"),
-  deviceModel: z.string().min(1, "Le modèle est requis"),
+  deviceModel: z.string().min(1, "كتب الموديل"),
   deviceSerialNumber: z.string().optional(),
   deviceImei: z.string().optional(),
   deviceColor: z.string().optional(),
@@ -370,7 +370,7 @@ export const createRepairSchema = z.object({
 
   // Condition
   screenCondition: z.string().default("Intact"),
-  chassisCondition: z.string().default("Bon état"),
+  chassisCondition: z.string().default("حالة مزيانة"),
   buttonsCondition: z.string().default("Fonctionnels"),
   batteryCondition: z.string().default("Normale"),
   chargingCondition: z.string().default("Fonctionnelle"),
@@ -383,7 +383,7 @@ export const createRepairSchema = z.object({
   accessoriesNotes: z.string().optional(),
 
   // Reported Issue
-  reportedIssue: z.string().min(3, "La panne déclarée est requise"),
+  reportedIssue: z.string().min(3, "كتب شنو المشكل"),
   detailedDescription: z.string().optional().default(""),
   symptoms: z.string().optional().default(""),
   requestedRepair: z.string().optional().default(""),
@@ -391,8 +391,8 @@ export const createRepairSchema = z.object({
   priority: z.enum(["low", "normal", "urgent"]).default("normal"),
 
   // Assignment & Planning
-  technician: z.string().min(1, "Un réparateur doit être assigné"),
-  receptionDate: z.string().min(1, "Date de réception requise"),
+  technician: z.string().min(1, "ختار شكون غادي يصاوبو"),
+  receptionDate: z.string().min(1, "كتب إمتا وصل"),
   expectedDiagnosisDate: z.string().optional(),
   estimatedDeliveryDate: z.string().optional(),
   internalNotes: z.string().optional(),

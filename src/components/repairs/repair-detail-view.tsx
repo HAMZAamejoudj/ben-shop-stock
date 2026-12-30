@@ -85,14 +85,14 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
     return (
       <div className="py-16 text-center space-y-4">
         <Wrench className="h-12 w-12 mx-auto text-slate-300" />
-        <h2 className="text-xl font-bold text-slate-800">Dossier introuvable</h2>
+        <h2 className="text-xl font-bold text-slate-800">ما لقيناش هاد الدوسي</h2>
         <p className="text-sm text-slate-500 max-w-md mx-auto">
-          L&apos;ordre de réparation <span className="font-mono font-bold">{repairId}</span> n&apos;a pas été trouvé.
+          الدوسي <span className="font-mono font-bold">{repairId}</span> ما كايناش ف التطبيق.
         </p>
         <Button asChild variant="outline" className="mt-4">
           <Link href="/repairs">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour à la liste des réparations
+            رجع لليستة ديال الريباراسيون
           </Link>
         </Button>
       </div>
@@ -116,19 +116,19 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
     const result = consumePart(repair.id, partId, repair.technician);
     if (result.success) {
       toast.success(
-        "Pièce marquée comme utilisée : déduction immédiate effectuée dans le stock d'inventaire !"
+        "القطعة تسجلات مستعملة — وتحيدات دغيا من الستوك."
       );
     } else {
-      toast.error(result.error || "Échec de la sortie de pièce.");
+      toast.error(result.error || "ما قدرناش نحيدو القطعة من الستوك.");
     }
   };
 
   const handleRemovePart = (partId: string) => {
     const result = removePart(repair.id, partId);
     if (result.success) {
-      toast.info("Pièce retirée du dossier de réparation.");
+      toast.info("القطعة تحيدات من الدوسي.");
     } else {
-      toast.error(result.error || "Impossible de retirer cette pièce.");
+      toast.error(result.error || "ما قدرناش نحيدو هاد القطعة.");
     }
   };
 
@@ -136,7 +136,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
     if (!newNote.trim()) return;
     addTimelineNote(repair.id, newNote.trim(), "Yassine B.");
     setNewNote("");
-    toast.success("Note ajoutée au journal d'atelier.");
+    toast.success("الملاحظة تزادت ف الجورنال.");
   };
 
   return (
@@ -148,7 +148,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-[#155DFC]"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Retour aux réparations</span>
+          <span>رجع للريباراسيون</span>
         </Link>
 
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
@@ -191,12 +191,12 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
 
               {repair.priority === "urgent" && (
                 <span className={cn("rounded-xl border px-3 py-1.5 text-sm", priorityConf.badgeClass)}>
-                  Urgent
+                  مستعجل
                 </span>
               )}
 
               <span className="text-sm text-slate-500">
-                Déposé le {formatDate(repair.receptionDate, "short")}
+                وصل نهار {formatDate(repair.receptionDate, "short")}
               </span>
             </div>
           </div>
@@ -210,14 +210,14 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 className="h-11 gap-2 rounded-xl text-sm font-semibold"
               >
                 <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-                Changer l&apos;étape
+                بدّل المرحلة
               </Button>
             )}
 
             <Button asChild variant="outline" className="h-11 gap-2 rounded-xl text-sm font-semibold">
               <Link href={`/repairs/${repair.id}/receipt`}>
                 <Printer className="h-4 w-4 text-slate-600" />
-                Imprimer le bon
+                طبع التشيكي
               </Link>
             </Button>
 
@@ -236,7 +236,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 className="h-11 gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
               >
                 <Coins className="h-4 w-4" />
-                Encaisser
+                خلّص
               </Button>
             )}
 
@@ -246,7 +246,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 className="col-span-2 h-11 gap-2 rounded-xl bg-teal-600 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 sm:col-span-1"
               >
                 <Truck className="h-4 w-4" />
-                Remettre au client
+                عطيه الجهاز
               </Button>
             )}
           </div>
@@ -284,11 +284,11 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 deadline.tone === "overdue" ? "text-rose-700" : "text-amber-700"
               )}
             >
-              Date promise au client :{" "}
+              وعدتي الكليان نهار:{" "}
               {repair.estimatedDeliveryDate
                 ? formatDate(repair.estimatedDeliveryDate, "short")
-                : "non définie"}
-              . Prévenez le client si le délai glisse encore.
+                : "ما حددتيش"}
+              . إلا غادي يتأخر كثر، عيّط للكليان وقول ليه.
             </p>
           </div>
         </div>
@@ -310,7 +310,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
           </span>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">
-              Prochaine étape
+              المرحلة الجاية
             </p>
             <p className="text-base font-bold text-[#111B35]">
               {statusPresentation.nextAction}
@@ -322,18 +322,18 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
       {/* 5. The four numbers that matter */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-sm font-semibold text-slate-600">Réparateur</span>
+          <span className="text-sm font-semibold text-slate-600">شكون كيصاوبو</span>
           <p className="mt-2 truncate text-xl font-bold text-[#111B35]">
             {repair.technician}
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-sm font-semibold text-slate-600">À rendre le</span>
+          <span className="text-sm font-semibold text-slate-600">خاصو يخرج نهار</span>
           <p className="mt-2 text-xl font-bold text-[#111B35]">
             {repair.estimatedDeliveryDate
               ? formatDate(repair.estimatedDeliveryDate, "short")
-              : "Non définie"}
+              : "ما حددتيش"}
           </p>
           {deadline.label && (
             <p className={cn("mt-0.5 text-sm", deadline.className)}>{deadline.label}</p>
@@ -341,12 +341,12 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <span className="text-sm font-semibold text-slate-600">Total du devis</span>
+          <span className="text-sm font-semibold text-slate-600">الثمن كامل</span>
           <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#111B35]">
             {formatCurrency(repair.currentQuote.totalTTC, { showDecimals: false })}
           </p>
           <p className="mt-0.5 text-sm text-slate-500">
-            Déjà payé {formatCurrency(repair.totalPaid, { showDecimals: false })}
+            خلّص {formatCurrency(repair.totalPaid, { showDecimals: false })}
           </p>
         </div>
 
@@ -358,7 +358,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               : "border-emerald-300 bg-emerald-50/70"
           )}
         >
-          <span className="text-sm font-semibold text-slate-600">Reste à payer</span>
+          <span className="text-sm font-semibold text-slate-600">باقي عليه</span>
           <p
             className={cn(
               "mt-2 text-2xl font-extrabold tabular-nums",
@@ -367,12 +367,12 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
           >
             {repair.remainingBalance > 0
               ? formatCurrency(repair.remainingBalance, { showDecimals: false })
-              : "Soldé"}
+              : "خلّص كلشي"}
           </p>
           <p className="mt-0.5 text-sm text-slate-500">
             {repair.remainingBalance > 0
-              ? "À encaisser avant la remise"
-              : "Rien à encaisser"}
+              ? "خاصك تاخدها قبل ما تعطيه الجهاز"
+              : "ما بقا ليه والو"}
           </p>
         </div>
       </div>
@@ -382,25 +382,25 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
         <div className="overflow-x-auto pb-1 max-w-full">
           <TabsList className="inline-flex h-12 w-max min-w-full justify-start rounded-xl bg-slate-100 p-1 sm:min-w-0">
             <TabsTrigger value="overview" className="whitespace-nowrap px-4 text-sm font-semibold">
-              Vue d&apos;ensemble
+              نظرة عامة
             </TabsTrigger>
             <TabsTrigger value="diagnostic" className="gap-1.5 whitespace-nowrap px-4 text-sm font-semibold">
-              Diagnostic & Checklist
+              شنو لقينا
               <Badge variant="outline" className="text-[10px] py-0 px-1 bg-white">
                 {checklistPercent}%
               </Badge>
             </TabsTrigger>
             <TabsTrigger value="parts" className="gap-1.5 whitespace-nowrap px-4 text-sm font-semibold">
-              Pièces détachées ({repair.parts.length})
+              القطع ({repair.parts.length})
             </TabsTrigger>
             <TabsTrigger value="quote" className="gap-1.5 whitespace-nowrap px-4 text-sm font-semibold">
-              Devis & Paiements ({repair.payments.length})
+              الثمن والخلاص ({repair.payments.length})
             </TabsTrigger>
             <TabsTrigger value="photos" className="whitespace-nowrap px-4 text-sm font-semibold">
-              Photos & Documents
+              تصاور وأوراق
             </TabsTrigger>
             <TabsTrigger value="timeline" className="whitespace-nowrap px-4 text-sm font-semibold">
-              Historique ({repair.timeline.length})
+              كلشي اللي وقع ({repair.timeline.length})
             </TabsTrigger>
           </TabsList>
         </div>
@@ -413,23 +413,23 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
                 <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                   <User className="h-4 w-4 text-blue-600" />
-                  <span>Fiche Client</span>
+                  <span>الكليان</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 space-y-3 text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Nom du client :</span>
+                  <span className="text-slate-500">سمية الكليان:</span>
                   <span className="font-bold text-slate-900">{repair.customer.name}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Téléphone d&apos;appel :</span>
+                  <span className="text-slate-500">التيليفون:</span>
                   <span className="font-mono font-semibold text-slate-800">
                     {repair.customer.phone}
                   </span>
                 </div>
                 {repair.customer.whatsapp && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">WhatsApp :</span>
+                    <span className="text-slate-500">واتساب:</span>
                     <span className="font-mono text-emerald-700">
                       {repair.customer.whatsapp}
                     </span>
@@ -437,13 +437,13 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 )}
                 {repair.customer.email && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Email :</span>
+                    <span className="text-slate-500">الإيميل:</span>
                     <span className="text-slate-700">{repair.customer.email}</span>
                   </div>
                 )}
                 {repair.customer.address && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Adresse / Ville :</span>
+                    <span className="text-slate-500">العنوان / المدينة:</span>
                     <span className="text-slate-700">{repair.customer.address}</span>
                   </div>
                 )}
@@ -455,23 +455,23 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
                 <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                   <Laptop className="h-4 w-4 text-blue-600" />
-                  <span>Appareil Déposé</span>
+                  <span>الجهاز اللي خلّاه</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 space-y-3 text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Type d&apos;appareil :</span>
+                  <span className="text-slate-500">نوع الجهاز:</span>
                   <span className="font-semibold text-slate-800">{repair.device.typeLabel}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Marque & Modèle :</span>
+                  <span className="text-slate-500">الماركة والموديل:</span>
                   <span className="font-bold text-slate-900">
                     {repair.device.brand} {repair.device.model}
                   </span>
                 </div>
                 {repair.device.serialNumber && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Numéro de série (S/N) :</span>
+                    <span className="text-slate-500">رقم السيري (S/N):</span>
                     <span className="font-mono font-semibold text-slate-800">
                       {repair.device.serialNumber}
                     </span>
@@ -479,7 +479,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 )}
                 {repair.device.imei && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">IMEI :</span>
+                    <span className="text-slate-500">IMEI:</span>
                     <span className="font-mono font-semibold text-blue-700">
                       {repair.device.imei}
                     </span>
@@ -487,12 +487,12 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 )}
                 {repair.device.color && (
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Couleur :</span>
+                    <span className="text-slate-500">اللون:</span>
                     <span className="text-slate-700">{repair.device.color}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Garantie active :</span>
+                  <span className="text-slate-500">مازال ف الݣارانتي:</span>
                   <Badge variant="outline" className="text-[10px]">
                     {repair.device.warranty ? "Oui" : "Hors garantie"}
                   </Badge>
@@ -506,36 +506,36 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
             <Card className="border-slate-200 shadow-2xs">
               <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
                 <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  État des Lieux à la Réception
+                  حالة الجهاز ملي وصل
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 space-y-2.5 text-xs">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">État écran :</span>
+                  <span className="text-slate-500">الإيكران:</span>
                   <span className="font-medium text-slate-900">
                     {repair.device.condition.screenCondition}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">État châssis :</span>
+                  <span className="text-slate-500">الشاسي:</span>
                   <span className="font-medium text-slate-900">
                     {repair.device.condition.chassisCondition}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">État batterie :</span>
+                  <span className="text-slate-500">البطارية:</span>
                   <span className="font-medium text-slate-900">
                     {repair.device.condition.batteryCondition}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Connecteur charge :</span>
+                  <span className="text-slate-500">بلاصة الشارجور:</span>
                   <span className="font-medium text-slate-900">
                     {repair.device.condition.chargingCondition}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-500">Allumé à la réception :</span>
+                  <span className="text-slate-500">كان كيشعل ملي وصل:</span>
                   <Badge
                     variant="outline"
                     className={`text-[10px] ${
@@ -549,7 +549,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 </div>
                 {repair.device.condition.visibleDamage && (
                   <div className="pt-2 border-t border-slate-100">
-                    <span className="text-slate-500 block mb-0.5">Dommages visibles :</span>
+                    <span className="text-slate-500 block mb-0.5">العطب اللي كيبان:</span>
                     <p className="text-slate-800 bg-slate-50 p-2 rounded-lg">
                       {repair.device.condition.visibleDamage}
                     </p>
@@ -561,13 +561,13 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
             <Card className="border-slate-200 shadow-2xs">
               <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
                 <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Accessoires Remis & Panne Déclarée
+                  واش خلّا شي حاجة معاه، وشنو المشكل
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-4 space-y-3 text-xs">
                 <div>
                   <span className="text-slate-500 font-semibold block mb-1">
-                    Accessoires laissés par le client :
+                    الحوايج اللي خلّا معاه:
                   </span>
                   {repair.accessories.items.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
@@ -582,7 +582,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-slate-400 italic">Aucun accessoire déposé.</p>
+                    <p className="text-slate-400 italic">ما خلّا حتى حاجة.</p>
                   )}
                   {repair.accessories.notes && (
                     <p className="text-slate-600 text-[11px] mt-1 italic">
@@ -593,7 +593,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
 
                 <div className="pt-2 border-t border-slate-100">
                   <span className="text-slate-500 font-semibold block mb-1">
-                    Panne signalée :
+                    شنو قال ليك:
                   </span>
                   <p className="text-slate-900 font-medium bg-rose-50/60 border border-rose-100 p-2.5 rounded-lg">
                     {repair.issue.reportedIssue}
@@ -602,7 +602,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
 
                 {repair.issue.detailedDescription && (
                   <div>
-                    <span className="text-slate-500 block mb-0.5">Description détaillée :</span>
+                    <span className="text-slate-500 block mb-0.5">الشرح كامل:</span>
                     <p className="text-slate-700 leading-relaxed">
                       {repair.issue.detailedDescription}
                     </p>
@@ -618,7 +618,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
           <Card className="border-slate-200 shadow-2xs">
             <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
               <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
-                <span>Constat & Diagnostic de l&apos;Atelier</span>
+                <span>شنو لقا الريباراتور</span>
                 {repair.issue.diagnosticDate && (
                   <span className="text-[11px] text-slate-500 font-normal">
                     Effectué le {formatDateTime(repair.issue.diagnosticDate)}
@@ -629,7 +629,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
             <CardContent className="p-4 space-y-3 text-xs">
               <div>
                 <span className="font-semibold text-slate-700 block mb-1">
-                  Constat technique de l&apos;atelier :
+                  شنو لقا الريباراتور:
                 </span>
                 <p className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium leading-relaxed">
                   {repair.issue.technicianDiagnosis || "En attente de diagnostic approfondi au banc de test."}
@@ -639,7 +639,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               {repair.issue.technicianRecommendations && (
                 <div>
                   <span className="font-semibold text-slate-700 block mb-1">
-                    Recommandations d&apos;intervention :
+                    شنو كينصح:
                   </span>
                   <p className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-blue-900 leading-relaxed">
                     {repair.issue.technicianRecommendations}
@@ -655,7 +655,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                   <CheckSquare className="h-4 w-4 text-blue-600" />
-                  <span>Checklist Technique de Test & Validation</span>
+                  <span>الليستة ديال الحوايج اللي خاصك تجرّب</span>
                 </CardTitle>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-slate-700">
@@ -727,10 +727,10 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                Pièces détachées associées à la réparation
+                القطع اللي دخلات ف هاد الريباراسيون
               </h2>
               <p className="text-xs text-slate-500">
-                Liez des composants du stock magasin. Seule l&apos;action &quot;Consommer la pièce&quot; déduit le stock réel dans l&apos;inventaire.
+                ربط القطع اللي عندك ف الستوك. الستوك الحقيقي ما كينقصش حتى تكليكي على «أكّد أنك استعملتيها».
               </p>
             </div>
 
@@ -740,7 +740,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-9 gap-1.5 shadow-sm"
             >
               <Plus className="h-4 w-4" />
-              Ajouter une pièce du catalogue
+              زيد قطعة من الكاطالوݣ
             </Button>
           </div>
 
@@ -784,7 +784,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 className="h-11 shrink-0 gap-2 rounded-xl bg-[#155DFC] text-sm font-semibold text-white hover:bg-[#1150DC]"
               >
                 <FileText className="h-4 w-4" />
-                Refaire le devis
+                بدّل الثمن
               </Button>
             </div>
           )}
@@ -794,12 +794,12 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 font-semibold uppercase text-[11px]">
-                    <th className="py-2.5 px-3">Article / Composant</th>
-                    <th className="py-2.5 px-3 text-center">Qté</th>
-                    <th className="py-2.5 px-3 text-right">Prix d&apos;achat HT</th>
-                    <th className="py-2.5 px-3 text-right">Prix facturé TTC</th>
-                    <th className="py-2.5 px-3 text-center">Statut d&apos;usage</th>
-                    <th className="py-2.5 px-3 text-right">Actions</th>
+                    <th className="py-2.5 px-3">القطعة</th>
+                    <th className="py-2.5 px-3 text-center">العدد</th>
+                    <th className="py-2.5 px-3 text-right">ثمن الشرا</th>
+                    <th className="py-2.5 px-3 text-right">الثمن للكليان</th>
+                    <th className="py-2.5 px-3 text-center">واش تحيدات من الستوك</th>
+                    <th className="py-2.5 px-3 text-right">خدمات</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -808,10 +808,10 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                       <td colSpan={6} className="py-10 text-center text-slate-400">
                         <Package className="h-8 w-8 mx-auto text-slate-300 mb-2" />
                         <p className="font-semibold text-slate-600">
-                          Aucune pièce détachée enregistrée sur ce dossier
+                          ما كاينة حتى قطعة ف هاد الدوسي
                         </p>
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          Cliquez sur &quot;Ajouter une pièce du catalogue&quot; pour sélectionner un composant.
+                          كليكي على «زيد قطعة من الكاطالوݣ» باش تختار شي قطعة.
                         </p>
                       </td>
                     </tr>
@@ -846,14 +846,14 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                               className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-bold gap-1"
                             >
                               <CheckCircle2 className="h-3 w-3" />
-                              Pièce utilisée (Sortie de stock)
+                              تستعملات (تحيدات من الستوك)
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
                               className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] font-bold"
                             >
-                              Pièce prévue (Non déduite)
+                              محجوزة (مازال ف الستوك)
                             </Badge>
                           )}
                         </td>
@@ -866,14 +866,14 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                                 onClick={() => handleConsumePart(part.id)}
                                 className="h-7 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white"
                               >
-                                Confirmer utilisation
+                                أكّد أنك استعملتيها
                               </Button>
                             ) : (
                               <Badge
                                 variant="outline"
                                 className="text-[10px] font-mono text-slate-500 bg-slate-50"
                               >
-                                Sortie validée
+                                تحيدات من الستوك
                               </Badge>
                             )}
 
@@ -882,7 +882,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                               size="sm"
                               onClick={() => handleRemovePart(part.id)}
                               className="h-7 w-7 p-0 text-slate-400 hover:text-rose-600"
-                              title="Retirer"
+                              title="حيّدها"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
@@ -915,14 +915,14 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                   className="text-xs h-8 border-slate-200"
                 >
                   <Plus className="h-3.5 w-3.5 mr-1" />
-                  Créer révision
+                  بدّل الثمن
                 </Button>
               </div>
 
               <Card className="border-slate-200 shadow-2xs">
                 <CardContent className="p-4 space-y-3 text-xs">
                   <div className="flex justify-between items-center pb-2 border-b border-slate-100">
-                    <span className="text-slate-500">Statut approbation client :</span>
+                    <span className="text-slate-500">واش الكليان وافق:</span>
                     <Badge
                       variant="outline"
                       className={`text-xs font-bold ${
@@ -934,16 +934,16 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                       }`}
                     >
                       {repair.currentQuote.status === "approved"
-                        ? "Devis Accepté"
+                        ? "الكليان وافق"
                         : repair.currentQuote.status === "rejected"
-                        ? "Devis Refusé"
+                        ? "الكليان ما بغاش"
                         : "En attente validation client"}
                     </Badge>
                   </div>
 
                   {repair.currentQuote.status === "pending_approval" && (
                     <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs">
-                      <span className="text-slate-700 font-medium">Réponse client :</span>
+                      <span className="text-slate-700 font-medium">جواب الكليان:</span>
                       <Button
                         size="sm"
                         onClick={() =>
@@ -951,13 +951,13 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                             repair.id,
                             repair.currentQuote.id,
                             "approved",
-                            "Approuvé au comptoir",
+                            "وافق ف المحل",
                             "Yassine B."
                           )
                         }
                         className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
                       >
-                        Accepter le devis
+                        الكليان وافق
                       </Button>
                       <Button
                         size="sm"
@@ -967,52 +967,52 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                             repair.id,
                             repair.currentQuote.id,
                             "rejected",
-                            "Refusé par le client",
+                            "الكليان ما بغاش",
                             "Yassine B."
                           )
                         }
                         className="h-7 text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
                       >
-                        Refuser le devis
+                        الكليان ما بغاش
                       </Button>
                     </div>
                   )}
 
                   <div className="space-y-2 pt-1 divide-y divide-slate-100">
                     <div className="flex justify-between pt-1">
-                      <span className="text-slate-500">Frais diagnostic :</span>
+                      <span className="text-slate-500">ثمن الكشف:</span>
                       <span className="font-mono">{formatCurrency(repair.currentQuote.diagnosticFee)}</span>
                     </div>
                     <div className="flex justify-between pt-1">
-                      <span className="text-slate-500">Pièces détachées :</span>
+                      <span className="text-slate-500">القطع:</span>
                       <span className="font-mono">{formatCurrency(repair.currentQuote.estimatedParts)}</span>
                     </div>
                     <div className="flex justify-between pt-1">
-                      <span className="text-slate-500">Main-d&apos;œuvre atelier :</span>
+                      <span className="text-slate-500">اليد العاملة:</span>
                       <span className="font-mono">{formatCurrency(repair.currentQuote.estimatedLabor)}</span>
                     </div>
                     {repair.currentQuote.otherFees > 0 && (
                       <div className="flex justify-between pt-1">
-                        <span className="text-slate-500">Autres frais :</span>
+                        <span className="text-slate-500">مصاريف أخرى:</span>
                         <span className="font-mono">{formatCurrency(repair.currentQuote.otherFees)}</span>
                       </div>
                     )}
                     {repair.currentQuote.discount > 0 && (
                       <div className="flex justify-between pt-1 text-rose-600 font-semibold">
-                        <span>Remise déduite :</span>
+                        <span>الريميز:</span>
                         <span className="font-mono">-{formatCurrency(repair.currentQuote.discount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between pt-1">
-                      <span className="text-slate-500">Sous-total HT :</span>
+                      <span className="text-slate-500">المجموع بلا ضريبة:</span>
                       <span className="font-mono">{formatCurrency(repair.currentQuote.subtotalHT)}</span>
                     </div>
                     <div className="flex justify-between pt-1">
-                      <span className="text-slate-500">TVA (20%) :</span>
+                      <span className="text-slate-500">الضريبة TVA (20%):</span>
                       <span className="font-mono">{formatCurrency(repair.currentQuote.totalVAT)}</span>
                     </div>
                     <div className="flex justify-between pt-2 border-t-2 border-slate-200 font-extrabold text-sm">
-                      <span className="text-slate-900 uppercase">TOTAL DEVIS (TTC) :</span>
+                      <span className="text-slate-900 uppercase">الثمن كامل:</span>
                       <span className="text-blue-600 font-mono">{formatCurrency(repair.currentQuote.totalTTC)}</span>
                     </div>
                   </div>
@@ -1023,7 +1023,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               {repair.quotes.length > 1 && (
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-slate-700 block">
-                    Historique des révisions antérieures :
+                    الأثمنة القدام:
                   </span>
                   <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white p-3 text-xs">
                     {repair.quotes.map((q) => (
@@ -1042,11 +1042,11 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                           </span>
                           <span className="text-[10px] inline-block mt-0.5 px-1.5 py-0.2 rounded font-medium text-slate-600 bg-slate-100">
                             {q.status === "approved"
-                              ? "Validé par le client"
+                              ? "الكليان وافق"
                               : q.status === "rejected"
-                              ? "Refusé"
+                              ? "ما بغاش"
                               : q.status === "superseded"
-                              ? "Archivé (Révisé)"
+                              ? "قديم (تبدّل)"
                               : "En attente"}
                           </span>
                         </div>
@@ -1062,7 +1062,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Coins className="h-4 w-4 text-emerald-600" />
-                  <span>Règlements & Acomptes</span>
+                  <span>الخلاصات والأفانسات</span>
                 </h3>
 
                 <Button
@@ -1071,26 +1071,26 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                   className="text-xs h-8 bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                   <Plus className="h-3.5 w-3.5 mr-1" />
-                  Encaisser
+                  خلّص
                 </Button>
               </div>
 
               <Card className="border-slate-200 shadow-2xs">
                 <CardContent className="p-4 space-y-3 text-xs">
                   <div className="flex justify-between items-center text-slate-600">
-                    <span>Total facturé (TTC) :</span>
+                    <span>المجموع كامل:</span>
                     <span className="font-mono font-semibold text-slate-900">
                       {formatCurrency(repair.currentQuote.totalTTC)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-emerald-700">
-                    <span>Total encaissé :</span>
+                    <span>اللي خلّص:</span>
                     <span className="font-mono font-bold">
                       {formatCurrency(repair.totalPaid)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-sm font-bold">
-                    <span className="text-slate-800">Reste dû :</span>
+                    <span className="text-slate-800">باقي عليه:</span>
                     <span
                       className={`font-mono font-extrabold ${
                         repair.remainingBalance > 0 ? "text-rose-600" : "text-emerald-600"
@@ -1105,19 +1105,19 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               {/* Payments List */}
               <div className="space-y-2">
                 <span className="text-xs font-semibold text-slate-700 block">
-                  Journal des encaissements :
+                  كل مرة خلّص فيها:
                 </span>
                 <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white p-3 text-xs">
                   {repair.payments.length === 0 ? (
                     <p className="py-4 text-center text-slate-400">
-                      Aucun règlement enregistré.
+                      ما خلّص حتى درهم حتى دابا.
                     </p>
                   ) : (
                     repair.payments.map((p) => (
                       <div key={p.id} className="py-2 flex justify-between items-center">
                         <div>
                           <span className="font-semibold text-slate-800 block">
-                            {p.methodLabel} ({p.type === "deposit" ? "Acompte" : "Règlement"})
+                            {p.methodLabel} ({p.type === "deposit" ? "أفانس" : "خلاص"})
                           </span>
                           <span className="text-[10px] text-slate-400">
                             {formatDateTime(p.date)} • Par {p.recordedBy}
@@ -1141,7 +1141,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
             <CardHeader className="py-3 px-4 border-b border-slate-100 bg-slate-50/50">
               <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                 <Camera className="h-4 w-4 text-blue-600" />
-                <span>Galerie Photos & Pièces Jointes d&apos;Entrée</span>
+                <span>التصاور والأوراق</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-4 text-xs">
@@ -1160,16 +1160,16 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
 
                 <button
                   type="button"
-                  onClick={() => toast.info("Téléversement simulé en mémoire navigateur.")}
+                  onClick={() => toast.info("التحميل تجريبي غير ف الناڤيݣاتور.")}
                   className="aspect-square rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 flex flex-col items-center justify-center p-2 transition-all cursor-pointer text-slate-500 hover:text-blue-600"
                 >
                   <Upload className="h-6 w-6 mb-1" />
-                  <span className="text-[11px] font-semibold">+ Ajouter photo</span>
+                  <span className="text-[11px] font-semibold">+ زيد تصويرة</span>
                 </button>
               </div>
 
               <p className="text-[11px] text-slate-400 italic">
-                * Les photographies de l&apos;appareil prises à la réception restent conservées en mémoire locale de session pour cette phase de démonstration.
+                * التصاور اللي كتاخد ملي كيوصل الجهاز كتبقى محفوظة غير ف هاد الناڤيݣاتور (نسخة تجريبية).
               </p>
             </CardContent>
           </Card>
@@ -1182,7 +1182,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                   <History className="h-4 w-4 text-blue-600" />
-                  <span>Journal d&apos;Atelier & Historique Chronologique</span>
+                  <span>كلشي اللي وقع ف هاد الدوسي</span>
                 </CardTitle>
                 <span className="text-xs text-slate-400">
                   {repair.timeline.length} événement(s)
@@ -1193,7 +1193,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               {/* Add Note Input */}
               <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
                 <Input
-                  placeholder="Ajouter une observation ou note interne au journal..."
+                  placeholder="كتب شي ملاحظة ليك ولا للريباراتور…"
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
@@ -1205,7 +1205,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                   className="h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1"
                 >
                   <Send className="h-3 w-3" />
-                  Ajouter
+                  زيد
                 </Button>
               </div>
 

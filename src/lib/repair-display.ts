@@ -44,7 +44,7 @@ export interface StatusPresentation {
 export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   received: {
     icon: Inbox,
-    nextAction: "À examiner",
+    nextAction: "شوفو فين المشكل",
     iconClass: "bg-slate-100 text-slate-700 ring-slate-200",
     chipClass: "bg-slate-200 text-slate-800 border-slate-300",
     accentClass: "bg-slate-400",
@@ -52,7 +52,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   diagnosis: {
     icon: Stethoscope,
-    nextAction: "Faire le diagnostic",
+    nextAction: "شوف فين المشكل بالضبط",
     iconClass: "bg-blue-100 text-blue-700 ring-blue-200",
     chipClass: "bg-blue-100 text-blue-800 border-blue-300",
     accentClass: "bg-blue-500",
@@ -60,7 +60,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   pending_quote: {
     icon: FileClock,
-    nextAction: "Appeler le client pour le devis",
+    nextAction: "عيّط للكليان وقول ليه الثمن",
     iconClass: "bg-amber-100 text-amber-700 ring-amber-200",
     chipClass: "bg-amber-100 text-amber-900 border-amber-300",
     accentClass: "bg-amber-500",
@@ -68,7 +68,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   waiting_parts: {
     icon: PackageSearch,
-    nextAction: "Attendre la pièce commandée",
+    nextAction: "كنتسناو القطعة توصل",
     iconClass: "bg-orange-100 text-orange-700 ring-orange-200",
     chipClass: "bg-orange-100 text-orange-900 border-orange-300",
     accentClass: "bg-orange-500",
@@ -76,7 +76,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   in_progress: {
     icon: Wrench,
-    nextAction: "Réparation en atelier",
+    nextAction: "صاوبو ف لاتولي",
     iconClass: "bg-indigo-100 text-indigo-700 ring-indigo-200",
     chipClass: "bg-indigo-100 text-indigo-900 border-indigo-300",
     accentClass: "bg-indigo-500",
@@ -84,7 +84,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   ready: {
     icon: CheckCircle2,
-    nextAction: "Prévenir le client, appareil prêt",
+    nextAction: "عيّط للكليان — الجهاز واجد",
     iconClass: "bg-emerald-100 text-emerald-700 ring-emerald-200",
     chipClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
     accentClass: "bg-emerald-500",
@@ -92,7 +92,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   delivered: {
     icon: HandCoins,
-    nextAction: "Terminé",
+    nextAction: "سالا",
     iconClass: "bg-teal-100 text-teal-700 ring-teal-200",
     chipClass: "bg-teal-100 text-teal-900 border-teal-300",
     accentClass: "bg-teal-500",
@@ -100,7 +100,7 @@ export const STATUS_PRESENTATION: Record<RepairStatus, StatusPresentation> = {
   },
   cancelled: {
     icon: XCircle,
-    nextAction: "Dossier annulé",
+    nextAction: "الدوسي تلغا",
     iconClass: "bg-rose-100 text-rose-700 ring-rose-200",
     chipClass: "bg-rose-100 text-rose-900 border-rose-300",
     accentClass: "bg-rose-500",
@@ -141,7 +141,7 @@ export type DeadlineTone = "overdue" | "today" | "soon" | "ok" | "none";
 
 export interface DeadlineInfo {
   tone: DeadlineTone;
-  /** "En retard de 3 jours", "À rendre aujourd'hui", "Dans 2 jours"… */
+  /** "متأخر ب 3 أيام", "خاصو يخرج اليوم", "باقي 2 أيام"… */
   label: string;
   className: string;
 }
@@ -161,7 +161,7 @@ export function getDeadlineInfo(repair: RepairRecord, today: string): DeadlineIn
   if (!due) {
     return {
       tone: "none",
-      label: "Pas de date promise",
+      label: "ما وعدتيهش بشي تاريخ",
       className: "text-slate-400",
     };
   }
@@ -175,7 +175,7 @@ export function getDeadlineInfo(repair: RepairRecord, today: string): DeadlineIn
     const late = Math.abs(diffDays);
     return {
       tone: "overdue",
-      label: `En retard de ${late} jour${late > 1 ? "s" : ""}`,
+      label: `متأخر ب ${late} ${late > 1 ? "أيام" : "يوم"}`,
       className: "text-rose-700 font-semibold",
     };
   }
@@ -183,7 +183,7 @@ export function getDeadlineInfo(repair: RepairRecord, today: string): DeadlineIn
   if (diffDays === 0) {
     return {
       tone: "today",
-      label: "À rendre aujourd'hui",
+      label: "خاصو يخرج اليوم",
       className: "text-amber-700 font-semibold",
     };
   }
@@ -191,14 +191,14 @@ export function getDeadlineInfo(repair: RepairRecord, today: string): DeadlineIn
   if (diffDays <= 2) {
     return {
       tone: "soon",
-      label: `Dans ${diffDays} jour${diffDays > 1 ? "s" : ""}`,
+      label: `باقي ${diffDays} ${diffDays > 1 ? "أيام" : "يوم"}`,
       className: "text-amber-700",
     };
   }
 
   return {
     tone: "ok",
-    label: `Dans ${diffDays} jours`,
+    label: `باقي ${diffDays} أيام`,
     className: "text-slate-500",
   };
 }
