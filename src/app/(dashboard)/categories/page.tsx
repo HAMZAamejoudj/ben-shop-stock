@@ -1,23 +1,16 @@
-import { FolderTree } from "lucide-react";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { PageContainer } from "@/components/layout/page-container";
+import { CategoriesView } from "@/components/catalog/categories-view";
 
 export const metadata = {
-  title: "Catégories | Ben Alla Info Management",
+  title: "Familles de produits | Ben Alla Info Management",
+  description:
+    "Organisation du catalogue en familles et rayons, avec le nombre d'articles et la valeur de chaque famille.",
 };
 
 export default function CategoriesPage() {
   return (
-    <PlaceholderPage
-      title="Catégories & Familles de Produits"
-      description="Organisation hiérarchique du catalogue en familles et sous-familles."
-      moduleCode="MOD-CAT-03"
-      icon={FolderTree}
-      featuresPlanned={[
-        "Arborescence dynamique par drag-and-drop des catégories et sous-catégories",
-        "Attributs personnalisés par catégorie (ex: taille écran, socket CPU)",
-        "Affectation en masse des articles à une catégorie",
-        "Statistiques de chiffre d'affaires et marge par famille",
-      ]}
-    />
+    <PageContainer className="space-y-6">
+      <CategoriesView />
+    </PageContainer>
   );
 }

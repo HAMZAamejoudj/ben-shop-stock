@@ -1,5 +1,8 @@
 export type PaymentMethod = "cash" | "card" | "transfer";
 
+/** Walk-in or account customer. Only name and phone are ever required. */
+export type CustomerKind = "particulier" | "entreprise";
+
 export interface Customer {
   id: string;
   name: string;
@@ -7,6 +10,11 @@ export interface Customer {
   email?: string;
   notes?: string;
   createdAt: string;
+  kind?: CustomerKind;
+  city?: string;
+  address?: string;
+  /** Company tax id — needed on an invoice to a business. */
+  ice?: string;
 }
 
 export interface CartItemDiscount {

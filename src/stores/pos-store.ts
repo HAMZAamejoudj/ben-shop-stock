@@ -42,6 +42,12 @@ interface PosState {
   // Customers registry
   customers: Customer[];
   addCustomer: (data: Omit<Customer, "id" | "createdAt">) => Customer;
+  updateCustomer: (
+    id: string,
+    updates: Partial<Omit<Customer, "id" | "createdAt">>
+  ) => { success: boolean; error?: string };
+  deleteCustomer: (id: string) => { success: boolean; error?: string };
+  getCustomer: (id: string) => Customer | undefined;
 
   // Sales registry
   sales: Sale[];
@@ -112,6 +118,60 @@ export const usePosStore = create<PosState>((set, get) => ({
     }));
     return newCustomer;
   },
+
+  updateCustomer: (id, updates) => {
+    const customers = get().customers;
+    const existing = customers.find((c) => c.id === id);
+    if (!existing) return { success: false, error: "Client introuvable." };
+
+    if (updates.name !== undefined && !updates.name.trim()) {
+      return { success: false, error: "Le nom du client est obligatoire." };
+    }
+    if (updates.phone !== undefined && !updates.phone.trim()) {
+      return { success: false, error: "Le numéro de téléphone est obligatoire." };
+    }
+
+    // Two files with the same number is how a shop loses track of a customer.
+    const phone = (updates.phone ?? existing.phone).trim();
+    if (customers.some((c) => c.id !== id && c.phone.trim() === phone)) {
+      return {
+        success: false,
+        error: `Un autre client utilise déjà le numéro ${phone}.`,
+      };
+    }
+
+    const updated = { ...existing, ...updates };
+    set((state) => ({
+      customers: state.customers.map((c) => (c.id === id ? updated : c)),
+      // Keep the counter in step if this is the customer being served.
+      selectedCustomer:
+        state.selectedCustomer?.id === id ? updated : state.selectedCustomer,
+    }));
+    return { success: true };
+  },
+
+  deleteCustomer: (id) => {
+    const existing = get().customers.find((c) => c.id === id);
+    if (!existing) return { success: false, error: "Client introuvable." };
+
+    // A sale already made must keep pointing at a real file.
+    const sales = get().sales.filter((sale) => sale.customer.id === id).length;
+    if (sales > 0) {
+      return {
+        success: false,
+        error: `Impossible de supprimer : ${sales} vente(s) sont enregistrées au nom de ${existing.name}.`,
+      };
+    }
+
+    set((state) => ({
+      customers: state.customers.filter((c) => c.id !== id),
+      selectedCustomer:
+        state.selectedCustomer?.id === id ? null : state.selectedCustomer,
+    }));
+    return { success: true };
+  },
+
+  getCustomer: (id) => get().customers.find((c) => c.id === id),
 
   addToCart: (product, quantity = 1, selectedSerial) => {
     const productsStore = useProductsStore.getState();
