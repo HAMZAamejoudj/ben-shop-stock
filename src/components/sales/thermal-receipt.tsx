@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Printer, ArrowLeft, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePosStore } from "@/stores/pos-store";
+import { formatDateTime } from "@/lib/formatters";
 import { formatDateTimeAr, formatWarrantyAr } from "@/lib/stock-display";
+import { useLocale } from "@/lib/i18n";
 import { ReceiptLogo } from "@/components/layout/brand-logo";
+import { useShopSettingsStore } from "@/stores/shop-settings-store";
 import { ScannableBarcode } from "@/components/shared/scannable-barcode";
 
 interface ThermalReceiptProps {
@@ -14,7 +17,31 @@ interface ThermalReceiptProps {
 }
 
 export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
-  const [paperWidth, setPaperWidth] = useState<"80mm" | "58mm">("80mm");
+  const { t, isDarija } = useLocale();
+
+  // معلومات المحل كتجي من صفحة الإعدادات، ماشي مكتوبة ف الكود
+  const shop = useShopSettingsStore((s) => s.settings);
+  const hydrateShop = useShopSettingsStore((s) => s.hydrate);
+
+  useEffect(() => {
+    hydrateShop();
+  }, [hydrateShop]);
+
+  // العرض كيجي من الإعدادات. إلا بدّلو المستعمل هنا، الاختيار ديالو
+  // كيغلب لهاد الطبعة وحدها — بلا effect، باش ما يكونش رندر زايد.
+  const [paperOverride, setPaperOverride] = useState<"80mm" | "58mm" | null>(
+    null
+  );
+  const paperWidth = paperOverride ?? shop.receiptWidth;
+
+  const legalLine = [
+    shop.ice && `ICE: ${shop.ice}`,
+    shop.taxId && `IF: ${shop.taxId}`,
+    shop.rc && `RC: ${shop.rc}`,
+  ]
+    .filter(Boolean)
+    .join(" • ");
+
   const sales = usePosStore((state) => state.sales);
   const sale = sales.find((s) => s.id === saleId || s.receiptNumber === saleId);
 
@@ -25,12 +52,16 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
   if (!sale) {
     return (
       <div className="py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-slate-800">ما لقيناش هاد التشيكي</h2>
+        <h2 className="text-xl font-bold text-slate-800">
+          {t("Ticket introuvable", "ما لقيناش هاد التشيكي")}
+        </h2>
         <p className="text-sm text-slate-500">
-          البيعة <span className="font-mono font-bold">{saleId}</span> ما كايناش ف التطبيق.
+          {t("La transaction ", "البيعة ")}
+          <span className="font-mono font-bold">{saleId}</span>{" "}
+          {t("n'a pas été trouvée.", "ما كايناش ف التطبيق.")}
         </p>
         <Button asChild variant="outline">
-          <Link href="/sales">رجع للبيعات</Link>
+          <Link href="/sales">{t("Retour aux ventes", "رجع للبيعات")}</Link>
         </Button>
       </div>
     );
@@ -51,7 +82,7 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
           >
             <Link href={`/sales/${sale.id}`}>
               <ArrowLeft className="h-4 w-4 mr-1.5" />
-              رجع للبيعة
+              {t("Retour à la vente", "رجع للبيعة")}
             </Link>
           </Button>
 
@@ -61,25 +92,25 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
             <button
               type="button"
-              onClick={() => setPaperWidth("80mm")}
+              onClick={() => setPaperOverride("80mm")}
               className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                 is80mm
                   ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              80 مم (عادي)
+              {t("Format 80 mm (Standard)", "80 مم (عادي)")}
             </button>
             <button
               type="button"
-              onClick={() => setPaperWidth("58mm")}
+              onClick={() => setPaperOverride("58mm")}
               className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
                 !is80mm
                   ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              58 مم (صغير)
+              {t("Format 58 mm (Compact)", "58 مم (صغير)")}
             </button>
           </div>
         </div>
@@ -90,7 +121,7 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
             className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold h-9 gap-1.5 shadow-sm"
           >
             <Printer className="h-4 w-4" />
-            طبع التشيكي (Ctrl+P)
+            {t("Imprimer le ticket (Ctrl+P)", "طبع التشيكي (Ctrl+P)")}
           </Button>
 
           <Button
@@ -100,7 +131,7 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
           >
             <Link href="/pos">
               <ShoppingCart className="h-3.5 w-3.5 mr-1" />
-              بيعة جديدة
+              {t("Nouvelle vente", "بيعة جديدة")}
             </Link>
           </Button>
         </div>
@@ -115,43 +146,54 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
         >
           {/* Header Branding */}
           <div className="text-center space-y-1 pb-3 border-b border-black">
-            <div className="flex justify-center pb-0.5">
-              <ReceiptLogo width={is80mm ? 190 : 150} />
-            </div>
-            <p className="text-[10px] font-sans font-medium text-slate-800 leading-tight">
-              بيسيات • تيليفونات • أكسيسوار
-            </p>
-            <p className="text-[9px] font-sans text-slate-700">
-              الموقع: https://benallainfo.ma
-            </p>
+            {shop.receiptShowLogo ? (
+              <div className="flex justify-center pb-0.5">
+                <ReceiptLogo width={is80mm ? 190 : 150} />
+              </div>
+            ) : (
+              <p className="font-sans text-sm font-bold">{shop.tradeName}</p>
+            )}
+            {shop.activity && (
+              <p className="text-[10px] font-sans font-medium text-slate-800 leading-tight">
+                {shop.activity}
+              </p>
+            )}
+            {shop.website && (
+              <p className="text-[9px] font-sans text-slate-700">
+                {shop.website}
+              </p>
+            )}
             <p className="text-[9px] font-sans text-slate-600">
-              المحل الكبير • التيليفون: +212 5 22 00 00 00
+              {[shop.address, shop.city].filter(Boolean).join(", ")}
+              {shop.phone ? ` • ${shop.phone}` : ""}
             </p>
-            <p className="text-[8px] text-slate-500 font-sans">
-              ICE: 002345678000091 • IF: 45678912 • RC: 123456
-            </p>
+            {shop.receiptShowLegalIds && legalLine && (
+              <p className="text-[8px] text-slate-500 font-sans">{legalLine}</p>
+            )}
           </div>
 
           {/* Ticket Metadata */}
           <div className="py-2.5 text-[10px] space-y-1 border-b border-dashed border-black">
             <div className="flex justify-between font-bold text-[11px]">
-              <span>التشيكي:</span>
+              <span>{t("TICKET :", "التشيكي:")}</span>
               <span>{sale.receiptNumber}</span>
             </div>
             <div className="flex justify-between">
-              <span>النهار:</span>
-              <span>{formatDateTimeAr(sale.createdAt)}</span>
+              <span>{t("Date :", "النهار:")}</span>
+              <span>
+                {isDarija ? formatDateTimeAr(sale.createdAt) : formatDateTime(sale.createdAt)}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span>رقم البيعة:</span>
+              <span>{t("Réf Vente :", "رقم البيعة:")}</span>
               <span>{sale.id}</span>
             </div>
             <div className="flex justify-between">
-              <span>الكيسيي:</span>
+              <span>{t("Caissier :", "الكيسيي:")}</span>
               <span>{sale.cashier}</span>
             </div>
             <div className="flex justify-between">
-              <span>الكليان:</span>
+              <span>{t("Client :", "الكليان:")}</span>
               <span className="font-semibold truncate max-w-[150px]">
                 {sale.customer.name}
               </span>
@@ -161,8 +203,8 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
           {/* Itemized Table */}
           <div className="py-2.5 space-y-2 border-b border-dashed border-black">
             <div className="flex justify-between text-[10px] font-bold uppercase pb-1 border-b border-slate-300">
-              <span>السلعة</span>
-              <span className="text-right">المجموع (DH)</span>
+              <span>{t("Désignation", "السلعة")}</span>
+              <span className="text-right">{t("Total (DH)", "المجموع (DH)")}</span>
             </div>
 
             {sale.items.map((item, idx) => (
@@ -190,7 +232,8 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
                 )}
                 {item.warranty && (
                   <div className="text-[9px] text-slate-600 italic">
-                    الݣارانتي: {formatWarrantyAr(item.warranty)}
+                    {t("Garantie :", "الݣارانتي:")}{" "}
+                    {isDarija ? formatWarrantyAr(item.warranty) : item.warranty}
                   </div>
                 )}
               </div>
@@ -200,25 +243,25 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
           {/* Financial Breakdown */}
           <div className="py-2.5 space-y-1 text-[10px] border-b border-black">
             <div className="flex justify-between">
-              <span>عدد السلع:</span>
+              <span>{t("Total Articles :", "عدد السلع:")}</span>
               <span className="tabular-nums">{sale.totalQuantity}</span>
             </div>
             <div className="flex justify-between">
-              <span>المجموع بلا ضريبة:</span>
+              <span>{t("Sous-total HT :", "المجموع بلا ضريبة:")}</span>
               <span className="tabular-nums">{sale.subtotalHT.toFixed(2)} DH</span>
             </div>
             <div className="flex justify-between">
-              <span>الضريبة TVA (20%):</span>
+              <span>{t("TVA (20%) :", "الضريبة TVA (20%):")}</span>
               <span className="tabular-nums">{sale.totalVAT.toFixed(2)} DH</span>
             </div>
             {sale.discountAmount > 0 && (
               <div className="flex justify-between text-rose-600 font-bold">
-                <span>الريميز:</span>
+                <span>{t("Remise accordée :", "الريميز:")}</span>
                 <span className="tabular-nums">-{sale.discountAmount.toFixed(2)} DH</span>
               </div>
             )}
             <div className="flex justify-between items-baseline pt-1.5 border-t border-black text-sm font-black">
-              <span className="uppercase">المجموع كامل:</span>
+              <span className="uppercase">{t("TOTAL TTC :", "المجموع كامل:")}</span>
               <span className="text-base tabular-nums">{sale.totalTTC.toFixed(2)} DH</span>
             </div>
           </div>
@@ -226,20 +269,20 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
           {/* Payment Section */}
           <div className="py-2 text-[10px] space-y-1 border-b border-dashed border-black">
             <div className="flex justify-between">
-              <span>كيفاش خلّص:</span>
+              <span>{t("Règlement :", "كيفاش خلّص:")}</span>
               <span className="font-bold">{sale.payment.methodLabel}</span>
             </div>
             {sale.payment.method === "cash" && (
               <>
                 <div className="flex justify-between">
-                  <span>الكاش اللي عطا:</span>
+                  <span>{t("Espèces reçues :", "الكاش اللي عطا:")}</span>
                   <span className="tabular-nums">
                     {(sale.payment.cashReceived || sale.totalTTC).toFixed(2)} DH
                   </span>
                 </div>
                 {sale.payment.changeGiven !== undefined && (
                   <div className="flex justify-between font-bold">
-                    <span>الصرف:</span>
+                    <span>{t("Monnaie rendue :", "الصرف:")}</span>
                     <span className="tabular-nums">{sale.payment.changeGiven.toFixed(2)} DH</span>
                   </div>
                 )}
@@ -247,7 +290,7 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
             )}
             {sale.payment.reference && (
               <div className="flex justify-between">
-                <span>رقم العملية:</span>
+                <span>{t("Réf. Autorisation :", "رقم العملية:")}</span>
                 <span className="font-mono">{sale.payment.reference}</span>
               </div>
             )}
@@ -266,18 +309,27 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
             </div>
 
             <p className="text-[9px] text-slate-800 leading-tight">
-              السلعة عندها الݣارانتي ديال المصنع حسب الشروط اللي معلقين ف المحل.
+              {t(
+                "Les articles vendus bénéficient de la garantie constructeur selon conditions indiquées en magasin.",
+                "السلعة عندها الݣارانتي ديال المصنع حسب الشروط اللي معلقين ف المحل."
+              )}
             </p>
             <p className="text-[9px] text-slate-800 leading-tight font-semibold">
-              حافظ على هاد التشيكي — بلاه ما يمكنش ترجّع ولا تصاوب ف 7 أيام.
+              {t(
+                "Conservez impérativement ce ticket pour tout SAV ou retour sous 7 jours.",
+                "حافظ على هاد التشيكي — بلاه ما يمكنش ترجّع ولا تصاوب ف 7 أيام."
+              )}
             </p>
 
             <div className="pt-1 border-t border-slate-300">
               <p className="text-[10px] font-bold font-sans">
-                شكرا على الثقة!
+                {t("MERCI DE VOTRE CONFIANCE !", "شكرا على الثقة!")}
               </p>
               <p className="text-[9px] text-slate-600 font-sans">
-                شوف العروض ديالنا ف www.benallainfo.ma
+                {t(
+                  "Retrouvez nos offres sur www.benallainfo.ma",
+                  "شوف العروض ديالنا ف www.benallainfo.ma"
+                )}
               </p>
             </div>
           </div>

@@ -1,23 +1,16 @@
-import { Settings } from "lucide-react";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { PageContainer } from "@/components/layout/page-container";
+import { SettingsView } from "@/components/settings/settings-view";
 
 export const metadata = {
-  title: "Paramètres | Ben Alla Info Management",
+  title: "Réglages | Ben Alla Info",
+  description:
+    "Informations du magasin, identifiants légaux, ticket de caisse et accès.",
 };
 
 export default function SettingsPage() {
   return (
-    <PlaceholderPage
-      title="Paramètres de l'Application"
-      description="Configuration de l'entreprise, des utilisateurs, taxes marocaines et périphériques."
-      moduleCode="MOD-CFG-12"
-      icon={Settings}
-      featuresPlanned={[
-        "Informations juridiques du magasin (Raison sociale, IF, RC, Patente, ICE, coordonnées)",
-        "Configuration des imprimantes thermiques de caisse et douchettes code-barres",
-        "Gestion des rôles et permissions utilisateurs (Administrateur, Caissier, Technicien)",
-        "Sauvegardes automatiques et préparation de la synchronisation cloud Supabase (Phase 2)",
-      ]}
-    />
+    <PageContainer>
+      <SettingsView />
+    </PageContainer>
   );
 }
