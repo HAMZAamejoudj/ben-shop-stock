@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils";
 import { useProductsStore } from "@/stores/products-store";
 import { PRODUCT_CATEGORIES, PRODUCT_BRANDS } from "@/data/mock/products-data";
 import type { Product, ProductType, ProductStatus, ItemCondition } from "@/types/product";
+import { formatWarrantyAr } from "@/lib/stock-display";
 
 interface ProductFormProps {
   initialProduct?: Product;
@@ -1345,7 +1346,7 @@ export function ProductForm({
                 </span>
 
                 <span className="text-[10px] font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                  الݣارونتي: {warranty.replace("mois", "شهر")}
+                  الݣارونتي: {formatWarrantyAr(warranty)}
                 </span>
               </div>
             </div>

@@ -33,18 +33,19 @@ export function SalesStats() {
   }, [sales]);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {/* 1. Ventes du jour */}
       <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
         <CardContent className="p-4 sm:p-5 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Ventes du jour</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
+            <p className="text-xs font-medium text-slate-500">البيعات ديال اليوم</p>
+            <p className="text-2xl font-bold tabular-nums whitespace-nowrap text-slate-900 tracking-tight">
               {formatNumber(stats.todayCount)}
             </p>
-            <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+            <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1 whitespace-nowrap">
               <TrendingUp className="h-3 w-3" />
-              <span>+18,6% vs hier</span>
+              <span className="tabular-nums">+18,6%</span>
+              <span>على البارح</span>
             </p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -57,13 +58,14 @@ export function SalesStats() {
       <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
         <CardContent className="p-4 sm:p-5 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Chiffre d&apos;affaires (TTC)</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
+            <p className="text-xs font-medium text-slate-500">الدخل ديال اليوم (كامل)</p>
+            <p className="text-2xl font-bold tabular-nums whitespace-nowrap text-slate-900 tracking-tight">
               {formatCurrency(stats.todayRevenue)}
             </p>
-            <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+            <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1 whitespace-nowrap">
               <TrendingUp className="h-3 w-3" />
-              <span>+12,4% vs moy.</span>
+              <span className="tabular-nums">+12,4%</span>
+              <span>على المعدل</span>
             </p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -76,12 +78,12 @@ export function SalesStats() {
       <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
         <CardContent className="p-4 sm:p-5 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Total des tickets émis</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
+            <p className="text-xs font-medium text-slate-500">كل التشيكيات اللي خرجو</p>
+            <p className="text-2xl font-bold tabular-nums whitespace-nowrap text-slate-900 tracking-tight">
               {formatNumber(stats.totalTickets)}
             </p>
             <p className="text-[11px] font-medium text-slate-500">
-              Session & démo active
+              من اللول حتى لدابا
             </p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
@@ -94,12 +96,12 @@ export function SalesStats() {
       <Card className="border-slate-200 shadow-2xs hover:shadow-xs transition-shadow">
         <CardContent className="p-4 sm:p-5 flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-slate-500">Panier moyen (TTC)</p>
-            <p className="text-2xl font-bold text-slate-900 tracking-tight">
+            <p className="text-xs font-medium text-slate-500">معدل التشيكي الواحد</p>
+            <p className="text-2xl font-bold tabular-nums whitespace-nowrap text-slate-900 tracking-tight">
               {formatCurrency(stats.avgTicket)}
             </p>
             <p className="text-[11px] font-medium text-slate-500">
-              Par transaction client
+              شحال كيخلّص الكليان ف المتوسط
             </p>
           </div>
           <div className="h-11 w-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">

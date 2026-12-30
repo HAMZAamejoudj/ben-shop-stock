@@ -6,36 +6,37 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { usePosStore } from "@/stores/pos-store";
 import { toast } from "sonner";
+import { formatDateTimeAr } from "@/lib/stock-display";
 
 export function SalesHeader() {
   const sales = usePosStore((state) => state.sales);
 
   const handleExportCSV = () => {
     if (sales.length === 0) {
-      toast.error("Aucune vente à exporter.");
+      toast.error("ما كاينة حتى بيعة باش نصدّرو.");
       return;
     }
 
     const headers = [
-      "N° Vente",
-      "N° Ticket",
-      "Date",
-      "Client",
-      "Téléphone",
-      "Articles (Qté)",
-      "Sous-total HT (DH)",
-      "TVA 20% (DH)",
-      "Remise (DH)",
-      "Total TTC (DH)",
-      "Mode de paiement",
-      "Caissier",
-      "Statut",
+      "رقم البيعة",
+      "رقم التشيكي",
+      "التاريخ",
+      "الكليان",
+      "التيليفون",
+      "عدد السلع",
+      "المجموع بلا ضريبة (DH)",
+      "الضريبة TVA 20% (DH)",
+      "الريميز (DH)",
+      "المجموع كامل (DH)",
+      "كيفاش خلّص",
+      "الكيسي",
+      "الحالة",
     ];
 
     const rows = sales.map((sale) => [
       sale.id,
       sale.receiptNumber,
-      new Date(sale.createdAt).toLocaleString("fr-FR"),
+      formatDateTimeAr(sale.createdAt),
       `"${sale.customer.name.replace(/"/g, '""')}"`,
       sale.customer.phone || "-",
       sale.totalQuantity,
@@ -57,13 +58,13 @@ export function SalesHeader() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `ventes-benalla-info-${new Date().toISOString().slice(0, 10)}.csv`
+      `albiaat-benalla-info-${new Date().toISOString().slice(0, 10)}.csv`
     );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    toast.success(`${sales.length} transaction(s) exportée(s) en CSV.`);
+    toast.success(`تصدّرو ${sales.length} ديال البيعات ف فايل CSV — تلقاه ف Téléchargements.`);
   };
 
   return (
@@ -71,18 +72,18 @@ export function SalesHeader() {
       <div>
         <div className="flex items-center gap-2.5">
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Ventes
+            البيعات
           </h1>
           <Badge
             variant="outline"
             className="border-blue-200 bg-blue-50/50 text-blue-700 text-xs py-0.5 gap-1 font-semibold"
           >
             <ShieldAlert className="h-3 w-3 text-blue-500" />
-            Mode démo
+            نسخة تجريبية
           </Badge>
         </div>
         <p className="text-sm text-slate-500 mt-1">
-          Historique des tickets, factures et encaissements magasin.
+          كل التشيكيات اللي خرجات من الكيس: شكون شرا، شنو شرا، وشحال خلّص.
         </p>
       </div>
 
@@ -93,7 +94,7 @@ export function SalesHeader() {
           className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium h-9 gap-1.5 shadow-2xs"
         >
           <Download className="h-3.5 w-3.5 text-slate-500" />
-          Exporter CSV
+          نزّل فايل Excel
         </Button>
 
         <Button
@@ -102,7 +103,7 @@ export function SalesHeader() {
         >
           <Link href="/pos">
             <ShoppingCart className="h-3.5 w-3.5" />
-            Nouvelle vente (POS)
+            بيعة جديدة (الكيس)
           </Link>
         </Button>
       </div>

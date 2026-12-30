@@ -301,3 +301,15 @@ const DATE_TIME_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
 export function formatDateTimeAr(iso: string): string {
   return DATE_TIME_LABEL.format(new Date(iso));
 }
+
+/**
+ * Warranty is stored the way the product form writes it — "12 mois",
+ * "24 mois constructeur" — because the Select's values are what gets saved
+ * and changing them would orphan every product already entered. The counter
+ * reads "12 شهر" and "24 شهر ديال الشركة".
+ */
+export function formatWarrantyAr(warranty: string): string {
+  return warranty
+    .replace("constructeur", "ديال الشركة")
+    .replace("mois", "شهر");
+}

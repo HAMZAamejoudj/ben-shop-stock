@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Printer, ArrowLeft, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePosStore } from "@/stores/pos-store";
-import { formatDateTimeAr } from "@/lib/stock-display";
+import { formatDateTimeAr, formatWarrantyAr } from "@/lib/stock-display";
 import { ReceiptLogo } from "@/components/layout/brand-logo";
 import { ScannableBarcode } from "@/components/shared/scannable-barcode";
 
@@ -190,7 +190,7 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
                 )}
                 {item.warranty && (
                   <div className="text-[9px] text-slate-600 italic">
-                    الݣارانتي: {item.warranty.replace("mois", "شهر")}
+                    الݣارانتي: {formatWarrantyAr(item.warranty)}
                   </div>
                 )}
               </div>

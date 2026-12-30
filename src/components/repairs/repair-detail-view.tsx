@@ -494,7 +494,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500">مازال ف الݣارانتي:</span>
                   <Badge variant="outline" className="text-[10px]">
-                    {repair.device.warranty ? "Oui" : "Hors garantie"}
+                    {repair.device.warranty ? "إيه، مازال" : "لا، خرج من الݣارانتي"}
                   </Badge>
                 </div>
               </CardContent>

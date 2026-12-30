@@ -4,20 +4,20 @@ import { SalesStats } from "@/components/sales/sales-stats";
 import { SalesTable } from "@/components/sales/sales-table";
 
 export const metadata = {
-  title: "Ventes & Facturation | Ben Alla Info Management",
-  description: "Journal de l'ensemble des tickets de caisse, factures et avoirs magasin.",
+  title: "البيعات | Ben Alla Info",
+  description: "كل التشيكيات اللي خرجات من الكيس: شكون شرا، شنو شرا، وشحال خلّص.",
 };
 
 export default function SalesPage() {
   return (
-    <PageContainer className="space-y-6">
-      {/* 1. Header with Title and Actions */}
+    <PageContainer dir="rtl" className="space-y-6">
+      {/* 1. العنوان والزرار */}
       <SalesHeader />
 
-      {/* 2. 4 Key Sales KPI Metrics */}
+      {/* 2. ربعة أرقام مهمين */}
       <SalesStats />
 
-      {/* 3. Sales History Table with Search, Filter & Actions */}
+      {/* 3. جدول البيعات بالقلّاب والفيلتر */}
       <SalesTable />
     </PageContainer>
   );
