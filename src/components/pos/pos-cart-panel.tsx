@@ -642,7 +642,7 @@ export function PosCartPanel({ onFocusSearch }: PosCartPanelProps) {
               <AlertDialogTitle>Vider le panier en cours ?</AlertDialogTitle>
             </div>
             <AlertDialogDescription className="text-xs text-slate-600">
-              Tous les articles ajoutés ({totals.totalQuantity} unités) et remises associées seront réinitialisés.
+              Les {totals.totalQuantity} unités ajoutées, les remises et le client sélectionné seront retirés du ticket.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

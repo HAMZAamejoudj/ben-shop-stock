@@ -67,13 +67,23 @@ export function calculateLineTotals(item: {
   };
 }
 
-/**
- * Calculates complete cart totals with item discounts and global cart discount.
- */
-export function calculateCartTotals(
-  items: CartItem[],
-  cartDiscount?: CartDiscount
-): {
+/** What one cart line is worth once every discount has been applied to it. */
+export interface CartLineBreakdown {
+  /** Index of the line in the cart array it came from. */
+  index: number;
+  /** Discount set on the line itself. */
+  lineDiscountAmount: number;
+  /** This line's share of the whole-cart discount. */
+  cartDiscountShare: number;
+  /** lineDiscountAmount + cartDiscountShare */
+  totalDiscountAmount: number;
+  totalTTC: number;
+  totalHT: number;
+  totalVAT: number;
+  vatRate: number;
+}
+
+export interface CartBreakdown {
   totalQuantity: number;
   linesSubtotalTTC: number;
   linesDiscountTotal: number;
@@ -82,22 +92,50 @@ export function calculateCartTotals(
   subtotalHT: number;
   totalVAT: number;
   totalTTC: number;
-} {
+  /** Per-line figures, in cart order. Use these on the receipt. */
+  lines: CartLineBreakdown[];
+}
+
+/**
+ * Full cart arithmetic, VAT computed per line.
+ *
+ * Each line is converted from TTC to HT at **its own** VAT rate and the
+ * results are summed. Averaging the rates across the cart — which this used
+ * to do — gives the wrong HT and the wrong VAT as soon as a cart mixes
+ * rates, which in Morocco happens whenever a 20% item meets a 10% or 7% one.
+ *
+ * A whole-cart discount is spread over the lines in proportion to what each
+ * line is worth, so every line keeps its own rate and the parts still add
+ * up to the total.
+ */
+export function calculateCartBreakdown(
+  items: CartItem[],
+  cartDiscount?: CartDiscount
+): CartBreakdown {
   let totalQuantity = 0;
   let linesSubtotalTTC = 0;
   let linesDiscountTotal = 0;
   let sumAfterLineDiscountsTTC = 0;
 
-  for (const item of items) {
-    totalQuantity += item.quantity;
+  // Pass 1 — line discounts.
+  const afterLineDiscount = items.map((item, index) => {
     const baseLine = item.unitPrice * item.quantity;
-    linesSubtotalTTC += baseLine;
-
     const lineCalc = calculateLineTotals(item);
+
+    totalQuantity += item.quantity;
+    linesSubtotalTTC += baseLine;
     linesDiscountTotal += lineCalc.discountAmount;
     sumAfterLineDiscountsTTC += lineCalc.totalTTC;
-  }
 
+    return {
+      index,
+      vatRate: item.vatRate,
+      lineDiscountAmount: lineCalc.discountAmount,
+      ttcBeforeCartDiscount: lineCalc.totalTTC,
+    };
+  });
+
+  // Pass 2 — the whole-cart discount.
   let cartDiscountAmount = 0;
   if (cartDiscount && sumAfterLineDiscountsTTC > 0) {
     if (cartDiscount.type === "percentage") {
@@ -111,34 +149,108 @@ export function calculateCartTotals(
     }
   }
 
-  const finalTotalTTC = roundCurrency(
-    Math.max(0, sumAfterLineDiscountsTTC - cartDiscountAmount)
-  );
-  const totalDiscountAmount = roundCurrency(
-    linesDiscountTotal + cartDiscountAmount
-  );
+  // Pass 3 — spread it, then convert each line at its own rate.
+  // The last line absorbs the rounding residue so the shares sum exactly.
+  let allocated = 0;
+  const lines: CartLineBreakdown[] = afterLineDiscount.map((line, i) => {
+    const isLast = i === afterLineDiscount.length - 1;
 
-  // Compute total HT and VAT proportionally
-  // Default to 20% VAT if no items, otherwise average VAT rate
-  const avgVatRate =
-    items.length > 0
-      ? items.reduce((acc, it) => acc + it.vatRate * it.quantity, 0) /
-        totalQuantity
-      : 20;
+    let share: number;
+    if (cartDiscountAmount === 0 || sumAfterLineDiscountsTTC <= 0) {
+      share = 0;
+    } else if (isLast) {
+      share = roundCurrency(cartDiscountAmount - allocated);
+    } else {
+      share = roundCurrency(
+        (cartDiscountAmount * line.ttcBeforeCartDiscount) / sumAfterLineDiscountsTTC
+      );
+      allocated = roundCurrency(allocated + share);
+    }
 
-  const subtotalHT = calculatePriceHT(finalTotalTTC, avgVatRate);
-  const totalVAT = roundCurrency(finalTotalTTC - subtotalHT);
+    const totalTTC = roundCurrency(Math.max(0, line.ttcBeforeCartDiscount - share));
+    const totalHT = calculatePriceHT(totalTTC, line.vatRate);
+    const totalVAT = roundCurrency(totalTTC - totalHT);
+
+    return {
+      index: line.index,
+      lineDiscountAmount: line.lineDiscountAmount,
+      cartDiscountShare: share,
+      totalDiscountAmount: roundCurrency(line.lineDiscountAmount + share),
+      totalTTC,
+      totalHT,
+      totalVAT,
+      vatRate: line.vatRate,
+    };
+  });
+
+  const totalTTC = roundCurrency(lines.reduce((sum, l) => sum + l.totalTTC, 0));
+  const subtotalHT = roundCurrency(lines.reduce((sum, l) => sum + l.totalHT, 0));
+  // Derived, not summed, so HT + VAT always equals TTC to the centime.
+  const totalVAT = roundCurrency(totalTTC - subtotalHT);
 
   return {
     totalQuantity,
     linesSubtotalTTC: roundCurrency(linesSubtotalTTC),
     linesDiscountTotal: roundCurrency(linesDiscountTotal),
     cartDiscountAmount: roundCurrency(cartDiscountAmount),
-    totalDiscountAmount,
+    totalDiscountAmount: roundCurrency(linesDiscountTotal + cartDiscountAmount),
     subtotalHT,
     totalVAT,
-    totalTTC: finalTotalTTC,
+    totalTTC,
+    lines,
   };
+}
+
+/**
+ * Cart totals only. Thin wrapper over calculateCartBreakdown, kept for
+ * callers that do not need the per-line figures.
+ */
+export function calculateCartTotals(
+  items: CartItem[],
+  cartDiscount?: CartDiscount
+): Omit<CartBreakdown, "lines"> {
+  const { lines, ...totals } = calculateCartBreakdown(items, cartDiscount);
+  void lines;
+  return totals;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Repair quotes                                                              */
+/* -------------------------------------------------------------------------- */
+
+export interface QuoteInputAmounts {
+  diagnosticFee: number;
+  estimatedParts: number;
+  estimatedLabor: number;
+  otherFees: number;
+  discount: number;
+  vatRate?: number;
+}
+
+export interface QuoteTotals {
+  discount: number;
+  vatRate: number;
+  subtotalHT: number;
+  totalVAT: number;
+  totalTTC: number;
+}
+
+/**
+ * Quote arithmetic, in one place.
+ *
+ * createRepair, createQuoteRevision and the parts sync all have to agree on
+ * these numbers; three inline copies is how they drift apart.
+ */
+export function calculateQuoteTotals(input: QuoteInputAmounts): QuoteTotals {
+  const vatRate = input.vatRate || 20;
+  const subtotalBrut =
+    input.diagnosticFee + input.estimatedParts + input.estimatedLabor + input.otherFees;
+  const discount = Math.min(subtotalBrut, Math.max(0, input.discount));
+  const totalTTC = roundCurrency(Math.max(0, subtotalBrut - discount));
+  const subtotalHT = calculatePriceHT(totalTTC, vatRate);
+  const totalVAT = roundCurrency(totalTTC - subtotalHT);
+
+  return { discount, vatRate, subtotalHT, totalVAT, totalTTC };
 }
 
 /**

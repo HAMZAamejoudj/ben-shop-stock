@@ -42,6 +42,7 @@ import {
   getDeadlineInfo,
   todayISO,
 } from "@/lib/repair-display";
+import { getPartsGap } from "@/lib/repair-billing";
 import { RepairProgressSteps } from "./repair-progress-steps";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -104,6 +105,7 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
   const StatusIcon = statusPresentation.icon;
   const DeviceIcon = DEVICE_ICON[repair.device.type] ?? DEVICE_ICON.other;
   const deadline = getDeadlineInfo(repair, today);
+  const partsGap = getPartsGap(repair);
 
   const totalChecklist = repair.checklist.length;
   const completedChecklist = repair.checklist.filter((c) => c.checked).length;
@@ -741,6 +743,51 @@ export function RepairDetailView({ repairId }: RepairDetailViewProps) {
               Ajouter une pièce du catalogue
             </Button>
           </div>
+
+          {/*
+            * The quote is frozen once the customer approves it, so a part
+            * fitted after that is not billed until someone issues a new
+            * revision. Say so plainly rather than let the gap go unnoticed.
+            */}
+          {partsGap.needsRevision && (
+            <div
+              className={cn(
+                "flex flex-col gap-3 rounded-2xl border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between",
+                partsGap.difference > 0
+                  ? "border-amber-300 bg-amber-50"
+                  : "border-blue-200 bg-blue-50"
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <AlertTriangle
+                  className={cn(
+                    "mt-0.5 h-5 w-5 shrink-0",
+                    partsGap.difference > 0 ? "text-amber-700" : "text-blue-700"
+                  )}
+                />
+                <div>
+                  <p className="text-base font-bold text-[#111B35]">
+                    {partsGap.difference > 0
+                      ? `${formatCurrency(partsGap.difference, { showDecimals: false })} de pièces ne sont pas facturés`
+                      : `Le devis facture ${formatCurrency(Math.abs(partsGap.difference), { showDecimals: false })} de pièces en trop`}
+                  </p>
+                  <p className="text-sm text-slate-700">
+                    Pièces posées : {formatCurrency(partsGap.partsTotal, { showDecimals: false })} ·
+                    {" "}Devis accepté : {formatCurrency(partsGap.quotedParts, { showDecimals: false })}.
+                    Le client a accepté l&apos;ancien montant, il faut son accord sur le nouveau.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                onClick={() => setQuoteRevisionDialogOpen(true)}
+                className="h-11 shrink-0 gap-2 rounded-xl bg-[#155DFC] text-sm font-semibold text-white hover:bg-[#1150DC]"
+              >
+                <FileText className="h-4 w-4" />
+                Refaire le devis
+              </Button>
+            </div>
+          )}
 
           <Card className="border-slate-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">

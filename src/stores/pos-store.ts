@@ -13,7 +13,7 @@ import { useProductsStore } from "./products-store";
 import { useInventoryStore } from "./inventory-store";
 import {
   calculateLineTotals,
-  calculateCartTotals,
+  calculateCartBreakdown,
   calculatePriceHT,
   calculateChangeDue,
 } from "@/lib/pricing";
@@ -127,6 +127,102 @@ export const usePosStore = create<PosState>((set, get) => ({
     }
 
     const cart = get().cart;
+
+    /*
+     * Serialized goods — phones, laptops — never merge into one line.
+     *
+     * Each unit leaves the shop with its own IMEI or serial, which has to be
+     * on the ticket and on the warranty, so two identical phones are two
+     * lines carrying two different numbers. The old code refused the second
+     * one outright and the sale had to be split into two tickets.
+     */
+    if (currentProduct.trackingMode === "serial") {
+      const serialsInCart = new Set(
+        cart
+          .filter((item) => item.productId === currentProduct.id)
+          .map((item) => item.selectedSerial)
+          .filter((serial): serial is string => Boolean(serial))
+      );
+
+      const unitsOfProduct = inventoryStore.serialUnits.filter(
+        (u) => u.productId === currentProduct.id
+      );
+
+      // Explicitly picked unit.
+      if (selectedSerial) {
+        if (serialsInCart.has(selectedSerial)) {
+          return {
+            success: false,
+            error: `L'IMEI / N° de série ${selectedSerial} est déjà sur ce ticket.`,
+          };
+        }
+        const unit = unitsOfProduct.find((u) => u.serialNumber === selectedSerial);
+        if (unit && unit.status !== "in_stock") {
+          return {
+            success: false,
+            error: `L'IMEI / N° de série ${selectedSerial} n'est plus disponible à la vente.`,
+          };
+        }
+      }
+
+      const freeSerials = selectedSerial
+        ? [selectedSerial]
+        : unitsOfProduct
+            .filter((u) => u.status === "in_stock" && !serialsInCart.has(u.serialNumber))
+            .map((u) => u.serialNumber);
+
+      const wanted = Math.max(1, quantity);
+
+      // Nothing left to pick from: say how many, not just "insuffisant".
+      if (freeSerials.length < wanted) {
+        const alreadyOnTicket = serialsInCart.size;
+        return {
+          success: false,
+          error:
+            freeSerials.length === 0
+              ? alreadyOnTicket > 0
+                ? `Les ${alreadyOnTicket} "${currentProduct.name}" qui ont un IMEI enregistré sont déjà sur ce ticket.`
+                : `Aucun IMEI / N° de série enregistré pour "${currentProduct.name}" : enregistrez-en un dans la fiche produit avant de le vendre.`
+              : `Il ne reste que ${freeSerials.length} "${currentProduct.name}" avec un IMEI disponible${
+                  alreadyOnTicket > 0 ? `, ${alreadyOnTicket} étant déjà sur ce ticket` : ""
+                }.`,
+        };
+      }
+
+      if (serialsInCart.size + wanted > currentProduct.quantity) {
+        return {
+          success: false,
+          error: `Stock insuffisant : ${currentProduct.quantity} unité(s) en magasin, ${serialsInCart.size} déjà sur ce ticket.`,
+        };
+      }
+
+      const unitPrice = currentProduct.promotionalPrice || currentProduct.salePrice;
+      const vatRate = currentProduct.vatRate || 20;
+
+      // One line per unit, each with its own number.
+      const newLines: CartItem[] = freeSerials.slice(0, wanted).map((serial, i) => ({
+        id: `cart-${Date.now()}-${i}-${Math.floor(Math.random() * 900 + 100)}`,
+        productId: currentProduct.id,
+        name: currentProduct.name,
+        sku: currentProduct.sku,
+        barcode: currentProduct.barcode,
+        image: currentProduct.images[0] || "/images/products/placeholder.svg",
+        category: currentProduct.category,
+        unitPrice,
+        purchasePrice: currentProduct.purchasePrice || 0,
+        vatRate,
+        quantity: 1,
+        availableStock: currentProduct.quantity,
+        trackingMode: currentProduct.trackingMode,
+        selectedSerial: serial,
+        warranty: currentProduct.warranty || "12 mois",
+        ...calculateLineTotals({ unitPrice, quantity: 1, vatRate }),
+      }));
+
+      set({ cart: [...cart, ...newLines] });
+      return { success: true };
+    }
+
     const existingIndex = cart.findIndex((item) => item.productId === currentProduct.id);
 
     if (existingIndex > -1) {
@@ -137,14 +233,6 @@ export const usePosStore = create<PosState>((set, get) => ({
         return {
           success: false,
           error: `Stock insuffisant : vous avez déjà ${existingItem.quantity} unité(s) dans le panier. Le stock disponible est de ${currentProduct.quantity}.`,
-        };
-      }
-
-      // If serialized, device requires individual lines or serial selection
-      if (currentProduct.trackingMode === "serial") {
-        return {
-          success: false,
-          error: `Pour les appareils avec numéro de série / IMEI, veuillez sélectionner un IMEI distinct pour chaque unité vendue.`,
         };
       }
 
@@ -174,22 +262,6 @@ export const usePosStore = create<PosState>((set, get) => ({
       };
     }
 
-    // If serialized product, check if serial was provided or find first available in-stock unit
-    let assignedSerial = selectedSerial;
-    if (currentProduct.trackingMode === "serial" && !assignedSerial) {
-      const availableUnits = inventoryStore.serialUnits.filter(
-        (u) => u.productId === currentProduct.id && u.status === "in_stock"
-      );
-      // Pick the first unit not already in cart
-      const serialsInCart = cart.map((c) => c.selectedSerial).filter(Boolean);
-      const freeUnit = availableUnits.find(
-        (u) => !serialsInCart.includes(u.serialNumber)
-      );
-      if (freeUnit) {
-        assignedSerial = freeUnit.serialNumber;
-      }
-    }
-
     const unitPriceTTC = currentProduct.promotionalPrice || currentProduct.salePrice;
     const lineCalculations = calculateLineTotals({
       unitPrice: unitPriceTTC,
@@ -211,7 +283,7 @@ export const usePosStore = create<PosState>((set, get) => ({
       quantity,
       availableStock: currentProduct.quantity,
       trackingMode: currentProduct.trackingMode,
-      selectedSerial: assignedSerial,
+      selectedSerial: undefined,
       warranty: currentProduct.warranty || "12 mois",
       ...lineCalculations,
     };
@@ -315,9 +387,11 @@ export const usePosStore = create<PosState>((set, get) => ({
   },
 
   clearCart: () => {
+    // Emptying the basket abandons the whole ticket, customer included.
     set({
       cart: [],
       cartDiscount: null,
+      selectedCustomer: null,
       cashReceived: 0,
       paymentReference: "",
     });
@@ -382,7 +456,11 @@ export const usePosStore = create<PosState>((set, get) => ({
     }
 
     // 2. Calculations
-    const cartTotals = calculateCartTotals(cart, get().cartDiscount || undefined);
+    // One breakdown for the whole checkout: the totals printed at the foot
+    // of the ticket and the per-line amounts above them come from the same
+    // calculation, so a whole-cart discount cannot make them disagree.
+    const breakdown = calculateCartBreakdown(cart, get().cartDiscount || undefined);
+    const cartTotals = breakdown;
     const paymentMethod = get().paymentMethod;
     const cashReceived = get().cashReceived;
 
@@ -403,8 +481,8 @@ export const usePosStore = create<PosState>((set, get) => ({
       const nowISO = now.toISOString();
 
       // Snapshot items
-      const itemSnapshots: SaleItemSnapshot[] = cart.map((item) => {
-        const lineCalc = calculateLineTotals(item);
+      const itemSnapshots: SaleItemSnapshot[] = cart.map((item, index) => {
+        const lineCalc = breakdown.lines[index];
         const unitPriceHT = calculatePriceHT(item.unitPrice, item.vatRate);
 
         return {
@@ -417,7 +495,7 @@ export const usePosStore = create<PosState>((set, get) => ({
           unitPriceTTC: item.unitPrice,
           unitPriceHT,
           vatRate: item.vatRate,
-          discountAmount: lineCalc.discountAmount,
+          discountAmount: lineCalc.totalDiscountAmount,
           totalHT: lineCalc.totalHT,
           totalVAT: lineCalc.totalVAT,
           totalTTC: lineCalc.totalTTC,
@@ -500,12 +578,16 @@ export const usePosStore = create<PosState>((set, get) => ({
         status: "completed",
       };
 
-      // 5. Append Sale, Clear Cart, Save last completed
+      // 5. Append the sale and reset the counter for the next customer.
+      //    selectedCustomer has to go with the rest: leaving it behind put
+      //    the next walk-in's ticket, and their loyalty points, on whoever
+      //    was served before them.
       set((state) => ({
         sales: [completedSale, ...state.sales],
         lastCompletedSale: completedSale,
         cart: [],
         cartDiscount: null,
+        selectedCustomer: null,
         cashReceived: 0,
         paymentReference: "",
         isProcessingSale: false,

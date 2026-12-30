@@ -22,7 +22,12 @@ import {
 } from "@/data/mock/repairs-data";
 import { useProductsStore } from "./products-store";
 import { useInventoryStore } from "./inventory-store";
-import { calculatePriceHT, roundCurrency } from "@/lib/pricing";
+import {
+  calculatePriceHT,
+  roundCurrency,
+  calculateQuoteTotals,
+} from "@/lib/pricing";
+import { getPartsTotal, canSyncQuoteToParts } from "@/lib/repair-billing";
 
 interface RepairsState {
   repairs: RepairRecord[];
@@ -103,6 +108,69 @@ interface RepairsState {
   // Notes & History
   addTimelineNote: (repairId: string, note: string, actor?: string) => void;
   resetRepairs: () => void;
+}
+
+/**
+ * Keeps the quote's parts line in step with the parts actually on the file.
+ *
+ * Fitting a part used to change nothing on the bill: the invoice kept
+ * charging the `estimatedParts` figure typed when the file was opened, so a
+ * 250 DH battery quoted and an 800 DH screen fitted meant 550 DH walking
+ * out of the shop. Now every change to the parts list re-prices the quote.
+ *
+ * Only while the customer has not approved it. Once they have agreed to a
+ * figure, the quote is frozen and the gap is surfaced in the file instead,
+ * for the counter to issue a revision the customer approves in turn.
+ *
+ * Returns the fields to merge into the repair, or null when nothing moves.
+ */
+function repriceQuoteFromParts(
+  repair: RepairRecord,
+  parts: RepairPart[],
+  nowISO: string
+): Partial<RepairRecord> | null {
+  if (!canSyncQuoteToParts(repair)) return null;
+
+  const partsTotal = getPartsTotal({ parts });
+  const quote = repair.currentQuote;
+  if (Math.abs(partsTotal - quote.estimatedParts) < 0.01) return null;
+
+  const totals = calculateQuoteTotals({
+    diagnosticFee: quote.diagnosticFee,
+    estimatedParts: partsTotal,
+    estimatedLabor: quote.estimatedLabor,
+    otherFees: quote.otherFees,
+    discount: quote.discount,
+    vatRate: quote.vatRate,
+  });
+
+  const updatedQuote: RepairQuote = {
+    ...quote,
+    estimatedParts: partsTotal,
+    discount: totals.discount,
+    subtotalHT: totals.subtotalHT,
+    totalVAT: totals.totalVAT,
+    totalTTC: totals.totalTTC,
+  };
+
+  const activity: RepairActivity = {
+    id: `act-${Date.now()}-reprice`,
+    repairId: repair.id,
+    action: "QUOTE_REVISED",
+    description:
+      `Devis recalculé d'après les pièces du dossier : pièces ` +
+      `${quote.estimatedParts} DH → ${partsTotal} DH, total ` +
+      `${quote.totalTTC} DH → ${totals.totalTTC} DH TTC.`,
+    timestamp: nowISO,
+    actor: "Système",
+  };
+
+  return {
+    currentQuote: updatedQuote,
+    quotes: repair.quotes.map((q) => (q.id === quote.id ? updatedQuote : q)),
+    remainingBalance: Math.max(0, totals.totalTTC - repair.totalPaid),
+    timeline: [activity],
+  };
 }
 
 export const useRepairsStore = create<RepairsState>((set, get) => ({
@@ -439,14 +507,22 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
       actor: "Technicien Atelier",
     };
 
+    const nextParts = [...repair.parts, newPart];
+    const reprice = repriceQuoteFromParts(repair, nextParts, nowISO);
+
     set((state) => ({
       repairs: state.repairs.map((r) =>
         r.id === repair.id
           ? {
               ...r,
-              parts: [...r.parts, newPart],
+              ...reprice,
+              parts: nextParts,
               updatedAt: nowISO,
-              timeline: [activity, ...r.timeline],
+              timeline: [
+                ...(reprice?.timeline ?? []),
+                activity,
+                ...r.timeline,
+              ],
             }
           : r
       ),
@@ -558,14 +634,19 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
     }
 
     const nowISO = new Date().toISOString();
+    const nextParts = repair.parts.filter((p) => p.id !== partId);
+    const reprice = repriceQuoteFromParts(repair, nextParts, nowISO);
+
     set((state) => ({
       repairs: state.repairs.map((r) =>
         r.id === repair.id
           ? {
               ...r,
-              parts: r.parts.filter((p) => p.id !== partId),
+              ...reprice,
+              parts: nextParts,
               updatedAt: nowISO,
               timeline: [
+                ...(reprice?.timeline ?? []),
                 {
                   id: `act-${Date.now()}`,
                   repairId: repair.id,
@@ -588,16 +669,8 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
 
-    const vatRate = quoteInput.vatRate || 20;
-    const subtotalBrut =
-      quoteInput.diagnosticFee +
-      quoteInput.estimatedParts +
-      quoteInput.estimatedLabor +
-      quoteInput.otherFees;
-    const discount = Math.min(subtotalBrut, Math.max(0, quoteInput.discount));
-    const totalTTC = roundCurrency(Math.max(0, subtotalBrut - discount));
-    const subtotalHT = calculatePriceHT(totalTTC, vatRate);
-    const totalVAT = roundCurrency(totalTTC - subtotalHT);
+    const { vatRate, discount, subtotalHT, totalVAT, totalTTC } =
+      calculateQuoteTotals(quoteInput);
 
     const nowISO = new Date().toISOString();
     const nextRevision = repair.quotes.length + 1;
@@ -610,7 +683,7 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
       estimatedParts: quoteInput.estimatedParts,
       estimatedLabor: quoteInput.estimatedLabor,
       otherFees: quoteInput.otherFees,
-      discount: quoteInput.discount,
+      discount,
       vatRate,
       subtotalHT,
       totalVAT,
