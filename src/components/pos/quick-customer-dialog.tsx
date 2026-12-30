@@ -36,11 +36,11 @@ export function QuickCustomerDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("Le nom du client est obligatoire.");
+      toast.error("كتب سمية الكليان.");
       return;
     }
     if (!phone.trim() || phone.trim() === "+212") {
-      toast.error("Le numéro de téléphone est obligatoire.");
+      toast.error("كتب رقم التيليفون.");
       return;
     }
 
@@ -51,7 +51,7 @@ export function QuickCustomerDialog({
       notes: notes.trim() || undefined,
     });
 
-    toast.success(`Client "${newCustomer.name}" enregistré et associé à la vente.`);
+    toast.success(`الكليان "${newCustomer.name}" enregistré et associé à la vente.`);
     onOpenChange(false);
     setName("");
     setPhone("+212 ");
@@ -66,35 +66,35 @@ export function QuickCustomerDialog({
           <DialogHeader>
             <div className="flex items-center gap-2 text-blue-600">
               <UserPlus className="h-5 w-5" />
-              <DialogTitle className="text-lg">Nouveau client comptoir</DialogTitle>
+              <DialogTitle className="text-lg">كليان جديد</DialogTitle>
             </div>
             <DialogDescription className="text-xs">
-              Enregistrez rapidement les coordonnées du client pour rattacher la vente et la garantie.
+              سجّل الكليان بزربة باش البيعة والݣارانتي يمشيو على سميتو.
             </DialogDescription>
           </DialogHeader>
 
           <div className="my-4 space-y-3">
             <div className="space-y-1">
               <Label htmlFor="cust-name" className="text-xs font-semibold">
-                Nom complet *
+                السمية كاملة *
               </Label>
               <div className="relative">
                 <Input
                   id="cust-name"
-                  placeholder="Ex: Youssef Amrani / Ste Tech SARL"
+                  placeholder="مثلا: يوسف العمراني / شركة Tech SARL"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="pl-9 h-10"
+                  className="ps-9 h-10"
                   required
                   autoFocus
                 />
-                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <User className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               </div>
             </div>
 
             <div className="space-y-1">
               <Label htmlFor="cust-phone" className="text-xs font-semibold">
-                Téléphone mobile *
+                رقم التيليفون *
               </Label>
               <div className="relative">
                 <Input
@@ -102,16 +102,16 @@ export function QuickCustomerDialog({
                   placeholder="+212 661 234 567"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="pl-9 h-10 font-mono"
+                  className="ps-9 h-10 font-mono"
                   required
                 />
-                <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Phone className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               </div>
             </div>
 
             <div className="space-y-1">
               <Label htmlFor="cust-email" className="text-xs font-semibold">
-                Email (facultatif)
+                الإيميل (ماشي إجباري)
               </Label>
               <div className="relative">
                 <Input
@@ -120,26 +120,26 @@ export function QuickCustomerDialog({
                   placeholder="client@domaine.ma"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-9 h-10"
+                  className="ps-9 h-10"
                 />
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Mail className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               </div>
             </div>
 
             <div className="space-y-1">
               <Label htmlFor="cust-notes" className="text-xs font-semibold">
-                Remarques / Société
+                ملاحظات / الشركة
               </Label>
               <div className="relative">
                 <Textarea
                   id="cust-notes"
-                  placeholder="Ex: Demande de facture avec ICE, client fidèle..."
+                  placeholder="مثلا: بغا فاتورة بـ ICE، كليان ديما كيجي…"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
                   className="resize-none text-xs"
                 />
-                <FileText className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-slate-400" />
+                <FileText className="pointer-events-none absolute end-3 top-3 h-4 w-4 text-slate-400" />
               </div>
             </div>
           </div>
@@ -150,13 +150,13 @@ export function QuickCustomerDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Annuler
+              خرج
             </Button>
             <Button
               type="submit"
               className="bg-[#155DFC] hover:bg-blue-700 text-white"
             >
-              Enregistrer le client
+              سجّل الكليان
             </Button>
           </DialogFooter>
         </form>

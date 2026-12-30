@@ -796,9 +796,9 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
 
     const nowISO = new Date().toISOString();
     const methodLabels: Record<string, string> = {
-      cash: "Espèces",
-      card: "Carte bancaire (CMI)",
-      transfer: "Virement bancaire",
+      cash: "كاش",
+      card: "كارط بانكير (CMI)",
+      transfer: "فيرمون بانكير",
     };
 
     const newPayment: RepairPayment = {

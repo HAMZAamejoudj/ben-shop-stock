@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, formatDateTime } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
+import { formatDateTimeAr } from "@/lib/stock-display";
 import type { Sale } from "@/types/sales";
 
 interface CheckoutSuccessDialogProps {
@@ -43,45 +44,45 @@ export function CheckoutSuccessDialog({
             <CheckCircle2 className="h-10 w-10" />
           </div>
           <DialogTitle className="text-xl font-bold text-slate-900">
-            Vente validée avec succès !
+            البيعة سالات.
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500">
-            Stock magasin mis à jour et ticket de caisse généré.
+            الستوك تنقّص أوطوماتيك، والتشيكي واجد.
           </DialogDescription>
         </DialogHeader>
 
         {/* Transaction Summary Card */}
         <div className="my-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs space-y-2.5 text-left">
           <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-            <span className="text-slate-500">N° Ticket de caisse :</span>
+            <span className="text-slate-500">رقم التشيكي:</span>
             <span className="font-mono font-bold text-slate-900">
               {sale.receiptNumber}
             </span>
           </div>
 
           <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-            <span className="text-slate-500">Date & Heure :</span>
+            <span className="text-slate-500">النهار والساعة:</span>
             <span className="font-medium text-slate-700">
-              {formatDateTime(sale.createdAt)}
+              {formatDateTimeAr(sale.createdAt)}
             </span>
           </div>
 
           <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-            <span className="text-slate-500">Client :</span>
+            <span className="text-slate-500">الكليان:</span>
             <span className="font-semibold text-slate-800">
               {sale.customer.name}
             </span>
           </div>
 
           <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-            <span className="text-slate-500">Mode de règlement :</span>
+            <span className="text-slate-500">كيفاش خلّص:</span>
             <Badge variant="outline" className="text-[11px] bg-white font-medium">
               {sale.payment.methodLabel}
             </Badge>
           </div>
 
           <div className="flex items-center justify-between pt-1 text-sm font-bold">
-            <span className="text-slate-700">Total encaissé :</span>
+            <span className="text-slate-700">اللي خديتي:</span>
             <span className="text-emerald-600 text-base">
               {formatCurrency(sale.totalTTC)}
             </span>
@@ -91,7 +92,7 @@ export function CheckoutSuccessDialog({
             sale.payment.changeGiven !== undefined &&
             sale.payment.changeGiven > 0 && (
               <div className="flex items-center justify-between pt-1 border-t border-slate-200 text-xs font-semibold text-blue-700">
-                <span>Monnaie rendue au client :</span>
+                <span>الصرف اللي رديتي ليه:</span>
                 <span>{formatCurrency(sale.payment.changeGiven)}</span>
               </div>
             )}
@@ -105,7 +106,7 @@ export function CheckoutSuccessDialog({
           >
             <Link href={`/sales/${sale.id}/receipt`}>
               <Printer className="h-4 w-4" />
-              <span>Imprimer le ticket thermique</span>
+              <span>طبع التشيكي</span>
             </Link>
           </Button>
 
@@ -118,7 +119,7 @@ export function CheckoutSuccessDialog({
             >
               <Link href={`/sales/${sale.id}`}>
                 <FileText className="h-3.5 w-3.5" />
-                <span>Voir la vente</span>
+                <span>شوف البيعة</span>
               </Link>
             </Button>
 
@@ -130,7 +131,7 @@ export function CheckoutSuccessDialog({
               className="h-9 gap-1.5 text-xs border-slate-200 text-slate-700"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Nouvelle vente</span>
+              <span>بيعة جديدة</span>
             </Button>
           </div>
         </DialogFooter>

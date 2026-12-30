@@ -122,13 +122,13 @@ export const usePosStore = create<PosState>((set, get) => ({
   updateCustomer: (id, updates) => {
     const customers = get().customers;
     const existing = customers.find((c) => c.id === id);
-    if (!existing) return { success: false, error: "Client introuvable." };
+    if (!existing) return { success: false, error: "ما لقيناش هاد الكليان." };
 
     if (updates.name !== undefined && !updates.name.trim()) {
-      return { success: false, error: "Le nom du client est obligatoire." };
+      return { success: false, error: "كتب سمية الكليان." };
     }
     if (updates.phone !== undefined && !updates.phone.trim()) {
-      return { success: false, error: "Le numéro de téléphone est obligatoire." };
+      return { success: false, error: "كتب رقم التيليفون." };
     }
 
     // Two files with the same number is how a shop loses track of a customer.
@@ -136,7 +136,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (customers.some((c) => c.id !== id && c.phone.trim() === phone)) {
       return {
         success: false,
-        error: `Un autre client utilise déjà le numéro ${phone}.`,
+        error: `كاين كليان آخر عندو هاد الرقم ${phone}.`,
       };
     }
 
@@ -152,14 +152,14 @@ export const usePosStore = create<PosState>((set, get) => ({
 
   deleteCustomer: (id) => {
     const existing = get().customers.find((c) => c.id === id);
-    if (!existing) return { success: false, error: "Client introuvable." };
+    if (!existing) return { success: false, error: "ما لقيناش هاد الكليان." };
 
     // A sale already made must keep pointing at a real file.
     const sales = get().sales.filter((sale) => sale.customer.id === id).length;
     if (sales > 0) {
       return {
         success: false,
-        error: `Impossible de supprimer : ${sales} vente(s) sont enregistrées au nom de ${existing.name}.`,
+        error: `ما يمكنش تحيّدو: كاينة ${sales} ديال البيعات مسجلة على سمية ${existing.name}.`,
       };
     }
 
@@ -182,7 +182,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (currentProduct.quantity <= 0) {
       return {
         success: false,
-        error: `L'article "${currentProduct.name}" est en rupture de stock.`,
+        error: `"${currentProduct.name}" سالات من الستوك.`,
       };
     }
 
@@ -213,14 +213,14 @@ export const usePosStore = create<PosState>((set, get) => ({
         if (serialsInCart.has(selectedSerial)) {
           return {
             success: false,
-            error: `L'IMEI / N° de série ${selectedSerial} est déjà sur ce ticket.`,
+            error: `الـ IMEI / رقم السيري ${selectedSerial} ديجا ف هاد التيكي.`,
           };
         }
         const unit = unitsOfProduct.find((u) => u.serialNumber === selectedSerial);
         if (unit && unit.status !== "in_stock") {
           return {
             success: false,
-            error: `L'IMEI / N° de série ${selectedSerial} n'est plus disponible à la vente.`,
+            error: `الـ IMEI / رقم السيري ${selectedSerial} ما بقاش كيتباع.`,
           };
         }
       }
@@ -252,7 +252,7 @@ export const usePosStore = create<PosState>((set, get) => ({
       if (serialsInCart.size + wanted > currentProduct.quantity) {
         return {
           success: false,
-          error: `Stock insuffisant : ${currentProduct.quantity} unité(s) en magasin, ${serialsInCart.size} déjà sur ce ticket.`,
+          error: `ما عندكش بزاف: ${currentProduct.quantity} ف المحل، و${serialsInCart.size} ديجا ف التيكي.`,
         };
       }
 
@@ -292,7 +292,7 @@ export const usePosStore = create<PosState>((set, get) => ({
       if (newTotalQty > currentProduct.quantity) {
         return {
           success: false,
-          error: `Stock insuffisant : vous avez déjà ${existingItem.quantity} unité(s) dans le panier. Le stock disponible est de ${currentProduct.quantity}.`,
+          error: `ما عندكش بزاف: ديجا ${existingItem.quantity} ف التيكي، واللي كاين ف المحل ${currentProduct.quantity}.`,
         };
       }
 
@@ -318,7 +318,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (quantity > currentProduct.quantity) {
       return {
         success: false,
-        error: `Stock insuffisant : ${currentProduct.quantity} unité(s) disponibles en magasin.`,
+        error: `ما عندكش بزاف: غير ${currentProduct.quantity} ف المحل.`,
       };
     }
 
@@ -360,7 +360,7 @@ export const usePosStore = create<PosState>((set, get) => ({
 
     const cart = get().cart;
     const targetItem = cart.find((item) => item.id === cartItemId);
-    if (!targetItem) return { success: false, error: "Article non trouvé dans le panier." };
+    if (!targetItem) return { success: false, error: "ما لقيناش هاد السلعة ف التيكي." };
 
     const productsStore = useProductsStore.getState();
     const product = productsStore.getProduct(targetItem.productId);
@@ -369,7 +369,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (newQuantity > availableStock) {
       return {
         success: false,
-        error: `Impossible d'ajouter : le stock disponible pour "${targetItem.name}" est de ${availableStock} unité(s).`,
+        error: `ما يمكنش تزيد: "${targetItem.name}" كاين منها غير ${availableStock} ف المحل.`,
       };
     }
 
@@ -377,7 +377,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (targetItem.trackingMode === "serial" && newQuantity > 1) {
       return {
         success: false,
-        error: `Pour les appareils avec traçabilité unitaire IMEI/Série, chaque appareil doit figurer sur une ligne distincte avec son numéro attribué.`,
+        error: `السلعة اللي كل وحدة عندها IMEI ولا رقم سيري، خاص كل وحدة سطر بوحدو بالرقم ديالها.`,
       };
     }
 
@@ -466,12 +466,12 @@ export const usePosStore = create<PosState>((set, get) => ({
   checkoutSale: () => {
     // Prevent duplicate submission
     if (get().isProcessingSale) {
-      return { success: false, error: "Une transaction est déjà en cours de finalisation." };
+      return { success: false, error: "كاينة بيعة كتسالا دابا — تسنى شوية." };
     }
 
     const cart = get().cart;
     if (cart.length === 0) {
-      return { success: false, error: "Le panier est vide. Veuillez ajouter au moins un produit." };
+      return { success: false, error: "التيكي خاوي — زيد على الأقل سلعة وحدة." };
     }
 
     const productsStore = useProductsStore.getState();
@@ -481,12 +481,12 @@ export const usePosStore = create<PosState>((set, get) => ({
     for (const item of cart) {
       const liveProduct = productsStore.getProduct(item.productId);
       if (!liveProduct) {
-        return { success: false, error: `Produit introuvable : ${item.name}` };
+        return { success: false, error: `ما لقيناش هاد السلعة: ${item.name}` };
       }
       if (liveProduct.quantity < item.quantity) {
         return {
           success: false,
-          error: `Stock insuffisant pour "${item.name}". Stock disponible : ${liveProduct.quantity}, demandé : ${item.quantity}.`,
+          error: `ما عندكش بزاف من "${item.name}". كاين ${liveProduct.quantity}، وبغيتي ${item.quantity}.`,
         };
       }
 
@@ -495,7 +495,7 @@ export const usePosStore = create<PosState>((set, get) => ({
         if (!item.selectedSerial) {
           return {
             success: false,
-            error: `Veuillez sélectionner un numéro de série / IMEI pour l'article "${item.name}".`,
+            error: `ختار رقم السيري / IMEI ديال "${item.name}".`,
           };
         }
 
@@ -509,7 +509,7 @@ export const usePosStore = create<PosState>((set, get) => ({
         if (!serialUnit || serialUnit.status !== "in_stock") {
           return {
             success: false,
-            error: `Le numéro de série / IMEI "${item.selectedSerial}" n'est plus disponible en stock.`,
+            error: `رقم السيري / IMEI "${item.selectedSerial}" ما بقاش ف الستوك.`,
           };
         }
       }
@@ -527,7 +527,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     if (paymentMethod === "cash" && cashReceived < cartTotals.totalTTC) {
       return {
         success: false,
-        error: `Le montant en espèces reçu (${cashReceived} DH) est inférieur au total à payer (${cartTotals.totalTTC} DH).`,
+        error: `الكاش اللي عطاك (${cashReceived} DH) قل من المجموع (${cartTotals.totalTTC} DH).`,
       };
     }
 
@@ -566,9 +566,9 @@ export const usePosStore = create<PosState>((set, get) => ({
 
       // Prepare Payment Details
       const methodLabels: Record<PaymentMethod, string> = {
-        cash: "Espèces",
-        card: "Carte bancaire (CMI)",
-        transfer: "Virement bancaire",
+        cash: "كاش",
+        card: "كارط بانكير (CMI)",
+        transfer: "فيرمون بانكير",
       };
 
       const changeGiven =
@@ -590,7 +590,7 @@ export const usePosStore = create<PosState>((set, get) => ({
         const movResult = inventoryStore.recordMovement({
           productId: item.productId,
           type: "SALE_POS",
-          typeLabel: "Vente caisse POS",
+          typeLabel: "تباعت ف الكيس",
           quantityDelta: -item.quantity,
           reason: `Vente caisse ticket ${receiptNumber}`,
           reference: saleId,
@@ -620,10 +620,10 @@ export const usePosStore = create<PosState>((set, get) => ({
         receiptNumber,
         createdAt: nowISO,
         cashier: "Yassine B.",
-        store: "Ben Alla Info - Magasin Principal",
+        store: "Ben Alla Info — المحل الكبير",
         customer: {
           id: customer?.id,
-          name: customer ? customer.name : "Client comptoir",
+          name: customer ? customer.name : "كليان عابر",
           phone: customer?.phone,
           email: customer?.email,
         },
@@ -656,7 +656,7 @@ export const usePosStore = create<PosState>((set, get) => ({
       return { success: true, sale: completedSale };
     } catch {
       set({ isProcessingSale: false });
-      return { success: false, error: "Une erreur inattendue est survenue lors de l'encaissement." };
+      return { success: false, error: "وقع شي مشكل ملي كنا كنسجلو البيعة." };
     }
   },
 

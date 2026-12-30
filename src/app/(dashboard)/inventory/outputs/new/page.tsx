@@ -88,7 +88,7 @@ export default function NewStockOutputPage() {
   const [quantity, setQuantity] = useState<number>(1);
   const [reason, setReason] = useState<ExitReason>("Transfert / retrait manuel");
   const [reference, setReference] = useState(() => "SRT-2025-0042");
-  const [location, setLocation] = useState("Magasin Principal");
+  const [location, setLocation] = useState("المحل الكبير");
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

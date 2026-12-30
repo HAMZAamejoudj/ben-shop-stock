@@ -117,7 +117,7 @@ export function ProductForm({
     initialProduct?.alertThreshold !== undefined ? initialProduct.alertThreshold : 3
   );
   const [location, setLocation] = React.useState(
-    initialProduct?.location || "Magasin Principal - Rayon PC-02"
+    initialProduct?.location || "المحل الكبير - رايون PC-02"
   );
   const [serialNumber, setSerialNumber] = React.useState(
     initialProduct?.serialNumber || "PF1Z8K3N9012"

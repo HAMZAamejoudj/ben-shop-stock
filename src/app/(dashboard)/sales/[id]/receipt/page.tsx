@@ -16,8 +16,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `Ticket de caisse ${resolved.id} | Ben Alla Info Management`,
-    description: `Impression ticket thermique 80mm/58mm pour la transaction ${resolved.id}.`,
+    title: `التشيكي ${resolved.id} | Ben Alla Info`,
+    description: `طبع التشيكي ديال البيعة ${resolved.id}: 80مم ولا 58مم.`,
   };
 }
 
@@ -27,14 +27,14 @@ export default async function ReceiptPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer>
+        <PageContainer dir="rtl">
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
-            Préparation du ticket de caisse...
+            كنوجّدو التشيكي…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer className="max-w-4xl py-6">
+      <PageContainer dir="rtl" className="max-w-4xl py-6">
         <ThermalReceipt saleId={resolved.id} />
       </PageContainer>
     </Suspense>

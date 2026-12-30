@@ -42,7 +42,7 @@ export function QuickEntryModal({
   const recordMovement = useInventoryStore((state) => state.recordMovement);
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState("سلعة وصلات من الفورنيسور");
-  const [location, setLocation] = useState(product?.location || "Magasin Principal");
+  const [location, setLocation] = useState(product?.location || "المحل الكبير");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

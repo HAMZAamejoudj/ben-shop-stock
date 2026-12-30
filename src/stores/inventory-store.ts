@@ -139,7 +139,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
       reference: input.reference || `MVT-${Date.now().toString().slice(-4)}`,
       createdAt: now,
       user: input.user || "Yassine B.",
-      location: input.location || product.location || "Magasin Principal",
+      location: input.location || product.location || "المحل الكبير",
       notes: input.notes,
       serials: input.serials,
     };
@@ -361,7 +361,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
       sku: p.sku,
       barcode: p.barcode,
       category: p.category,
-      location: p.location || location || "Magasin Principal",
+      location: p.location || location || "المحل الكبير",
       expectedQuantity: p.quantity,
       countedQuantity: p.quantity, // initially matches expected
       difference: 0,
@@ -377,7 +377,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
       title,
       status: "in_progress",
       category: category === "all" ? "Tous les produits" : category,
-      location: location || "Magasin Principal",
+      location: location || "المحل الكبير",
       createdAt: now,
       user: "Yassine B.",
       totalExpected,

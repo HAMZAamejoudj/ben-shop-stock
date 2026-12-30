@@ -75,7 +75,7 @@ export default function PhysicalInventoryPage() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newCategory, setNewCategory] = useState("all");
-  const [newLocation, setNewLocation] = useState("Magasin Principal");
+  const [newLocation, setNewLocation] = useState("المحل الكبير");
   const [newNotes, setNewNotes] = useState("");
 
   // Approval confirmation modal

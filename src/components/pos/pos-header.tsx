@@ -28,7 +28,7 @@ interface PosHeaderProps {
 const CATEGORY_SHORTCUTS = [
   {
     id: "all",
-    label: "Tous les produits",
+    label: "كلشي",
     category: "all",
     icon: Layers,
     color: "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100",
@@ -36,7 +36,7 @@ const CATEGORY_SHORTCUTS = [
   },
   {
     id: "accessoires",
-    label: "Accessoires",
+    label: "أكسيسوار",
     category: "Accessoires & Périphériques",
     icon: Headphones,
     color: "bg-blue-50/80 text-blue-700 border-blue-200 hover:bg-blue-100/80",
@@ -44,7 +44,7 @@ const CATEGORY_SHORTCUTS = [
   },
   {
     id: "telephones",
-    label: "Téléphones",
+    label: "تيليفونات",
     category: "Smartphones & Téléphones",
     icon: Smartphone,
     color: "bg-purple-50/80 text-purple-700 border-purple-200 hover:bg-purple-100/80",
@@ -52,7 +52,7 @@ const CATEGORY_SHORTCUTS = [
   },
   {
     id: "pc-portable",
-    label: "PC portable",
+    label: "بورطابل",
     category: "Laptops, Tablets & PCs",
     icon: Laptop,
     color: "bg-emerald-50/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100/80",
@@ -60,7 +60,7 @@ const CATEGORY_SHORTCUTS = [
   },
   {
     id: "pc-gamer",
-    label: "PC gamer",
+    label: "بيسي ݣامر",
     category: "Laptops, Tablets & PCs",
     icon: Gamepad2,
     color: "bg-orange-50/80 text-orange-700 border-orange-200 hover:bg-orange-100/80",
@@ -68,7 +68,7 @@ const CATEGORY_SHORTCUTS = [
   },
   {
     id: "composants",
-    label: "Composants",
+    label: "قطع",
     category: "Composants & Hardware",
     icon: Cpu,
     color: "bg-cyan-50/80 text-cyan-700 border-cyan-200 hover:bg-cyan-100/80",
@@ -112,18 +112,18 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
       if (found) {
         const res = addToCart(found);
         if (res.success) {
-          toast.success(`Ajouté au panier : ${found.name}`, {
+          toast.success(`تزادت للتيكي: ${found.name}`, {
             description: `SKU : ${found.sku} • Prix : ${found.salePrice} DH`,
           });
         } else {
-          toast.error(res.error || "Impossible d'ajouter cet article.");
+          toast.error(res.error || "ما قدرناش نزيدو هاد السلعة.");
         }
       } else {
-        toast.error(`Aucun article avec le code ${raw.trim()}`, {
-          description: "Cet article n'est pas encore dans votre catalogue.",
+        toast.error(`ما كاينة حتى سلعة بهاد الكود ${raw.trim()}`, {
+          description: "هاد السلعة مازال ما كايناش ف الكاطالوݣ ديالك.",
           duration: 8000,
           action: {
-            label: "Créer l'article",
+            label: "زيدها دابا",
             onClick: () =>
               router.push(`/products/new?barcode=${encodeURIComponent(raw.trim())}`),
           },
@@ -147,15 +147,15 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Vente POS
+            الكيس
           </h1>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
-            Caisse Ouverte
+            الكيس محلول
           </span>
         </div>
         <p className="text-xs text-slate-500 mt-0.5">
-          Encaissez une vente rapidement, par recherche, scan de code-barres ou sélection rapide.
+          بيع بسرعة: قلّب على السلعة، ولا سكاني الكود بار، ولا كليكي عليها نيشان.
         </p>
       </div>
 
@@ -163,15 +163,15 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Search Input (F3) */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             ref={searchInputRef}
-            placeholder="Rechercher un produit (nom, référence, marque...)"
+            placeholder="قلّب على سلعة (السمية، الكود، الماركة…)"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-14 h-11 bg-white border-slate-200 text-sm shadow-xs"
+            className="ps-9 pe-14 h-11 bg-white border-slate-200 text-sm shadow-xs"
           />
-          <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
+          <div className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2">
             <kbd className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 shadow-2xs">
               F3
             </kbd>
@@ -180,10 +180,10 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
 
         {/* Barcode Scanner Input (F4) */}
         <form onSubmit={handleBarcodeSubmit} className="relative">
-          <ScanLine className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-600 animate-pulse" />
+          <ScanLine className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-600 animate-pulse" />
           <Input
             ref={barcodeInputRef}
-            placeholder="Scanner un code-barres / Scannez avec votre douchette..."
+            placeholder="سكاني الكود بار بالدوشيت ولا بالكاميرا…"
             value={barcodeScanInput}
             onChange={(e) => setBarcodeScanInput(e.target.value)}
             onKeyDown={(e) => {
@@ -192,9 +192,9 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
                 handleBarcodeSubmit();
               }
             }}
-            className="h-11 border-blue-200 bg-blue-50/40 pl-9 pr-24 font-mono text-sm shadow-xs placeholder:text-slate-400 focus-visible:ring-blue-500"
+            className="h-11 border-blue-200 bg-blue-50/40 ps-9 pe-24 font-mono text-sm shadow-xs placeholder:text-slate-400 focus-visible:ring-blue-500"
           />
-          <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+          <div className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
             <kbd className="pointer-events-none hidden rounded border border-blue-300 bg-blue-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-700 shadow-2xs sm:inline-block">
               F4
             </kbd>
@@ -205,8 +205,8 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
               variant="ghost"
               className="h-8 w-8 shrink-0 text-blue-700 hover:bg-blue-100"
               onClick={() => setCameraOpen(true)}
-              aria-label="Scanner avec la caméra"
-              title="Scanner avec la caméra"
+              aria-label="سكاني بالكاميرا"
+              title="سكاني بالكاميرا"
             >
               <Camera className="h-4.5 w-4.5" />
             </Button>
@@ -217,8 +217,8 @@ export function PosHeader({ searchInputRef, barcodeInputRef }: PosHeaderProps) {
           open={cameraOpen}
           onOpenChange={setCameraOpen}
           onScan={handleScannedCode}
-          title="Scanner un article"
-          description="Visez le code-barres sur l'article ou son carton."
+          title="سكاني سلعة"
+          description="وجّه الكاميرا للكود بار اللي على السلعة ولا على الكارطونة."
         />
       </div>
 

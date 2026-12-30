@@ -47,7 +47,7 @@ export const INITIAL_SALES: Sale[] = [
     receiptNumber: "TCK-2025-0018",
     createdAt: "2025-01-28T14:28:00Z",
     cashier: "Yassine B.",
-    store: "Ben Alla Info - Magasin Principal",
+    store: "Ben Alla Info — المحل الكبير",
     customer: {
       id: "cust-001",
       name: "Youssef Amrani",
@@ -80,7 +80,7 @@ export const INITIAL_SALES: Sale[] = [
     totalTTC: 899.0,
     payment: {
       method: "card",
-      methodLabel: "Carte bancaire (CMI)",
+      methodLabel: "كارط بانكير (CMI)",
       amountTTC: 899.0,
       reference: "AUTH-892104",
     },
@@ -93,9 +93,9 @@ export const INITIAL_SALES: Sale[] = [
     receiptNumber: "TCK-2025-0017",
     createdAt: "2025-01-28T13:57:00Z",
     cashier: "Yassine B.",
-    store: "Ben Alla Info - Magasin Principal",
+    store: "Ben Alla Info — المحل الكبير",
     customer: {
-      name: "Client comptoir",
+      name: "كليان عابر",
     },
     items: [
       {
@@ -123,7 +123,7 @@ export const INITIAL_SALES: Sale[] = [
     totalTTC: 699.0,
     payment: {
       method: "cash",
-      methodLabel: "Espèces",
+      methodLabel: "كاش",
       amountTTC: 699.0,
       cashReceived: 700.0,
       changeGiven: 1.0,
@@ -136,7 +136,7 @@ export const INITIAL_SALES: Sale[] = [
     receiptNumber: "TCK-2025-0016",
     createdAt: "2025-01-28T13:21:00Z",
     cashier: "Yassine B.",
-    store: "Ben Alla Info - Magasin Principal",
+    store: "Ben Alla Info — المحل الكبير",
     customer: {
       id: "cust-002",
       name: "Fatima-Zahra El Mansouri",
@@ -183,7 +183,7 @@ export const INITIAL_SALES: Sale[] = [
     totalTTC: 128.92,
     payment: {
       method: "card",
-      methodLabel: "Carte bancaire (CMI)",
+      methodLabel: "كارط بانكير (CMI)",
       amountTTC: 128.92,
       reference: "AUTH-892101",
     },
@@ -195,7 +195,7 @@ export const INITIAL_SALES: Sale[] = [
     receiptNumber: "TCK-2025-0015",
     createdAt: "2025-01-27T16:15:00Z",
     cashier: "Yassine B.",
-    store: "Ben Alla Info - Magasin Principal",
+    store: "Ben Alla Info — المحل الكبير",
     customer: {
       id: "cust-003",
       name: "Karim Benjelloun",
@@ -226,7 +226,7 @@ export const INITIAL_SALES: Sale[] = [
     totalTTC: 349.0,
     payment: {
       method: "transfer",
-      methodLabel: "Virement bancaire",
+      methodLabel: "فيرمون بانكير",
       amountTTC: 349.0,
       reference: "VIR-ATTIJARI-98214",
     },

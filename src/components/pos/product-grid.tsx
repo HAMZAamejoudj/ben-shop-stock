@@ -40,9 +40,9 @@ export function ProductGrid() {
   const handleAddToCart = (product: Product) => {
     const result = addToCart(product);
     if (result.success) {
-      toast.success(`${product.name} ajouté au panier.`);
+      toast.success(`${product.name} تزادت للتيكي.`);
     } else {
-      toast.error(result.error || "Impossible d'ajouter cet article.");
+      toast.error(result.error || "ما قدرناش نزيدو هاد السلعة.");
     }
   };
 
@@ -52,19 +52,19 @@ export function ProductGrid() {
       <div className="flex items-center justify-between text-xs text-slate-500">
         <div className="flex items-center gap-1.5 font-semibold text-slate-800">
           <Package className="h-4 w-4 text-blue-600" />
-          <span>Produits disponibles ({filteredProducts.length})</span>
+          <span>السلعة اللي كاينة ({filteredProducts.length})</span>
         </div>
-        <span>Cliquer sur un produit ou scanner son code</span>
+        <span>كليكي على السلعة ولا سكاني الكود ديالها</span>
       </div>
 
       {filteredProducts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-2">
           <PackageX className="h-10 w-10 text-slate-300 mx-auto" />
           <h4 className="font-semibold text-slate-700 text-sm">
-            Aucun produit ne correspond à votre recherche
+            ما لقينا حتى سلعة
           </h4>
           <p className="text-xs text-slate-400">
-            Essayez de modifier votre mot-clé ou sélectionnez une autre catégorie.
+            بدّل الكلمة اللي كتقلّب بيها، ولا ختار نوع آخر.
           </p>
         </div>
       ) : (
@@ -106,6 +106,7 @@ export function ProductGrid() {
                   {/* Product Details */}
                   <div className="mt-2.5 space-y-1">
                     <h4
+                      dir="auto"
                       className="font-semibold text-xs text-slate-900 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors"
                       title={p.name}
                     >
@@ -113,22 +114,22 @@ export function ProductGrid() {
                     </h4>
 
                     <p className="text-[11px] font-mono text-slate-400">
-                      Réf. : {p.sku}
+                      الكود: {p.sku}
                     </p>
 
                     {/* Stock status pill */}
                     <div className="pt-0.5">
                       {isOutOfStock ? (
                         <span className="inline-flex items-center text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                          Rupture de stock
+                          سالات
                         </span>
                       ) : isLowStock ? (
                         <span className="inline-flex items-center text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                          Stock : {p.quantity} restant(s)
+                          باقي {p.quantity}
                         </span>
                       ) : (
                         <span className="inline-flex items-center text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                          En stock ({p.quantity})
+                          كاين {p.quantity}
                         </span>
                       )}
                     </div>
@@ -138,11 +139,11 @@ export function ProductGrid() {
                 {/* Card Bottom: Price and Add button */}
                 <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
                   <div className="min-w-0">
-                    <span className="text-sm font-bold text-emerald-600 block leading-tight truncate">
+                    <span className="block whitespace-nowrap text-sm font-bold leading-tight tabular-nums text-emerald-600">
                       {formatCurrency(effectivePrice)}
                     </span>
                     {p.promotionalPrice && (
-                      <span className="text-[10px] text-slate-400 line-through">
+                      <span className="whitespace-nowrap text-[10px] tabular-nums text-slate-400 line-through">
                         {formatCurrency(p.salePrice)}
                       </span>
                     )}
@@ -156,10 +157,10 @@ export function ProductGrid() {
                     className="h-8 w-8 rounded-lg bg-[#155DFC] hover:bg-blue-700 text-white shrink-0 shadow-xs cursor-pointer disabled:opacity-40"
                     title={
                       isOutOfStock
-                        ? "Rupture de stock"
+                        ? "سالات من الستوك"
                         : inCartQty >= p.quantity
-                        ? "Stock maximum atteint"
-                        : "Ajouter au panier"
+                        ? "ما بقا والو ف الستوك"
+                        : "زيدها للتيكي"
                     }
                   >
                     {inCartQty > 0 ? (

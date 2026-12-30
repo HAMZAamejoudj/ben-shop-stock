@@ -52,7 +52,7 @@ export function QuickExitModal({
   const recordManualExit = useInventoryStore((state) => state.recordManualExit);
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState<ExitReason>("Transfert / retrait manuel");
-  const [location, setLocation] = useState(product?.location || "Magasin Principal");
+  const [location, setLocation] = useState(product?.location || "المحل الكبير");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

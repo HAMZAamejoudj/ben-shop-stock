@@ -23,7 +23,7 @@ export const APP_CONFIG = {
   },
   currentStore: {
     id: "store-main-temara",
-    name: "Ben Alla Info - Magasin Principal",
+    name: "Ben Alla Info — المحل الكبير",
     shortName: "Ben Alla Info",
     city: "Témara / Rabat",
     address: "Avenue Hassan II, Témara, Maroc",

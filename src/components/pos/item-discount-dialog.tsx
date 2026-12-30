@@ -68,7 +68,7 @@ export function ItemDiscountDialog({
           <DialogHeader>
             <div className="flex items-center gap-2 text-blue-600">
               <Tag className="h-5 w-5" />
-              <DialogTitle className="text-base">Remise sur la ligne</DialogTitle>
+              <DialogTitle className="text-base">ريميز على هاد السلعة</DialogTitle>
             </div>
             <DialogDescription className="text-xs truncate">
               {item.name} ({item.quantity} × {formatCurrency(item.unitPrice)})
@@ -91,7 +91,7 @@ export function ItemDiscountDialog({
                 }`}
               >
                 <Percent className="h-3.5 w-3.5" />
-                <span>Pourcentage (%)</span>
+                <span>بالمية (%)</span>
               </button>
 
               <button
@@ -107,13 +107,13 @@ export function ItemDiscountDialog({
                 }`}
               >
                 <Coins className="h-3.5 w-3.5" />
-                <span>Montant fixe (DH)</span>
+                <span>مبلغ ثابت (DH)</span>
               </button>
             </div>
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
-                {type === "percentage" ? "Pourcentage de remise" : "Montant de la remise (DH)"}
+                {type === "percentage" ? "شحال بالمية" : "شحال ديال الفلوس (DH)"}
               </Label>
               <Input
                 type="number"
@@ -130,15 +130,15 @@ export function ItemDiscountDialog({
             {/* Preview Box */}
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
               <div className="flex justify-between text-slate-500">
-                <span>Prix de base TTC :</span>
+                <span>الثمن الأصلي:</span>
                 <span>{formatCurrency(lineBaseTTC)}</span>
               </div>
               <div className="flex justify-between text-rose-600 font-medium">
-                <span>Remise déduite :</span>
+                <span>الريميز:</span>
                 <span>- {formatCurrency(calculatedDiscountAmount)}</span>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-1 font-bold text-slate-900">
-                <span>Nouveau total ligne :</span>
+                <span>الثمن الجديد:</span>
                 <span className="text-emerald-600">{formatCurrency(finalLinePrice)}</span>
               </div>
             </div>
@@ -153,7 +153,7 @@ export function ItemDiscountDialog({
                 onClick={handleRemoveDiscount}
                 className="text-xs text-rose-600 hover:bg-rose-50"
               >
-                Supprimer remise
+                حيّد الريميز
               </Button>
             )}
             <Button
@@ -162,14 +162,14 @@ export function ItemDiscountDialog({
               size="sm"
               onClick={() => onOpenChange(false)}
             >
-              Annuler
+              خرج
             </Button>
             <Button
               type="submit"
               size="sm"
               className="bg-[#155DFC] hover:bg-blue-700 text-white"
             >
-              Appliquer
+              طبّق
             </Button>
           </DialogFooter>
         </form>

@@ -84,7 +84,7 @@ export interface Sale {
   receiptNumber: string; // e.g. "TCK-2025-0142"
   createdAt: string; // ISO date string
   cashier: string; // "Yassine B."
-  store: string; // "Magasin Principal - Centre-ville"
+  store: string; // "المحل الكبير — وسط المدينة"
   customer: {
     id?: string;
     name: string;
