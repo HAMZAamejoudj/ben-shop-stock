@@ -41,7 +41,7 @@ export const MOCK_CATEGORIES: CategoryDistribution[] = [
   },
   {
     id: "accessories",
-    name: "Accessoires & Périphériques",
+    name: "أكسيسوار",
     revenue: 74703,
     percentage: 26,
     color: "#10B981", // Emerald green

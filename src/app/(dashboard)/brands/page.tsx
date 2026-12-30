@@ -2,14 +2,14 @@ import { PageContainer } from "@/components/layout/page-container";
 import { BrandsView } from "@/components/catalog/brands-view";
 
 export const metadata = {
-  title: "Marques | Ben Alla Info Management",
+  title: "الماركات | Ben Alla Info",
   description:
-    "Constructeurs référencés, nombre d'articles et valeur du stock par marque.",
+    "الماركات اللي كتبيع، شحال عندك من كل وحدة وشحال كتسوى ف الستوك.",
 };
 
 export default function BrandsPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer dir="rtl" className="space-y-6">
       <BrandsView />
     </PageContainer>
   );

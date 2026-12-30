@@ -10,7 +10,7 @@ import {
   Trash2,
   Boxes,
   AlertTriangle,
-  ArrowRight,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -84,9 +84,9 @@ export function CategoriesView() {
     if (!pendingDelete) return;
     const result = deleteCategory(pendingDelete.id);
     if (result.success) {
-      toast.success(`Famille "${pendingDelete.name}" supprimée.`);
+      toast.success(`الكاتيݣوري "${pendingDelete.name}" تمسحات.`);
     } else {
-      toast.error(result.error ?? "Suppression impossible.");
+      toast.error(result.error ?? "ما قدرناش نمسحوها.");
     }
     setPendingDelete(null);
   };
@@ -95,16 +95,17 @@ export function CategoriesView() {
 
   return (
     <>
-      {/* Header */}
+      {/* العنوان */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
             <FolderTree className="h-7 w-7 text-[#155DFC]" />
-            Familles de produits
+            الكاتيݣوريات
           </h1>
           <p className="mt-1.5 text-base text-slate-600">
-            Le rangement de votre magasin : chaque article appartient à une famille
-            et à un rayon.
+            كيفاش مرتّب المحل ديالك: كل سلعة عندها كاتيݣوري (مثلا
+            &ldquo;تيليفونات&rdquo;) وعندها رايون داخل فيها (مثلا
+            &ldquo;Samsung&rdquo;).
           </p>
         </div>
 
@@ -116,16 +117,16 @@ export function CategoriesView() {
           className="h-12 gap-2 rounded-xl bg-[#155DFC] text-sm font-semibold text-white hover:bg-[#1150DC]"
         >
           <Plus className="h-4 w-4" />
-          Nouvelle famille
+          زيد كاتيݣوري
         </Button>
       </div>
 
-      {/* Totals */}
+      {/* الأرقام */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <SummaryCard label="Familles" value={String(categories.length)} />
-        <SummaryCard label="Articles rangés" value={String(totalArticles)} />
+        <SummaryCard label="الكاتيݣوريات" value={String(categories.length)} />
+        <SummaryCard label="السلعة المرتّبة" value={String(totalArticles)} />
         <SummaryCard
-          label="Rayons au total"
+          label="كل الرايونات"
           value={String(categories.reduce((n, c) => n + c.subCategories.length, 0))}
         />
       </div>
@@ -135,17 +136,21 @@ export function CategoriesView() {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <div>
             <p className="text-base font-bold text-amber-900">
-              {orphans.length} article(s) sans famille connue
+              <span className="tabular-nums">{orphans.length}</span> ديال
+              السلع بلا كاتيݣوري
             </p>
             <p className="text-sm text-amber-700">
-              Ils sont rangés sous un nom qui n&apos;existe plus :{" "}
-              {[...new Set(orphans.map((p) => p.category))].join(", ")}.
+              مرتّبين تحت سمية ما بقاتش كاينة:{" "}
+              <span dir="auto">
+                {[...new Set(orphans.map((p) => p.category))].join("، ")}
+              </span>
+              .
             </p>
           </div>
         </div>
       )}
 
-      {/* Families */}
+      {/* الكاتيݣوريات */}
       <div className="space-y-3">
         {categories.map((category) => {
           const entry = stats.get(category.name);
@@ -166,7 +171,7 @@ export function CategoriesView() {
                         : [...prev, category.id]
                     )
                   }
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  className="flex min-w-0 flex-1 items-center gap-3 text-start"
                   aria-expanded={isOpen}
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#155DFC]">
@@ -175,7 +180,7 @@ export function CategoriesView() {
 
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className="text-base font-bold text-[#111B35] sm:text-lg">
+                      <span dir="auto" className="text-base font-bold text-[#111B35] sm:text-lg">
                         {category.name}
                       </span>
                       <ChevronDown
@@ -187,16 +192,23 @@ export function CategoriesView() {
                     </span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600">
                       <span className="whitespace-nowrap">
-                        {entry?.articles ?? 0} article(s)
+                        <span className="tabular-nums">
+                          {entry?.articles ?? 0}
+                        </span>{" "}
+                        سلعة
                       </span>
                       <span className="whitespace-nowrap">
-                        {entry?.units ?? 0} en stock
+                        <span className="tabular-nums">{entry?.units ?? 0}</span>{" "}
+                        ف الستوك
                       </span>
-                      <span className="hidden whitespace-nowrap lg:inline">
+                      <span className="hidden whitespace-nowrap tabular-nums lg:inline">
                         {formatCurrency(entry?.value ?? 0, { showDecimals: false })}
                       </span>
                       <span className="whitespace-nowrap">
-                        {category.subCategories.length} rayon(s)
+                        <span className="tabular-nums">
+                          {category.subCategories.length}
+                        </span>{" "}
+                        رايون
                       </span>
                     </span>
                   </span>
@@ -205,7 +217,8 @@ export function CategoriesView() {
                 <div className="flex items-center gap-2 sm:shrink-0">
                   {(entry?.toReorder ?? 0) > 0 && (
                     <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-sm font-semibold text-amber-800">
-                      {entry?.toReorder} à recommander
+                      <span className="tabular-nums">{entry?.toReorder}</span>{" "}
+                      خاصك تكوماندي
                     </span>
                   )}
                   <Button
@@ -216,7 +229,7 @@ export function CategoriesView() {
                       setEditing(category);
                       setFormOpen(true);
                     }}
-                    aria-label={`Modifier ${category.name}`}
+                    aria-label={`بدّل ${category.name}`}
                   >
                     <Pencil className="h-4 w-4 text-slate-600" />
                   </Button>
@@ -225,7 +238,7 @@ export function CategoriesView() {
                     size="icon"
                     className="h-10 w-10 rounded-xl"
                     onClick={() => setPendingDelete(category)}
-                    aria-label={`Supprimer ${category.name}`}
+                    aria-label={`مسح ${category.name}`}
                   >
                     <Trash2 className="h-4 w-4 text-rose-600" />
                   </Button>
@@ -236,7 +249,7 @@ export function CategoriesView() {
                 <div className="border-t border-slate-200 bg-slate-50/70 p-4">
                   {category.subCategories.length === 0 ? (
                     <p className="text-sm text-slate-500">
-                      Aucun rayon dans cette famille.
+                      ما كاين حتى رايون ف هاد الكاتيݣوري.
                     </p>
                   ) : (
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -245,10 +258,10 @@ export function CategoriesView() {
                           key={sub}
                           className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5"
                         >
-                          <span className="min-w-0 truncate text-sm font-medium text-slate-800">
+                          <span dir="auto" className="min-w-0 truncate text-sm font-medium text-slate-800">
                             {sub}
                           </span>
-                          <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">
+                          <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-sm font-semibold tabular-nums text-slate-700">
                             {entry?.bySub.get(sub) ?? 0}
                           </span>
                         </div>
@@ -264,8 +277,8 @@ export function CategoriesView() {
                     <Link
                       href={`/products?category=${encodeURIComponent(category.name)}`}
                     >
-                      Voir les articles de cette famille
-                      <ArrowRight className="h-4 w-4" />
+                      شوف السلعة ديال هاد الكاتيݣوري
+                      <ArrowLeft className="h-4 w-4" />
                     </Link>
                   </Button>
                 </div>
@@ -285,24 +298,28 @@ export function CategoriesView() {
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => !open && setPendingDelete(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent dir="rtl">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Supprimer la famille « {pendingDelete?.name} » ?
+              واش نمسحو الكاتيݣوري &laquo;{" "}
+              <span dir="auto">{pendingDelete?.name}</span> &raquo;؟
             </AlertDialogTitle>
             <AlertDialogDescription>
-              La famille et ses {pendingDelete?.subCategories.length ?? 0} rayon(s)
-              seront retirés. Si des articles y sont encore rangés, la suppression
-              sera refusée.
+              غادي تتمسح هي و{" "}
+              <span className="tabular-nums">
+                {pendingDelete?.subCategories.length ?? 0}
+              </span>{" "}
+              ديال الرايونات اللي فيها. إلا كانت باقي شي سلعة مرتّبة فيها، ما
+              غاديش نخلّيوك تمسحها.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>سمح</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              Supprimer
+              إيه، مسحها
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

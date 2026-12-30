@@ -150,7 +150,11 @@ export function ProductDetailView({ productId }: ProductDetailViewProps) {
 
   // Associated accessories (other accessories from catalog)
   const accessories = products
-    .filter((p) => p.id !== product.id && (p.type === "accessory" || p.category.includes("Accessoires")))
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        (p.type === "accessory" || p.category.includes("أكسيسوار"))
+    )
     .slice(0, 3);
 
   return (

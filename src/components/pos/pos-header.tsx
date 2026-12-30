@@ -37,7 +37,7 @@ const CATEGORY_SHORTCUTS = [
   {
     id: "accessoires",
     label: "أكسيسوار",
-    category: "Accessoires & Périphériques",
+    category: "أكسيسوار",
     icon: Headphones,
     color: "bg-blue-50/80 text-blue-700 border-blue-200 hover:bg-blue-100/80",
     activeColor: "bg-blue-600 text-white border-blue-600 shadow-sm",
@@ -45,7 +45,7 @@ const CATEGORY_SHORTCUTS = [
   {
     id: "telephones",
     label: "تيليفونات",
-    category: "Smartphones & Téléphones",
+    category: "تيليفونات",
     icon: Smartphone,
     color: "bg-purple-50/80 text-purple-700 border-purple-200 hover:bg-purple-100/80",
     activeColor: "bg-purple-600 text-white border-purple-600 shadow-sm",
@@ -53,7 +53,7 @@ const CATEGORY_SHORTCUTS = [
   {
     id: "pc-portable",
     label: "بورطابل",
-    category: "Laptops, Tablets & PCs",
+    category: "بورطابلات وبيسيات",
     icon: Laptop,
     color: "bg-emerald-50/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100/80",
     activeColor: "bg-emerald-600 text-white border-emerald-600 shadow-sm",
@@ -61,7 +61,7 @@ const CATEGORY_SHORTCUTS = [
   {
     id: "pc-gamer",
     label: "بيسي ݣامر",
-    category: "Laptops, Tablets & PCs",
+    category: "بورطابلات وبيسيات",
     icon: Gamepad2,
     color: "bg-orange-50/80 text-orange-700 border-orange-200 hover:bg-orange-100/80",
     activeColor: "bg-orange-600 text-white border-orange-600 shadow-sm",
@@ -69,7 +69,7 @@ const CATEGORY_SHORTCUTS = [
   {
     id: "composants",
     label: "قطع",
-    category: "Composants & Hardware",
+    category: "قطع وهاردوير",
     icon: Cpu,
     color: "bg-cyan-50/80 text-cyan-700 border-cyan-200 hover:bg-cyan-100/80",
     activeColor: "bg-cyan-600 text-white border-cyan-600 shadow-sm",

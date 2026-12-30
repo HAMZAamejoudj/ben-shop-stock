@@ -31,8 +31,8 @@ export function CategoryFormDialog({
 }: CategoryFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        {/* Remounted on each opening, so the fields always start fresh. */}
+      <DialogContent dir="rtl" className="sm:max-w-lg">
+        {/* كتعاود تبدا من اللول ف كل مرة كتحل. */}
         {open && (
           <CategoryFormBody category={category} onDone={() => onOpenChange(false)} />
         )}
@@ -68,14 +68,14 @@ function CategoryFormBody({
       : addCategory(name, subCategories);
 
     if (!result.success) {
-      toast.error(result.error ?? "Enregistrement impossible.");
+      toast.error(result.error ?? "ما قدرناش نسجّلو.");
       return;
     }
 
     toast.success(
       category
-        ? `Famille "${name.trim()}" mise à jour.`
-        : `Famille "${name.trim()}" créée.`
+        ? `الكاتيݣوري "${name.trim()}" تبدّل.`
+        : `الكاتيݣوري "${name.trim()}" تزاد.`
     );
     onDone();
   };
@@ -84,41 +84,41 @@ function CategoryFormBody({
     <form onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>
-          {category ? "Modifier la famille" : "Nouvelle famille de produits"}
+          {category ? "بدّل الكاتيݣوري" : "كاتيݣوري جديد"}
         </DialogTitle>
         <DialogDescription>
-          Une famille regroupe des articles du même genre. Les rayons sont les
-          sous-ensembles à l&apos;intérieur, par exemple « Câbles &amp; Chargeurs ».
+          الكاتيݣوري كتجمع فيه السلع اللي من نفس النوع. والرايونات هوما
+          التقسيمات اللي داخل فيه، مثلا &laquo; كابلات وشارجورات &raquo;.
         </DialogDescription>
       </DialogHeader>
 
       <div className="space-y-5 py-5">
         <div className="space-y-2">
-          <Label htmlFor="cat-name">Nom de la famille</Label>
+          <Label htmlFor="cat-name">سمية الكاتيݣوري</Label>
           <Input
             id="cat-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Accessoires & Périphériques"
+            placeholder="مثلا: أكسيسوار"
             className="h-11"
             autoFocus
           />
           {category && (
             <p className="text-sm text-slate-500">
-              Renommer la famille met à jour tous les articles qui y sont rangés.
+              إلا بدّلتي السمية، غادي تتبدّل ف كل السلعة اللي مرتّبة فيها.
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label>Rayons de cette famille</Label>
+          <Label>الرايونات ديال هاد الكاتيݣوري</Label>
           <div className="space-y-2">
             {rows.map((row, index) => (
               <div key={index} className="flex items-center gap-2">
                 <Input
                   value={row}
                   onChange={(e) => setRow(index, e.target.value)}
-                  placeholder="Câbles & Chargeurs"
+                  placeholder="مثلا: كابلات وشارجورات"
                   className="h-11"
                 />
                 <Button
@@ -127,7 +127,7 @@ function CategoryFormBody({
                   size="icon"
                   className="h-11 w-11 shrink-0 text-slate-400 hover:text-rose-600"
                   onClick={() => setRows((prev) => prev.filter((_, i) => i !== index))}
-                  aria-label="Retirer ce rayon"
+                  aria-label="حيّد هاد الرايون"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -142,20 +142,20 @@ function CategoryFormBody({
             onClick={() => setRows((prev) => [...prev, ""])}
           >
             <Plus className="h-4 w-4" />
-            Ajouter un rayon
+            زيد رايون
           </Button>
         </div>
       </div>
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          Annuler
+          سمح
         </Button>
         <Button
           type="submit"
           className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
         >
-          {category ? "Enregistrer" : "Créer la famille"}
+          {category ? "سجّل البدال" : "زيد الكاتيݣوري"}
         </Button>
       </DialogFooter>
     </form>

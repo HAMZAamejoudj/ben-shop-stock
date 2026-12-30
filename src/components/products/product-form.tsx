@@ -77,10 +77,10 @@ export function ProductForm({
   const [cameraOpen, setCameraOpen] = React.useState(false);
   const [brand, setBrand] = React.useState(initialProduct?.brand || "Lenovo");
   const [category, setCategory] = React.useState(
-    initialProduct?.category || "Laptops, Tablets & PCs"
+    initialProduct?.category || "بورطابلات وبيسيات"
   );
   const [subCategory, setSubCategory] = React.useState(
-    initialProduct?.subCategory || "PC Gamer"
+    initialProduct?.subCategory || "بيسي ݣامر"
   );
   const [status, setStatus] = React.useState(initialProduct?.status || "active");
   const [isFeatured, setIsFeatured] = React.useState(

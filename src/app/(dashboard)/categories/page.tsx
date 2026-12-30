@@ -2,14 +2,14 @@ import { PageContainer } from "@/components/layout/page-container";
 import { CategoriesView } from "@/components/catalog/categories-view";
 
 export const metadata = {
-  title: "Familles de produits | Ben Alla Info Management",
+  title: "الكاتيݣوريات | Ben Alla Info",
   description:
-    "Organisation du catalogue en familles et rayons, avec le nombre d'articles et la valeur de chaque famille.",
+    "كيفاش مرتّبة السلعة ف المحل: كل حاجة عندها كاتيݣوري ورايون.",
 };
 
 export default function CategoriesPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer dir="rtl" className="space-y-6">
       <CategoriesView />
     </PageContainer>
   );
