@@ -29,35 +29,35 @@ export function InventoryNav() {
 
   const tabs = [
     {
-      title: "Mon stock",
+      title: "الستوك ديالي",
       href: "/inventory",
       icon: Boxes,
       exact: true,
     },
     {
-      title: "Entrée de marchandise",
+      title: "سلعة داخلة",
       href: "/inventory/receipts/new",
       icon: ArrowDownToLine,
     },
     {
-      title: "Sortie de marchandise",
+      title: "سلعة خارجة",
       href: "/inventory/outputs/new",
       icon: ArrowUpFromLine,
     },
     {
-      title: "Historique",
+      title: "كلشي اللي وقع",
       href: "/inventory/movements",
       icon: History,
     },
     {
-      title: "Comptage en magasin",
+      title: "حسبان المحل",
       href: "/inventory/counts",
       icon: ClipboardCheck,
       badge: activeSessionsCount > 0 ? activeSessionsCount : undefined,
       badgeVariant: "blue",
     },
     {
-      title: "À recommander",
+      title: "خاصك تكومندي",
       href: "/inventory/alerts",
       icon: AlertTriangle,
       badge: lowStockCount > 0 ? lowStockCount : undefined,
@@ -66,8 +66,8 @@ export function InventoryNav() {
   ];
 
   return (
-    <div className="border-b border-slate-200 bg-white">
-      <div className="flex items-center space-x-1 overflow-x-auto px-4 py-2 scrollbar-none sm:px-6">
+    <div dir="rtl" className="border-b border-slate-200 bg-white">
+      <div className="flex items-center gap-1 overflow-x-auto px-4 py-2 scrollbar-none sm:px-6">
         {tabs.map((tab) => {
           const isActive = tab.exact
             ? pathname === tab.href

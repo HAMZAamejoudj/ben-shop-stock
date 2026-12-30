@@ -133,7 +133,7 @@ function SerialNumbersForm({
     }
 
     if (hasDuplicatesInBatch) {
-      toast.error("Des doublons existent dans les numéros de série saisis.");
+      toast.error("كاين شي رقم مكرر — كل وحدة خاصها رقم ديالها.");
       return;
     }
 
@@ -184,14 +184,14 @@ function SerialNumbersForm({
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Coller une liste en lot
+            لصق ليستة كاملة
           </button>
         </div>
 
         {mode === "single" ? (
           <div className="flex items-center gap-2">
             <Input
-              placeholder="Scanner ou saisir un S/N ou IMEI..."
+              placeholder="سكاني ولا كتب رقم السيري / IMEI..."
               value={currentInput}
               onChange={(e) => setCurrentInput(e.target.value)}
               onKeyDown={(e) => {
@@ -209,13 +209,13 @@ function SerialNumbersForm({
               className="h-10 bg-[#155DFC] hover:bg-blue-700 text-white gap-1.5"
             >
               <Plus className="h-4 w-4" />
-              Ajouter
+              زيد
             </Button>
           </div>
         ) : (
           <div className="space-y-2">
             <Textarea
-              placeholder="Collez plusieurs numéros séparés par des sauts de ligne ou virgules..."
+              placeholder="لصق بزاف ديال الرقام، كل واحد ف سطر ولا مفصولين بفاصلة..."
               value={batchInput}
               onChange={(e) => setBatchInput(e.target.value)}
               rows={4}
@@ -228,7 +228,7 @@ function SerialNumbersForm({
               disabled={!batchInput.trim()}
               className="bg-[#155DFC] hover:bg-blue-700 text-white text-xs"
             >
-              Intégrer les numéros
+              سجّل الرقام
             </Button>
           </div>
         )}
@@ -249,7 +249,7 @@ function SerialNumbersForm({
             )}
             <span>
               {countMatches
-                ? "Quantité complète et vérifiée"
+                ? "كمّلتي كاع الرقام"
                 : `Manque encore ${expectedQuantity - serials.length} numéro(s)`}
             </span>
           </div>
@@ -306,7 +306,7 @@ function SerialNumbersForm({
           variant="outline"
           onClick={onCancel}
         >
-          Annuler
+          بلاتي
         </Button>
         <Button
           type="button"
@@ -341,7 +341,7 @@ export function SerialNumbersDialog({
             onSave={(serials) => {
               onSave(serials);
               onOpenChange(false);
-              toast.success("Numéros de série validés pour cet article.");
+              toast.success("تسجلو الرقام ديال هاد السلعة.");
             }}
             onCancel={() => onOpenChange(false)}
           />

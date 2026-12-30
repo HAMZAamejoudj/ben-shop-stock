@@ -53,7 +53,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useInventoryStore } from "@/stores/inventory-store";
 import { useProductsStore } from "@/stores/products-store";
-import { formatCurrency, formatDateTime } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
+import { formatDateTimeAr } from "@/lib/stock-display";
 import { toast } from "sonner";
 
 export default function PhysicalInventoryPage() {
@@ -105,7 +106,7 @@ export default function PhysicalInventoryPage() {
     setCreateModalOpen(false);
     setNewTitle("");
     setNewNotes("");
-    toast.success("Nouvelle session d'inventaire physique créée.");
+    toast.success("بدينا حسبان جديد.");
   };
 
   const handleApplySession = () => {
@@ -119,7 +120,7 @@ export default function PhysicalInventoryPage() {
     if (result.success) {
       toast.success(
         `Inventaire ${activeSession.reference} validé ! Le stock du magasin a été régularisé en direct.`,
-        { description: "Mouvements d'ajustement générés dans le journal." }
+        { description: "التصحيحات تسجلو ف كلشي اللي وقع." }
       );
     } else {
       toast.error(result.error || "Une erreur est survenue lors de la validation.");
@@ -130,20 +131,20 @@ export default function PhysicalInventoryPage() {
     <div>
       <InventoryNav />
 
-      <PageContainer className="space-y-6 pt-6">
+      <PageContainer dir="rtl" className="space-y-6 pt-6">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Inventaires physiques
+                حسبان المحل
               </h1>
               <Badge className="bg-blue-100 text-blue-800 border-blue-200">
-                Comptage & Régularisation
+                حسبان وتصحيح
               </Badge>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Effectuez des comptages périodiques, identifiez les écarts de stock et ajustez les quantités en un clic.
+              حسب السلعة اللي عندك ف المحل بعينيك، وقارنها مع اللي ف التطبيق. إلا لقيتي فرق، التطبيق كيصححو بدوسة وحدة.
             </p>
           </div>
 
@@ -153,14 +154,14 @@ export default function PhysicalInventoryPage() {
             className="gap-2 bg-[#155DFC] hover:bg-blue-700 text-white shadow-xs"
           >
             <Plus className="h-4 w-4" />
-            <span>Nouvel inventaire</span>
+            <span>بدا حسبان جديد</span>
           </Button>
         </div>
 
         {/* Sessions Horizontal Selector Card */}
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            <span>Sessions d&apos;inventaire ({countSessions.length})</span>
+            <span>الحسبانات ({countSessions.length})</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -190,7 +191,7 @@ export default function PhysicalInventoryPage() {
                           : "bg-blue-100 text-blue-800 border-blue-200 text-[10px]"
                       }
                     >
-                      {isClosed ? "Clôturé" : "En cours"}
+                      {isClosed ? "سالا" : "مازال"}
                     </Badge>
                   </div>
 
@@ -209,7 +210,7 @@ export default function PhysicalInventoryPage() {
                           : "text-amber-600"
                       }`}
                     >
-                      Écart: {session.totalDiscrepancyQuantity > 0 ? "+" : ""}
+                      الفرق: {session.totalDiscrepancyQuantity > 0 ? "+" : ""}
                       {session.totalDiscrepancyQuantity} u.
                     </span>
                   </div>
@@ -233,23 +234,23 @@ export default function PhysicalInventoryPage() {
                     {isCompleted ? (
                       <Badge className="bg-emerald-50 text-emerald-800 border-emerald-200 gap-1 text-xs">
                         <Lock className="h-3 w-3" />
-                        Inventaire clôturé et validé
+                        الحسبان سالا وتصحح
                       </Badge>
                     ) : (
                       <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
-                        Comptage modifiable
+                        باقي تقدر تبدل
                       </Badge>
                     )}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                      Créé le {formatDateTime(activeSession.createdAt)}
+                      بدا {formatDateTimeAr(activeSession.createdAt)}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                      Périmètre : {activeSession.category} ({activeSession.location})
+                      النوع: {activeSession.category} ({activeSession.location})
                     </span>
                   </div>
                 </div>
@@ -263,11 +264,11 @@ export default function PhysicalInventoryPage() {
                       className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer"
                     >
                       <CheckCircle2 className="h-4 w-4" />
-                      <span>Régulariser et clôturer le stock</span>
+                      <span>صحّح الستوك وسالي</span>
                     </Button>
                   ) : (
                     <div className="text-xs text-slate-400 italic">
-                      Clôturé le {formatDateTime(activeSession.completedAt || activeSession.createdAt)} par {activeSession.user}
+                      سالا {formatDateTimeAr(activeSession.completedAt || activeSession.createdAt)} — دارها {activeSession.user}
                     </div>
                   )}
                 </div>
@@ -277,19 +278,19 @@ export default function PhysicalInventoryPage() {
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-slate-100 pt-4 text-center">
                 <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                    Stock théorique
+                    اللي ف التطبيق
                   </span>
                   <p className="text-xl font-bold text-slate-800 mt-0.5">
-                    {activeSession.totalExpected} unités
+                    {activeSession.totalExpected} وحدة
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
                   <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                    Stock réel compté
+                    اللي حسبتي بعينيك
                   </span>
                   <p className="text-xl font-bold text-slate-900 mt-0.5">
-                    {activeSession.totalCounted} unités
+                    {activeSession.totalCounted} وحدة
                   </p>
                 </div>
 
@@ -303,7 +304,7 @@ export default function PhysicalInventoryPage() {
                   }`}
                 >
                   <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
-                    Écart net unités
+                    الفرق
                   </span>
                   <div className="flex items-center justify-center gap-1 mt-0.5 font-bold text-xl">
                     {activeSession.totalDiscrepancyQuantity < 0 ? (
@@ -338,7 +339,7 @@ export default function PhysicalInventoryPage() {
                   }`}
                 >
                   <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
-                    Écart financier (HT)
+                    الفرق بالفلوس
                   </span>
                   <p
                     className={`text-xl font-bold mt-0.5 ${
@@ -362,15 +363,15 @@ export default function PhysicalInventoryPage() {
                 <Table>
                   <TableHeader className="bg-slate-50/80">
                     <TableRow>
-                      <TableHead className="w-[300px]">Article / Référence</TableHead>
-                      <TableHead className="w-[160px]">Emplacement</TableHead>
-                      <TableHead className="w-[120px] text-right">Théorique</TableHead>
+                      <TableHead className="w-[300px]">السلعة</TableHead>
+                      <TableHead className="w-[160px]">فين كاينة</TableHead>
+                      <TableHead className="w-[120px] text-right">ف التطبيق</TableHead>
                       <TableHead className="w-[140px] text-center">
-                        Compté réel
+                        حسبتي شحال
                       </TableHead>
-                      <TableHead className="w-[100px] text-right">Écart (u.)</TableHead>
-                      <TableHead className="w-[140px] text-right">Écart valeur (HT)</TableHead>
-                      <TableHead className="w-[220px]">Remarque / Justification</TableHead>
+                      <TableHead className="w-[100px] text-right">الفرق</TableHead>
+                      <TableHead className="w-[140px] text-right">الفرق بالفلوس</TableHead>
+                      <TableHead className="w-[220px]">الشرح</TableHead>
                     </TableRow>
                   </TableHeader>
 
@@ -398,13 +399,13 @@ export default function PhysicalInventoryPage() {
                               <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono mt-0.5">
                                 <span>SKU: {item.sku}</span>
                                 <span>•</span>
-                                <span>Code: {item.barcode}</span>
+                                <span>الكود: {item.barcode}</span>
                               </div>
                             </div>
                           </TableCell>
 
                           {/* Location */}
-                          <TableCell className="text-xs text-slate-600 truncate max-w-[160px]">
+                          <TableCell dir="auto" className="text-xs text-slate-600 truncate max-w-[160px]">
                             {item.location}
                           </TableCell>
 
@@ -475,7 +476,7 @@ export default function PhysicalInventoryPage() {
                               </span>
                             ) : (
                               <Input
-                                placeholder="Motif de l'écart..."
+                                placeholder="علاش كاين الفرق..."
                                 value={item.notes || ""}
                                 onChange={(e) =>
                                   updateCountItem(
@@ -510,18 +511,18 @@ export default function PhysicalInventoryPage() {
                 <DialogTitle className="text-xl">Créer un inventaire physique</DialogTitle>
               </div>
               <DialogDescription>
-                Initialise une campagne de comptage en gelant le stock théorique de référence.
+                التطبيق كيسجّل الأرقام اللي عندو دابا، وانت تمشي تحسب ف المحل وتعمّر اللي لقيتي.
               </DialogDescription>
             </DialogHeader>
 
             <div className="my-4 space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="session-title" className="text-xs font-semibold">
-                  Titre de l&apos;inventaire *
+                  سمّي هاد الحسبان ⭐
                 </Label>
                 <Input
                   id="session-title"
-                  placeholder="Ex: Inventaire général fin de mois / Smartphones vitrine"
+                  placeholder="مثلا: حسبان آخر الشهر / تيليفونات الفيترين"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="h-10"
@@ -532,14 +533,14 @@ export default function PhysicalInventoryPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="session-cat" className="text-xs font-semibold">
-                    Périmètre / Catégorie
+                    أشمن نوع
                   </Label>
                   <Select value={newCategory} onValueChange={setNewCategory}>
                     <SelectTrigger id="session-cat" className="h-10">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Tous les produits</SelectItem>
+                      <SelectItem value="all">كلشي</SelectItem>
                       {categories.map((c) => (
                         <SelectItem key={c} value={c}>
                           {c}
@@ -551,13 +552,13 @@ export default function PhysicalInventoryPage() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="session-loc" className="text-xs font-semibold">
-                    Emplacement magasin
+                    فين ف المحل
                   </Label>
                   <Input
                     id="session-loc"
                     value={newLocation}
                     onChange={(e) => setNewLocation(e.target.value)}
-                    placeholder="Ex: Magasin Principal"
+                    placeholder="مثلا: المحل الكبير"
                     className="h-10"
                   />
                 </div>
@@ -565,13 +566,13 @@ export default function PhysicalInventoryPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="session-notes" className="text-xs font-semibold">
-                  Notes / Directives de comptage
+                  ملاحظات للي غادي يحسب
                 </Label>
                 <Textarea
                   id="session-notes"
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
-                  placeholder="Instructions pour les équipes en rayon..."
+                  placeholder="شنو خاصهم يديرو، منين يبداو..."
                   rows={2}
                   className="resize-none text-xs"
                 />
@@ -584,13 +585,13 @@ export default function PhysicalInventoryPage() {
                 variant="outline"
                 onClick={() => setCreateModalOpen(false)}
               >
-                Annuler
+                بلاتي
               </Button>
               <Button
                 type="submit"
                 className="bg-[#155DFC] hover:bg-blue-700 text-white"
               >
-                Générer la session
+                بدا الحسبان
               </Button>
             </DialogFooter>
           </form>
@@ -603,29 +604,29 @@ export default function PhysicalInventoryPage() {
           <AlertDialogHeader>
             <div className="flex items-center gap-2 text-emerald-600">
               <CheckCircle2 className="h-5 w-5" />
-              <AlertDialogTitle>Régulariser et clôturer l&apos;inventaire ?</AlertDialogTitle>
+              <AlertDialogTitle>واش بصح نصححو الستوك ونساليو؟</AlertDialogTitle>
             </div>
             <AlertDialogDescription className="space-y-2 text-xs text-slate-600">
               <p>
-                Cette action va enregistrer des <strong>mouvements d&apos;ajustement immuables</strong> dans l&apos;historique pour chaque article dont l&apos;écart est non nul.
+                غادي نسجلو <strong>تصحيحات ما كيتمسحوش</strong> ف كلشي اللي وقع، ل chaque article dont l&apos;écart est non nul.
               </p>
               <p>
-                Écart global : <strong>{activeSession?.totalDiscrepancyQuantity > 0 ? "+" : ""}{activeSession?.totalDiscrepancyQuantity} unité(s)</strong> pour un impact de{" "}
+                الفرق الكامل: <strong>{activeSession?.totalDiscrepancyQuantity > 0 ? "+" : ""}{activeSession?.totalDiscrepancyQuantity} unité(s)</strong> pour un impact de{" "}
                 <strong>{formatCurrency(activeSession?.totalDiscrepancyValueHT || 0)} HT</strong>.
               </p>
               <p className="font-semibold text-slate-800">
-                Une fois validée, la session d&apos;inventaire sera verrouillée définitivement.
+                ملي تصادق، هاد الحسبان كيتسدّ ومايمكنش تبدلو.
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>Annuler</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>بلاتي</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleApplySession}
               disabled={isSubmitting}
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
-              Confirmer la régularisation
+              إيه، صحّح الستوك
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

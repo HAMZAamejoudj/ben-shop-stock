@@ -25,7 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useInventoryStore } from "@/stores/inventory-store";
 import type { Product } from "@/types/product";
-import type { ExitReason } from "@/types/inventory";
+import { EXIT_REASON_LABEL, type ExitReason } from "@/types/inventory";
 
 interface QuickExitModalProps {
   product: Product | null;
@@ -69,13 +69,13 @@ export function QuickExitModal({
     e.preventDefault();
 
     if (isInvalidQuantity) {
-      toast.error("La quantité sortie doit être supérieure à zéro.");
+      toast.error("الكمية خاصها تكون كثر من صفر.");
       return;
     }
 
     if (isStockInsufficient) {
       toast.error(
-        `Opération bloquée : le stock disponible (${currentStock}) est insuffisant pour sortir ${numQuantity} unité(s). Le stock ne peut pas être négatif.`
+        `ما يمكنش: عندك غير ${currentStock} ف الستوك، وبغيتي تحيّد ${numQuantity}. الستوك ما يقدرش ينقص على صفر.`
       );
       return;
     }
@@ -95,8 +95,8 @@ export function QuickExitModal({
 
     if (result.success) {
       toast.success(
-        `Sortie de -${numQuantity} unité(s) enregistrée pour ${product.name}. Stock restant: ${remainingStock}.`,
-        { description: "Mouvement consigné dans l'historique (mode démo)." }
+        `حيدنا ${numQuantity} من "${product.name}". باقي ${remainingStock}.`,
+        { description: "تسجلات ف كلشي اللي وقع. ⚠ باقي بلا باز دوني." }
       );
       onOpenChange(false);
       setQuantity(1);
@@ -115,10 +115,10 @@ export function QuickExitModal({
           <DialogHeader>
             <div className="flex items-center gap-2 text-rose-600">
               <MinusCircle className="h-5 w-5" />
-              <DialogTitle className="text-xl">Sortie manuelle de stock</DialogTitle>
+              <DialogTitle className="text-xl">حيّد سلعة من الستوك</DialogTitle>
             </div>
             <DialogDescription>
-              Déduisez des articles du stock avec motif obligatoire et contrôle de disponibilité.
+              حيّد وحدات من الستوك. خاصك تقول علاش، والتطبيق ما يخليكش تحيّد كثر من اللي عندك.
             </DialogDescription>
           </DialogHeader>
 
@@ -140,7 +140,7 @@ export function QuickExitModal({
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <span>SKU: {product.sku}</span>
                   <span>•</span>
-                  <span>Code-barres: {product.barcode}</span>
+                  <span>الكود بار: {product.barcode}</span>
                 </div>
               </div>
             </div>
@@ -195,7 +195,7 @@ export function QuickExitModal({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="exit-quantity" className="text-xs font-semibold">
-                    Quantité à déduire *
+                    شحال باغي تحيّد ⭐
                   </Label>
                   <Input
                     id="exit-quantity"
@@ -210,7 +210,7 @@ export function QuickExitModal({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="exit-ref" className="text-xs font-semibold">
-                    Référence bon de sortie
+                    رقم البون (اختياري)
                   </Label>
                   <Input
                     id="exit-ref"
@@ -224,7 +224,7 @@ export function QuickExitModal({
 
               <div className="space-y-1.5">
                 <Label htmlFor="exit-reason" className="text-xs font-semibold">
-                  Motif de la sortie *
+                  علاش كتحيّدها ⭐
                 </Label>
                 <Select
                   value={reason}
@@ -236,7 +236,7 @@ export function QuickExitModal({
                   <SelectContent>
                     {EXIT_REASONS.map((r) => (
                       <SelectItem key={r} value={r}>
-                        {r}
+                        {EXIT_REASON_LABEL[r]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -245,26 +245,26 @@ export function QuickExitModal({
 
               <div className="space-y-1.5">
                 <Label htmlFor="exit-location" className="text-xs font-semibold">
-                  Emplacement d&apos;origine
+                  منين كتحيّدها
                 </Label>
                 <Input
                   id="exit-location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Ex: Magasin Principal"
+                  placeholder="مثلا: المحل الكبير"
                   className="h-10"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="exit-notes" className="text-xs font-semibold">
-                  Justification détaillée
+                  الشرح ⭐
                 </Label>
                 <Textarea
                   id="exit-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Détaillez la raison de cette sortie manuelle..."
+                  placeholder="شرح علاش كتحيّدها..."
                   rows={2}
                   className="resize-none text-sm"
                 />
@@ -279,7 +279,7 @@ export function QuickExitModal({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              Annuler
+              بلاتي
             </Button>
             <Button
               type="submit"
@@ -292,7 +292,7 @@ export function QuickExitModal({
                   Traitement...
                 </>
               ) : (
-                "Confirmer la sortie"
+                "حيّدها من الستوك"
               )}
             </Button>
           </DialogFooter>

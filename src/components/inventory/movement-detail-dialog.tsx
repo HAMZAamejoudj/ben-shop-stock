@@ -93,7 +93,7 @@ export function MovementDetailDialog({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Article concerné
+                  أشمن سلعة
                 </p>
                 <h4 className="mt-0.5 font-semibold text-slate-900">
                   {movement.productName}
@@ -101,7 +101,7 @@ export function MovementDetailDialog({
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>SKU: {movement.sku}</span>
                   <span>•</span>
-                  <span>Code-barres: {movement.barcode}</span>
+                  <span>الكود بار: {movement.barcode}</span>
                 </div>
               </div>
               <Button asChild size="sm" variant="outline" className="h-8 gap-1.5 shrink-0">
@@ -110,7 +110,7 @@ export function MovementDetailDialog({
                   onClick={() => onOpenChange(false)}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                  Fiche
+                  شوفها
                 </Link>
               </Button>
             </div>
@@ -232,7 +232,7 @@ export function MovementDetailDialog({
 
         <div className="flex justify-end pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Fermer
+            سدّ
           </Button>
         </div>
       </DialogContent>

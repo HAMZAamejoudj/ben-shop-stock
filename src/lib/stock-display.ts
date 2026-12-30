@@ -23,7 +23,7 @@ import type { Product } from "@/types/product";
 export type MovementDirection = "in" | "out" | "neutral";
 
 export interface MovementPresentation {
-  /** Plain-French label, no jargon. */
+  /** Plain-Darija label, no jargon. */
   label: string;
   /** One short sentence explaining what actually happened. */
   hint: string;
@@ -45,80 +45,80 @@ const NEUTRAL_PILL = "bg-indigo-50 text-indigo-700 border-indigo-300";
 
 const MOVEMENT_PRESENTATION: Record<StockMovementType, MovementPresentation> = {
   INITIAL_STOCK: {
-    label: "Stock de départ",
-    hint: "Quantité enregistrée à la création de l'article",
+    label: "ستوك البداية",
+    hint: "الكمية اللي كتبتي ملي زدتي السلعة لوّل مرة",
     direction: "in",
     icon: Boxes,
     iconClass: IN_ICON,
     pillClass: IN_PILL,
   },
   PURCHASE_RECEIPT: {
-    label: "Marchandise reçue",
-    hint: "Livraison d'un fournisseur ajoutée au stock",
+    label: "سلعة وصلات",
+    hint: "جابها ليك الفورنيسور وزادت ف الستوك",
     direction: "in",
     icon: ArrowDownToLine,
     iconClass: IN_ICON,
     pillClass: IN_PILL,
   },
   MANUAL_IN: {
-    label: "Ajout manuel",
-    hint: "Articles ajoutés à la main au stock",
+    label: "زدتيها بيدك",
+    hint: "زدتي السلعة ف الستوك بيدك، بلا كومند",
     direction: "in",
     icon: PackageOpen,
     iconClass: IN_ICON,
     pillClass: IN_PILL,
   },
   RETURN_IN: {
-    label: "Retour en stock",
-    hint: "Article remis en rayon après un retour ou une annulation",
+    label: "رجعات للستوك",
+    hint: "الكليان رجّعها، ولا البيعة تلغات، ورجعات للرايون",
     direction: "in",
     icon: Undo2,
     iconClass: IN_ICON,
     pillClass: IN_PILL,
   },
   SALE_POS: {
-    label: "Vendu en caisse",
-    hint: "Article encaissé au comptoir, retiré du stock",
+    label: "تباعت ف الكيس",
+    hint: "تباعت للكليان، وتحيدات من الستوك أوطوماتيك",
     direction: "out",
     icon: ShoppingCart,
     iconClass: OUT_ICON,
     pillClass: OUT_PILL,
   },
   REPAIR_PART: {
-    label: "Pièce montée en réparation",
-    hint: "Pièce prise du stock et installée sur un appareil client",
+    label: "قطعة دخلات ف ريباراسيون",
+    hint: "خديتي القطعة من الستوك وركّبتيها ف جهاز ديال كليان",
     direction: "out",
     icon: Wrench,
     iconClass: OUT_ICON,
     pillClass: OUT_PILL,
   },
   REPAIR_PART_OUT: {
-    label: "Pièce montée en réparation",
-    hint: "Pièce prise du stock et installée sur un appareil client",
+    label: "قطعة دخلات ف ريباراسيون",
+    hint: "خديتي القطعة من الستوك وركّبتيها ف جهاز ديال كليان",
     direction: "out",
     icon: Wrench,
     iconClass: OUT_ICON,
     pillClass: OUT_PILL,
   },
   MANUAL_OUT: {
-    label: "Retrait manuel",
-    hint: "Articles sortis du stock à la main",
+    label: "حيدتيها بيدك",
+    hint: "حيدتي السلعة من الستوك بيدك، بلا بيعة",
     direction: "out",
     icon: ArrowUpFromLine,
     iconClass: OUT_ICON,
     pillClass: OUT_PILL,
   },
   DAMAGE_OUT: {
-    label: "Cassé, perdu ou volé",
-    hint: "Article retiré du stock car inutilisable",
+    label: "تهرسات، ضاعت ولا تسرقات",
+    hint: "تحيدات من الستوك حيت ما بقاتش صالحة للبيع",
     direction: "out",
     icon: ShieldAlert,
     iconClass: OUT_ICON,
     pillClass: OUT_PILL,
   },
   ADJUSTMENT: {
-    label: "Correction du stock",
-    hint: "Quantité corrigée après un comptage en magasin",
+    label: "تصحيح الستوك",
+    hint: "حسبتي السلعة ف المحل ولقيتي الرقم ماشي هو هذاك، فصححتيه",
     direction: "neutral",
     icon: Scale,
     iconClass: NEUTRAL_ICON,
@@ -153,12 +153,12 @@ export const MOVEMENT_FILTER_GROUPS: {
 }[] = [
   {
     id: "in",
-    label: "Entrées de marchandise",
+    label: "سلعة دخلات",
     types: ["INITIAL_STOCK", "PURCHASE_RECEIPT", "MANUAL_IN", "RETURN_IN"],
   },
   {
     id: "out",
-    label: "Sorties de marchandise",
+    label: "سلعة خرجات",
     types: [
       "SALE_POS",
       "REPAIR_PART",
@@ -167,7 +167,7 @@ export const MOVEMENT_FILTER_GROUPS: {
       "DAMAGE_OUT",
     ],
   },
-  { id: "fix", label: "Corrections de stock", types: ["ADJUSTMENT"] },
+  { id: "fix", label: "تصحيحات", types: ["ADJUSTMENT"] },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -178,7 +178,7 @@ export type StockLevelId = "out" | "critical" | "low" | "ok";
 
 export interface StockLevel {
   id: StockLevelId;
-  /** Plain French, understandable without any training. */
+  /** Plain Darija, understandable without any training. */
   label: string;
   /** Short action the owner should take. */
   action: string;
@@ -193,8 +193,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
   if (quantity <= 0) {
     return {
       id: "out",
-      label: "Épuisé",
-      action: "À commander d'urgence",
+      label: "سالات",
+      action: "كومندي دغيا",
       badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
       barClass: "bg-rose-500",
       dotClass: "bg-rose-500",
@@ -204,8 +204,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
   if (quantity <= Math.max(1, Math.floor(alertThreshold / 2))) {
     return {
       id: "critical",
-      label: "Presque fini",
-      action: "À commander maintenant",
+      label: "قريبة تسالي",
+      action: "كومندي دابا",
       badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
       barClass: "bg-orange-500",
       dotClass: "bg-orange-500",
@@ -215,8 +215,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
   if (quantity <= alertThreshold) {
     return {
       id: "low",
-      label: "Stock bas",
-      action: "À surveiller",
+      label: "الستوك ناقص",
+      action: "ردّ البال",
       badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
       barClass: "bg-amber-500",
       dotClass: "bg-amber-500",
@@ -225,8 +225,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
 
   return {
     id: "ok",
-    label: "Stock suffisant",
-    action: "Rien à faire",
+    label: "كافياك",
+    action: "ما خاصك تدير والو",
     badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
     barClass: "bg-emerald-500",
     dotClass: "bg-emerald-500",
@@ -249,18 +249,18 @@ export function getStockBarPercent(
 /*  Dates in plain language                                                    */
 /* -------------------------------------------------------------------------- */
 
-const DAY_LABEL = new Intl.DateTimeFormat("fr-FR", {
+const DAY_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
   weekday: "long",
   day: "numeric",
   month: "long",
 });
 
-const TIME_LABEL = new Intl.DateTimeFormat("fr-FR", {
+const TIME_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
   hour: "2-digit",
   minute: "2-digit",
 });
 
-/** "Aujourd'hui" / "Hier" / "lundi 22 décembre". */
+/** "اليوم" / "البارح" / "الاثنين، 22 دجنبر". */
 export function formatDayGroup(iso: string): string {
   const date = new Date(iso);
   const today = new Date();
@@ -268,8 +268,8 @@ export function formatDayGroup(iso: string): string {
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const diffDays = Math.round((startOf(today) - startOf(date)) / 86_400_000);
 
-  if (diffDays === 0) return "Aujourd'hui";
-  if (diffDays === 1) return "Hier";
+  if (diffDays === 0) return "اليوم";
+  if (diffDays === 1) return "البارح";
   return DAY_LABEL.format(date);
 }
 
@@ -281,4 +281,23 @@ export function formatClock(iso: string): string {
 /** Stable key used to bucket movements per calendar day. */
 export function dayKey(iso: string): string {
   return new Date(iso).toISOString().slice(0, 10);
+}
+
+const DATE_TIME_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/**
+ * "20 يناير 2025، 18:30"
+ *
+ * The app-wide formatDateTime still writes French, because most pages are
+ * still in French; this one serves the pages already in Darija and goes
+ * away once that is everywhere.
+ */
+export function formatDateTimeAr(iso: string): string {
+  return DATE_TIME_LABEL.format(new Date(iso));
 }

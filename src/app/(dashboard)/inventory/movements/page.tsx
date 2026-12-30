@@ -7,7 +7,7 @@ import {
   Search,
   Download,
   RotateCcw,
-  ChevronRight,
+  ChevronLeft,
   Inbox,
   TrendingDown,
   TrendingUp,
@@ -99,15 +99,20 @@ function MovementRow({
 
           {/* Line 3 — stock before/after, clock, who */}
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-semibold tabular-nums text-slate-700">
-              <span className="text-slate-500">{movement.previousQuantity}</span>
-              <ChevronRight className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-900">{movement.newQuantity}</span>
-              <span className="ml-0.5 font-normal text-slate-500">en stock</span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
+              <span className="font-normal text-slate-500">كان</span>
+              <span className="tabular-nums text-slate-500">
+                {movement.previousQuantity}
+              </span>
+              <ChevronLeft className="h-4 w-4 text-slate-400" />
+              <span className="font-normal text-slate-500">ولا</span>
+              <span className="tabular-nums text-slate-900">
+                {movement.newQuantity}
+              </span>
             </span>
 
             <span className="text-slate-500">{formatClock(movement.createdAt)}</span>
-            <span className="text-slate-500">par {movement.user}</span>
+            <span className="text-slate-500">دارها {movement.user}</span>
 
             {movement.totalCostDelta !== 0 && (
               <span
@@ -239,28 +244,28 @@ function MovementsContent() {
     <div>
       <InventoryNav />
 
-      <PageContainer className="space-y-6 pt-6">
+      <PageContainer dir="rtl" className="space-y-6 pt-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
               <History className="h-7 w-7 text-[#155DFC]" />
-              Historique du stock
+              كلشي اللي وقع ف الستوك
             </h1>
             <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
-              Tout ce qui est entré et sorti du magasin, du plus récent au plus ancien.
-              Cliquez sur une ligne pour voir le détail complet.
+              كلشي اللي دخل وخرج من المحل، من الجديد للقديم. دوس على شي سطر
+              باش تشوف كاع التفاصيل: شكون دارها، إمتا، وعلاش.
             </p>
           </div>
 
           <Button
             type="button"
             variant="outline"
-            onClick={() => toast.info("L'export sera disponible avec le module Rapports.")}
+            onClick={() => toast.info("الإكسبور غادي يكون مع صفحة الرابورات.")}
             className="h-11 shrink-0 gap-2 rounded-xl"
           >
             <Download className="h-4 w-4" />
-            Exporter
+            خرّج الليستة
           </Button>
         </div>
 
@@ -269,7 +274,7 @@ function MovementsContent() {
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
               <TrendingUp className="h-4 w-4" />
-              Articles entrés
+              سلعة دخلات
             </div>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-emerald-900">
               +{summary.unitsIn}
@@ -279,7 +284,7 @@ function MovementsContent() {
           <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-rose-800">
               <TrendingDown className="h-4 w-4" />
-              Articles sortis
+              سلعة خرجات
             </div>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-rose-900">
               −{summary.unitsOut}
@@ -289,7 +294,7 @@ function MovementsContent() {
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <History className="h-4 w-4" />
-              Opérations affichées
+              عمليات مبيّنة
             </div>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#111B35]">
               {summary.total}
@@ -308,7 +313,7 @@ function MovementsContent() {
                   setSearchQuery(e.target.value);
                   setVisibleCount(25);
                 }}
-                placeholder="Chercher un article, une référence, un code-barres…"
+                placeholder="قلّب على سلعة، رقم، ولا كود بار…"
                 className="h-12 rounded-xl border-slate-200 pl-11 text-base"
               />
             </div>
@@ -322,10 +327,10 @@ function MovementsContent() {
                 }}
               >
                 <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                  <SelectValue placeholder="Type" />
+                  <SelectValue placeholder="النوع" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les mouvements</SelectItem>
+                  <SelectItem value="all">كاع الحركات</SelectItem>
                   {MOVEMENT_FILTER_GROUPS.map((g) => (
                     <SelectItem key={g.id} value={g.id}>
                       {g.label}
@@ -343,13 +348,13 @@ function MovementsContent() {
                 }}
               >
                 <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-44">
-                  <SelectValue placeholder="Période" />
+                  <SelectValue placeholder="الوقت" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Depuis le début</SelectItem>
-                  <SelectItem value="today">Aujourd&apos;hui</SelectItem>
-                  <SelectItem value="7d">7 derniers jours</SelectItem>
-                  <SelectItem value="30d">30 derniers jours</SelectItem>
+                  <SelectItem value="all">من البداية</SelectItem>
+                  <SelectItem value="today">اليوم</SelectItem>
+                  <SelectItem value="7d">آخر 7 أيام</SelectItem>
+                  <SelectItem value="30d">آخر 30 يوم</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -361,10 +366,10 @@ function MovementsContent() {
                 }}
               >
                 <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                  <SelectValue placeholder="Article" />
+                  <SelectValue placeholder="السلعة" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
-                  <SelectItem value="all">Tous les articles</SelectItem>
+                  <SelectItem value="all">كاع السلع</SelectItem>
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name}
@@ -382,7 +387,7 @@ function MovementsContent() {
                 className="h-12 shrink-0 gap-2 rounded-xl text-sm text-slate-600 hover:text-slate-900"
               >
                 <RotateCcw className="h-4 w-4" />
-                Tout afficher
+                وري كلشي
               </Button>
             )}
           </div>
@@ -393,15 +398,14 @@ function MovementsContent() {
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-20 text-center">
             <Inbox className="h-12 w-12 text-slate-300" />
             <p className="text-lg font-semibold text-slate-700">
-              Aucun mouvement à afficher
+              ما كاينة حتى حركة
             </p>
             <p className="max-w-sm text-sm text-slate-500">
-              Changez les filtres ou enregistrez une entrée de marchandise pour voir
-              l&apos;historique se remplir.
+              بدّل الفيلتر، ولا سجّل شي سلعة داخلة وغادي تبان هنا.
             </p>
             {hasActiveFilters && (
               <Button variant="outline" onClick={handleResetFilters} className="mt-1 rounded-xl">
-                Tout afficher
+                وري كلشي
               </Button>
             )}
           </div>
@@ -415,7 +419,7 @@ function MovementsContent() {
                     {day.label}
                   </h2>
                   <span className="text-sm text-slate-500">
-                    {day.items.length} opération{day.items.length > 1 ? "s" : ""}
+                    {day.items.length} عملية
                   </span>
                   {day.unitsIn > 0 && (
                     <span className="rounded-lg bg-emerald-100 px-2 py-0.5 text-sm font-bold tabular-nums text-emerald-800">
@@ -444,7 +448,7 @@ function MovementsContent() {
                   onClick={() => setVisibleCount((c) => c + 25)}
                   className="h-12 rounded-xl px-8 text-base"
                 >
-                  Afficher plus ({filteredMovements.length - visibleCount} restants)
+                  وري كثر ({filteredMovements.length - visibleCount} باقيين)
                 </Button>
               </div>
             )}
@@ -453,9 +457,9 @@ function MovementsContent() {
 
         {/* Jump back to the catalogue */}
         <p className="pb-4 text-center text-sm text-slate-500">
-          Besoin de corriger une quantité ?{" "}
+          بغيتي تصحح شي كمية؟{" "}
           <Link href="/inventory" className="font-semibold text-[#155DFC] hover:underline">
-            Retour à la vue d&apos;ensemble du stock
+            رجع للستوك
           </Link>
         </p>
       </PageContainer>

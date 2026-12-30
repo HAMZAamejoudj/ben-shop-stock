@@ -122,7 +122,7 @@ function ArticleRow({
             <span className="whitespace-nowrap font-mono text-xs">{product.sku}</span>
             {product.trackingMode === "serial" && (
               <span className="whitespace-nowrap rounded bg-violet-100 px-1.5 py-0.5 text-xs font-semibold text-violet-700">
-                Suivi par IMEI
+                كل وحدة بالـ IMEI
               </span>
             )}
           </p>
@@ -138,7 +138,7 @@ function ArticleRow({
               {product.quantity}
             </span>
             <span className="text-sm text-slate-500">
-              {product.quantity > 1 ? "unités" : "unité"}
+              {product.quantity > 1 ? "وحدات" : "وحدة"}
             </span>
           </div>
 
@@ -146,7 +146,7 @@ function ArticleRow({
           <div
             className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200"
             role="img"
-            aria-label={`Niveau de stock : ${level.label}`}
+            aria-label={`حالة الستوك: ${level.label}`}
           >
             <div
               className={cn("h-full rounded-full transition-all", level.barClass)}
@@ -155,7 +155,8 @@ function ArticleRow({
           </div>
 
           <p className="mt-1.5 text-xs text-slate-500">
-            Alerte sous {product.alertThreshold} · {formatCurrency(product.salePrice)}
+            عيّط ليا ف <span className="tabular-nums">{product.alertThreshold}</span> ·
+            كتباع ب <span className="tabular-nums">{formatCurrency(product.salePrice)}</span>
           </p>
         </div>
 
@@ -178,7 +179,7 @@ function ArticleRow({
           className="h-11 flex-1 gap-1.5 rounded-xl border-emerald-300 px-3 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 sm:flex-none"
         >
           <Plus className="h-4 w-4" />
-          Entrée
+          زيد
         </Button>
         <Button
           type="button"
@@ -188,13 +189,13 @@ function ArticleRow({
           className="h-11 flex-1 gap-1.5 rounded-xl border-rose-300 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40 sm:flex-none"
         >
           <Minus className="h-4 w-4" />
-          Sortie
+          حيّد
         </Button>
         <Button
           type="button"
           variant="outline"
           onClick={() => onAdjust(product)}
-          aria-label={`Corriger le stock de ${product.name}`}
+          aria-label={`صحّح الستوك ديال ${product.name}`}
           className="h-11 w-11 shrink-0 rounded-xl border-slate-300 p-0 text-slate-600 hover:bg-slate-100"
         >
           <Scale className="h-4 w-4" />
@@ -248,7 +249,7 @@ export function InventoryCategoryView() {
 
     const buckets = new Map<string, Product[]>();
     for (const p of matches) {
-      const key = p.category || "Sans catégorie";
+      const key = p.category || "بلا نوع";
       const bucket = buckets.get(key);
       if (bucket) bucket.push(p);
       else buckets.set(key, [p]);
@@ -294,7 +295,7 @@ export function InventoryCategoryView() {
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Chercher un article, une marque ou scanner un code-barres…"
+              placeholder="قلّب على سلعة، ماركة، ولا سكاني كود بار…"
               className="h-12 rounded-xl border-slate-200 pl-11 text-base"
             />
           </div>
@@ -304,14 +305,14 @@ export function InventoryCategoryView() {
             onValueChange={(v) => setLevelFilter(v as StockLevelId | "all")}
           >
             <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-64">
-              <SelectValue placeholder="Niveau de stock" />
+              <SelectValue placeholder="حالة الستوك" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tout le stock</SelectItem>
-              <SelectItem value="out">Épuisé — à commander d&apos;urgence</SelectItem>
-              <SelectItem value="critical">Presque fini</SelectItem>
-              <SelectItem value="low">Stock bas</SelectItem>
-              <SelectItem value="ok">Stock suffisant</SelectItem>
+              <SelectItem value="all">كلشي</SelectItem>
+              <SelectItem value="out">سالات — كومندي دغيا</SelectItem>
+              <SelectItem value="critical">قريبة تسالي</SelectItem>
+              <SelectItem value="low">الستوك ناقص</SelectItem>
+              <SelectItem value="ok">كافياك</SelectItem>
             </SelectContent>
           </Select>
 
@@ -332,10 +333,8 @@ export function InventoryCategoryView() {
         </div>
 
         <p className="mt-3 text-sm text-slate-500">
-          <span className="font-semibold text-slate-700">{totalShown}</span> article
-          {totalShown > 1 ? "s" : ""} dans{" "}
-          <span className="font-semibold text-slate-700">{categories.length}</span> catégorie
-          {categories.length > 1 ? "s" : ""}
+          <span className="font-semibold text-slate-700">{totalShown}</span> سلعة ف{" "}
+          <span className="font-semibold text-slate-700">{categories.length}</span> ديال لانواع
         </p>
       </div>
 
@@ -343,9 +342,9 @@ export function InventoryCategoryView() {
       {categories.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-20 text-center">
           <PackageSearch className="h-12 w-12 text-slate-300" />
-          <p className="text-lg font-semibold text-slate-700">Aucun article trouvé</p>
+          <p className="text-lg font-semibold text-slate-700">ما لقينا حتى سلعة</p>
           <p className="max-w-sm text-sm text-slate-500">
-            Essayez un autre mot, ou affichez tout le stock.
+            جرّب كلمة أخرى، ولا وري كلشي.
           </p>
           {hasActiveFilters && (
             <Button
@@ -392,25 +391,28 @@ export function InventoryCategoryView() {
                           <span className="font-semibold text-slate-800">
                             {category.items.length}
                           </span>{" "}
-                          article{category.items.length > 1 ? "s" : ""}
+                          سلعة
                         </span>
                         <span className="text-slate-300">•</span>
                         <span className="whitespace-nowrap">
                           <span className="font-semibold text-slate-800">
                             {category.units}
                           </span>{" "}
-                          en stock
+                          وحدة ف الستوك
                         </span>
                         <span className="hidden text-slate-300 lg:inline">•</span>
                         <span className="hidden whitespace-nowrap lg:inline">
-                          valeur {formatCurrency(category.value, { showDecimals: false })}
+                          القيمة{" "}
+                          <span className="tabular-nums">
+                            {formatCurrency(category.value, { showDecimals: false })}
+                          </span>
                         </span>
                       </p>
                     </div>
 
                     {category.needsAttention > 0 && (
                       <span className="hidden shrink-0 whitespace-nowrap rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-sm font-bold text-amber-800 sm:inline-block">
-                        {category.needsAttention} à recommander
+                        {category.needsAttention} خاصهم كوموند
                       </span>
                     )}
 
@@ -425,7 +427,7 @@ export function InventoryCategoryView() {
                   {/* On a phone the badge gets its own line instead of crushing the title */}
                   {category.needsAttention > 0 && (
                     <span className="mt-3 inline-block rounded-xl border border-amber-300 bg-amber-100 px-3 py-1.5 text-sm font-bold text-amber-800 sm:hidden">
-                      {category.needsAttention} à recommander
+                      {category.needsAttention} خاصهم كوموند
                     </span>
                   )}
                 </button>

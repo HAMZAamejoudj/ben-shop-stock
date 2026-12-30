@@ -66,23 +66,23 @@ export default function StockAlertsPage() {
   const handleExportReorderList = () => {
     try {
       const headers = [
-        "Nom de l'article",
-        "SKU",
-        "Code-barres",
-        "Catégorie",
-        "Stock actuel",
-        "Seuil mini",
-        "Quantité suggérée",
-        "Fournisseur",
-        "Prix d'achat HT (DH)",
-        "Budget estimé HT (DH)",
-        "Degré d'urgence",
+        "سمية السلعة",
+        "الكود",
+        "الكود بار",
+        "النوع",
+        "شحال باقي",
+        "حد التنبيه",
+        "الكمية المقترحة",
+        "الفورنيسور",
+        "ثمن الشرا (DH)",
+        "الفلوس المقدرة (DH)",
+        "درجة الاستعجال",
       ];
 
       const rows = alertProducts.map((p) => {
         const suggested = Math.max(1, p.alertThreshold * 2 - p.quantity);
         const estCost = suggested * (p.purchasePrice || 0);
-        const urgency = p.quantity === 0 ? "Rupture critique" : "Stock faible";
+        const urgency = p.quantity === 0 ? "سالات" : "قريبة تسالي";
 
         return [
           `"${p.name.replace(/"/g, '""')}"`,
@@ -112,9 +112,9 @@ export default function StockAlertsPage() {
       link.click();
       document.body.removeChild(link);
 
-      toast.success("Liste de commande fournisseur exportée en CSV.");
+      toast.success("خرجنا ليك ليستة الكوموند ف فيشي Excel.");
     } catch {
-      toast.error("Échec de l'export.");
+      toast.error("ما قدرناش نخرجو الفيشي.");
     }
   };
 
@@ -122,20 +122,20 @@ export default function StockAlertsPage() {
     <div>
       <InventoryNav />
 
-      <PageContainer className="space-y-6 pt-6">
+      <PageContainer dir="rtl" className="space-y-6 pt-6">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Alertes & Réapprovisionnement
+                خاصك تكومندي
               </h1>
               <Badge className="bg-amber-100 text-amber-900 border-amber-300">
-                {alertProducts.length} article(s) à réapprovisionner
+                {alertProducts.length} سلعة خاصها كوموند
               </Badge>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Articles dont le niveau de stock a franchi le seuil de sécurité ou est totalement épuisé.
+              السلع اللي قريبة تسالي ولا ديجا سالات. كومندي هادو قبل ما يطلبهم الكليان وما تلقاهومش.
             </p>
           </div>
 
@@ -147,13 +147,13 @@ export default function StockAlertsPage() {
               className="gap-2 border-slate-200 text-slate-700 hover:bg-slate-50 text-xs"
             >
               <Download className="h-4 w-4" />
-              Exporter le bon de commande (CSV)
+              خرّج ليستة الكوموند (Excel)
             </Button>
 
             <Button asChild className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs text-xs">
               <Link href="/inventory/receipts/new">
                 <ShoppingCart className="h-4 w-4" />
-                <span>Créer une réception</span>
+                <span>سجّل سلعة داخلة</span>
               </Link>
             </Button>
           </div>
@@ -164,51 +164,51 @@ export default function StockAlertsPage() {
           <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-rose-800 uppercase tracking-wider">
-                Ruptures critiques
+                سالات نهائياً
               </span>
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100 text-rose-600">
                 <PackageX className="h-4 w-4" />
               </div>
             </div>
             <p className="text-2xl font-bold tracking-tight text-rose-950 mt-2">
-              {formatNumber(outOfStockCount)} articles
+              {formatNumber(outOfStockCount)} سلعة
             </p>
             <p className="text-xs text-rose-700 mt-0.5">
-              Articles épuisés (stock = 0)
+              ما بقا منهم حتى وحدة
             </p>
           </div>
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-amber-800 uppercase tracking-wider">
-                Stocks faibles
+                قريبة تسالي
               </span>
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
                 <AlertTriangle className="h-4 w-4" />
               </div>
             </div>
             <p className="text-2xl font-bold tracking-tight text-amber-950 mt-2">
-              {formatNumber(lowStockCount)} articles
+              {formatNumber(lowStockCount)} سلعة
             </p>
             <p className="text-xs text-amber-700 mt-0.5">
-              Articles sous le seuil d&apos;alerte
+              نقصو على حد التنبيه ديالهم
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Budget réassort suggéré
+                شحال خاصك ديال الفلوس
               </span>
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                 <TrendingUp className="h-4 w-4" />
               </div>
             </div>
             <p className="text-2xl font-bold tracking-tight text-slate-900 mt-2">
-              {formatCurrency(totalEstimatedCostHT)} <span className="text-xs font-normal text-slate-400">HT</span>
+              {formatCurrency(totalEstimatedCostHT)} <span className="text-xs font-normal text-slate-400">بلا ضريبة</span>
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
-              Pour {totalSuggestedUnits} unités recommandées
+              باش تجيب {totalSuggestedUnits} وحدة
             </p>
           </div>
         </div>
@@ -217,10 +217,10 @@ export default function StockAlertsPage() {
         <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
           <div className="p-4 border-b border-slate-100 flex items-center justify-between">
             <h3 className="font-semibold text-slate-900 text-sm">
-              Articles nécessitant une commande ({alertProducts.length})
+              السلع اللي خاصها كوموند ({alertProducts.length})
             </h3>
             <span className="text-xs text-slate-500">
-              Calculé à partir du stock actuel et des seuils de réapprovisionnement configurés.
+              محسوب على اللي باقي ف الستوك وحد التنبيه اللي حطيتي لكل سلعة.
             </span>
           </div>
 
@@ -228,15 +228,15 @@ export default function StockAlertsPage() {
             <Table>
               <TableHeader className="bg-slate-50/80">
                 <TableRow>
-                  <TableHead className="w-[300px]">Article</TableHead>
-                  <TableHead className="w-[150px]">SKU / Code-barres</TableHead>
-                  <TableHead className="w-[110px] text-center">Niveau actuel</TableHead>
-                  <TableHead className="w-[90px] text-center">Seuil mini</TableHead>
-                  <TableHead className="w-[130px] text-center">Quantité suggérée</TableHead>
-                  <TableHead className="w-[170px]">Fournisseur habituel</TableHead>
-                  <TableHead className="w-[130px] text-right">Budget estimé (HT)</TableHead>
-                  <TableHead className="w-[130px] text-center">Urgence</TableHead>
-                  <TableHead className="w-[120px] text-right">Actions</TableHead>
+                  <TableHead className="w-[300px]">السلعة</TableHead>
+                  <TableHead className="w-[150px]">الكود / الكود بار</TableHead>
+                  <TableHead className="w-[110px] text-center">شحال باقي</TableHead>
+                  <TableHead className="w-[90px] text-center">حد التنبيه</TableHead>
+                  <TableHead className="w-[130px] text-center">كومندي شحال</TableHead>
+                  <TableHead className="w-[170px]">الفورنيسور</TableHead>
+                  <TableHead className="w-[130px] text-right">شحال غتخسّر</TableHead>
+                  <TableHead className="w-[130px] text-center">مستعجل؟</TableHead>
+                  <TableHead className="w-[120px] text-right">خدمات</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -247,10 +247,10 @@ export default function StockAlertsPage() {
                       <div className="flex flex-col items-center justify-center space-y-2 text-slate-400">
                         <CheckCircle2 className="h-8 w-8 text-emerald-500" />
                         <p className="text-sm font-semibold text-slate-700">
-                          Tous vos stocks sont à des niveaux optimaux !
+                          كلشي مزيان، ما خاصك تكومندي والو!
                         </p>
                         <p className="text-xs text-slate-500">
-                          Aucun article sous le seuil d&apos;alerte pour le moment.
+                          ما كاينة حتى سلعة نقصات على حد التنبيه.
                         </p>
                       </div>
                     </TableCell>
@@ -279,7 +279,7 @@ export default function StockAlertsPage() {
                                 className="object-contain"
                               />
                             </div>
-                            <div className="min-w-0 flex-1">
+                            <div dir="auto" className="min-w-0 flex-1">
                               <Link
                                 href={`/products/${p.id}`}
                                 className="font-semibold text-slate-900 hover:text-[#155DFC] line-clamp-1 text-xs transition-colors"
@@ -323,7 +323,7 @@ export default function StockAlertsPage() {
                         {/* Suggested Quantity */}
                         <TableCell className="text-center">
                           <span className="inline-flex items-center justify-center font-bold font-mono text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded px-2.5 py-0.5">
-                            +{suggestedQty} u.
+                            +{suggestedQty}
                           </span>
                         </TableCell>
 
@@ -343,11 +343,11 @@ export default function StockAlertsPage() {
                         <TableCell className="text-center">
                           {isZero ? (
                             <Badge className="bg-rose-100 text-rose-800 border-rose-200 text-[10px] font-bold">
-                              Rupture critique
+                              سالات
                             </Badge>
                           ) : (
                             <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-[10px] font-semibold">
-                              Stock faible
+                              قريبة تسالي
                             </Badge>
                           )}
                         </TableCell>
@@ -364,10 +364,10 @@ export default function StockAlertsPage() {
                                 setEntryModalOpen(true);
                               }}
                               className="h-7 px-2 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                              title="Réapprovisionner immédiatement"
+                              title="كومندي دابا"
                             >
                               <PlusCircle className="h-3.5 w-3.5 mr-1" />
-                              Entrée
+                              زيد
                             </Button>
 
                             <Button

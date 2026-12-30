@@ -61,13 +61,13 @@ const MOROCCAN_SUPPLIERS = [
 ];
 
 const LOCATIONS = [
-  "Magasin Principal",
-  "Magasin Principal - Rayon PC-01",
-  "Magasin Principal - Rayon PC-02",
-  "Vitrine Sécurisée - Rayon A1",
-  "Vitrine Sécurisée - Rayon A2",
-  "Réserve Centrale - Étagère 1",
-  "Réserve Centrale - Étagère 2",
+  "المحل الكبير",
+  "المحل الكبير — رايون PC-01",
+  "المحل الكبير — رايون PC-02",
+  "الفيترين المسدودة — رايون A1",
+  "الفيترين المسدودة — رايون A2",
+  "الديبو — رف 1",
+  "الديبو — رف 2",
 ];
 
 export default function NewStockReceiptPage() {
@@ -120,7 +120,7 @@ export default function NewStockReceiptPage() {
 
   const handleAddLine = () => {
     if (!selectedProductIdToAdd) {
-      toast.error("Veuillez sélectionner un produit du catalogue à ajouter.");
+      toast.error("ختار شي سلعة من الكاطالوݣ.");
       return;
     }
 
@@ -152,7 +152,7 @@ export default function NewStockReceiptPage() {
 
   const handleRemoveLine = (id: string) => {
     if (lines.length <= 1) {
-      toast.error("Une réception doit comporter au moins une ligne d'article.");
+      toast.error("خاص على الأقل سلعة وحدة.");
       return;
     }
     setLines(lines.filter((l) => l.id !== id));
@@ -205,16 +205,16 @@ export default function NewStockReceiptPage() {
       return;
     }
     if (!reference) {
-      toast.error("La référence du bon de livraison (BL) est obligatoire.");
+      toast.error("رقم البون ديال الليفريزون واجب.");
       return;
     }
     if (lines.length === 0) {
-      toast.error("Veuillez ajouter au moins un produit à la réception.");
+      toast.error("زيد على الأقل سلعة وحدة.");
       return;
     }
     if (incompleteSerialLines.length > 0) {
       toast.error(
-        `Veuillez compléter la saisie des numéros de série pour : ${incompleteSerialLines
+        `كمّل رقام السيري ديال: ${incompleteSerialLines
           .map((l) => l.productName)
           .join(", ")}`
       );
@@ -244,11 +244,11 @@ export default function NewStockReceiptPage() {
     if (result.success) {
       toast.success(
         `Réception ${reference} validée avec succès ! ${totalUnits} unité(s) ajoutée(s) au stock.`,
-        { description: "Catalogue synchronisé en direct." }
+        { description: "الستوك تبدل دابا نيشان." }
       );
       router.push("/inventory");
     } else {
-      toast.error(result.error || "Une erreur est survenue lors de la réception.");
+      toast.error(result.error || "وقعات شي مشكلة.");
     }
   };
 
@@ -256,7 +256,7 @@ export default function NewStockReceiptPage() {
     <div>
       <InventoryNav />
 
-      <PageContainer className="space-y-6 pt-6">
+      <PageContainer dir="rtl" className="space-y-6 pt-6">
         {/* Top breadcrumb & header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -268,14 +268,14 @@ export default function NewStockReceiptPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                  Réception de stock
+                  سلعة داخلة
                 </h1>
                 <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200">
-                  Entrée fournisseur
+                  من عند الفورنيسور
                 </Badge>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Enregistrez les livraisons, vérifiez les quantités et tracez les numéros de série / IMEI.
+                سجّل السلعة اللي وصلاتك، تأكد من الكميات، وكتب رقام السيري / IMEI إلا كانو.
               </p>
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function NewStockReceiptPage() {
               onClick={() => router.push("/inventory")}
               disabled={isSubmitting}
             >
-              Annuler
+              بلاتي
             </Button>
             <Button
               type="button"
@@ -296,7 +296,7 @@ export default function NewStockReceiptPage() {
               className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
             >
               <PackageCheck className="h-4 w-4" />
-              <span>Valider la réception</span>
+              <span>دخّلها للستوك</span>
             </Button>
           </div>
         </div>
@@ -310,14 +310,14 @@ export default function NewStockReceiptPage() {
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                 <Building2 className="h-4 w-4 text-blue-600" />
                 <h3 className="font-semibold text-slate-900 text-sm">
-                  1. Informations du bon de livraison & fournisseur
+                  1. البون والفورنيسور
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="rec-supplier" className="text-xs font-semibold">
-                    Fournisseur *
+                    من عند من ⭐
                   </Label>
                   <Select value={supplier} onValueChange={setSupplier}>
                     <SelectTrigger id="rec-supplier" className="h-10">
@@ -335,13 +335,13 @@ export default function NewStockReceiptPage() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="rec-ref" className="text-xs font-semibold">
-                    Réf. Bon de livraison (BL) *
+                    رقم البون (BL) ⭐
                   </Label>
                   <Input
                     id="rec-ref"
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
-                    placeholder="Ex: BL-2025-0891"
+                    placeholder="مثلا: BL-2025-0891"
                     className="h-10 font-mono"
                     required
                   />
@@ -349,20 +349,20 @@ export default function NewStockReceiptPage() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="rec-order" className="text-xs font-semibold">
-                    Réf. Bon de commande (BC)
+                    رقم الكوموند (BC)
                   </Label>
                   <Input
                     id="rec-order"
                     value={orderReference}
                     onChange={(e) => setOrderReference(e.target.value)}
-                    placeholder="Ex: BC-2025-0142"
+                    placeholder="مثلا: BC-2025-0142"
                     className="h-10 font-mono"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="rec-date" className="text-xs font-semibold">
-                    Date de réception *
+                    إمتا وصلات ⭐
                   </Label>
                   <div className="relative">
                     <Input
@@ -378,7 +378,7 @@ export default function NewStockReceiptPage() {
 
                 <div className="sm:col-span-2 space-y-1.5">
                   <Label htmlFor="rec-location" className="text-xs font-semibold">
-                    Emplacement de destination en magasin
+                    فين غادي تحطها
                   </Label>
                   <Select value={location} onValueChange={setLocation}>
                     <SelectTrigger id="rec-location" className="h-10">
@@ -396,13 +396,13 @@ export default function NewStockReceiptPage() {
 
                 <div className="sm:col-span-2 space-y-1.5">
                   <Label htmlFor="rec-notes" className="text-xs font-semibold">
-                    Observations / Notes de livraison
+                    ملاحظات
                   </Label>
                   <Textarea
                     id="rec-notes"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Ex: Colis intacts, contrôlé sous scellé avec le transporteur..."
+                    placeholder="مثلا: الكارطونات صحاح، شفناهم مع الشوفور..."
                     rows={2}
                     className="resize-none text-xs"
                   />
@@ -416,11 +416,11 @@ export default function NewStockReceiptPage() {
                 <div className="flex items-center gap-2">
                   <ArrowDownToLine className="h-4 w-4 text-emerald-600" />
                   <h3 className="font-semibold text-slate-900 text-sm">
-                    2. Articles reçus ({lines.length} ligne{lines.length > 1 ? "s" : ""})
+                    2. السلعة اللي وصلات ({lines.length})
                   </h3>
                 </div>
                 <span className="text-xs text-slate-500 font-medium">
-                  {totalUnits} unité(s) au total
+                  {totalUnits} وحدة ف المجموع
                 </span>
               </div>
 
@@ -432,7 +432,7 @@ export default function NewStockReceiptPage() {
                     onValueChange={setSelectedProductIdToAdd}
                   >
                     <SelectTrigger className="h-10 bg-white border-slate-200">
-                      <SelectValue placeholder="Sélectionnez un produit du catalogue à ajouter..." />
+                      <SelectValue placeholder="ختار سلعة من الكاطالوݣ..." />
                     </SelectTrigger>
                     <SelectContent className="max-h-60">
                       {products.map((p) => (
@@ -450,7 +450,7 @@ export default function NewStockReceiptPage() {
                   className="h-10 bg-[#155DFC] hover:bg-blue-700 text-white gap-1.5 shrink-0"
                 >
                   <Plus className="h-4 w-4" />
-                  Ajouter
+                  زيد
                 </Button>
               </div>
 
@@ -488,7 +488,7 @@ export default function NewStockReceiptPage() {
                             <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
                               <span>SKU: {line.sku}</span>
                               <span>•</span>
-                              <span>Stock actuel: {product?.quantity ?? 0}</span>
+                              <span>باقي ف الستوك: {product?.quantity ?? 0}</span>
                             </div>
                           </div>
                         </div>
@@ -508,7 +508,7 @@ export default function NewStockReceiptPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-slate-100 pt-2.5">
                         <div className="space-y-1">
                           <Label className="text-[11px] font-semibold text-slate-500">
-                            Quantité livrée *
+                            شحال وصل ⭐
                           </Label>
                           <Input
                             type="number"
@@ -526,7 +526,7 @@ export default function NewStockReceiptPage() {
 
                         <div className="space-y-1">
                           <Label className="text-[11px] font-semibold text-slate-500">
-                            Prix d&apos;achat unitaire (HT en DH) *
+                            ثمن الوحدة (DH) ⭐
                           </Label>
                           <Input
                             type="number"
@@ -545,7 +545,7 @@ export default function NewStockReceiptPage() {
 
                         <div className="space-y-1 flex flex-col justify-end">
                           <Label className="text-[11px] font-semibold text-slate-500">
-                            Total ligne (HT)
+                            مجموع السطر
                           </Label>
                           <div className="h-9 flex items-center justify-end px-3 rounded-md bg-slate-50 border border-slate-200 font-bold text-sm text-slate-900">
                             {formatCurrency(line.totalCost)}
@@ -579,7 +579,7 @@ export default function NewStockReceiptPage() {
                             onClick={() => setActiveSerialLineId(line.id)}
                             className="h-7 text-xs bg-white text-blue-700 border-blue-300 hover:bg-blue-50"
                           >
-                            {isSerialComplete ? "Modifier séries" : "Saisir les séries"}
+                            {isSerialComplete ? "بدّل الرقام" : "كتب رقام السيري"}
                           </Button>
                         </div>
                       )}
@@ -596,54 +596,54 @@ export default function NewStockReceiptPage() {
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
                 <FileCheck2 className="h-4 w-4 text-emerald-600" />
                 <h3 className="font-semibold text-slate-900 text-sm">
-                  Synthèse de la réception
+                  ملخص السلعة الداخلة
                 </h3>
               </div>
 
               {/* Key numbers */}
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 text-xs">
-                  <span className="text-slate-500">Fournisseur :</span>
+                  <span className="text-slate-500">الفورنيسور:</span>
                   <span className="font-semibold text-slate-800 truncate max-w-[170px]">
                     {supplier}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 text-xs">
-                  <span className="text-slate-500">Réf. Bon de livraison :</span>
+                  <span className="text-slate-500">رقم البون:</span>
                   <span className="font-mono font-semibold text-slate-800">
                     {reference}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 text-xs">
-                  <span className="text-slate-500">Emplacement :</span>
+                  <span className="text-slate-500">فين:</span>
                   <span className="font-medium text-slate-800 truncate max-w-[170px]">
                     {location}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100 text-xs">
-                  <span className="text-slate-500">Nombre de références :</span>
+                  <span className="text-slate-500">شحال من سلعة:</span>
                   <span className="font-bold text-slate-800">{lines.length}</span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-600 font-medium">Total articles reçus :</span>
+                  <span className="text-slate-600 font-medium">مجموع الوحدات:</span>
                   <span className="text-base font-bold text-slate-900">
-                    {totalUnits} unités
+                    {totalUnits} وحدة
                   </span>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200">
                   <span className="text-xs text-slate-500 uppercase tracking-wider font-semibold">
-                    Valeur totale de l&apos;arrivage (HT)
+                    شحال سوات هاد السلعة
                   </span>
                   <p className="text-2xl font-bold text-emerald-600 mt-1">
                     {formatCurrency(totalValueHT)}
                   </p>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    TVA applicable selon réglementation marocaine
+                    بلا ضريبة
                   </p>
                 </div>
               </div>
@@ -652,12 +652,12 @@ export default function NewStockReceiptPage() {
               <div className="space-y-2 text-xs">
                 <div className="flex items-center gap-2 text-slate-700">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Fournisseur et document renseignés</span>
+                  <span>الفورنيسور ورقم البون</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-slate-700">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Lignes de produits vérifiées ({lines.length})</span>
+                  <span>السلع تشيكاو ({lines.length})</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-slate-700">
@@ -674,8 +674,8 @@ export default function NewStockReceiptPage() {
                     }
                   >
                     {incompleteSerialLines.length === 0
-                      ? "Tous les numéros de série sont complets"
-                      : `${incompleteSerialLines.length} article(s) en attente de numéros`}
+                      ? "كاع رقام السيري كاملين"
+                      : `${incompleteSerialLines.length} ديال السلع باقي خاصهم رقام`}
                   </span>
                 </div>
               </div>
@@ -691,10 +691,10 @@ export default function NewStockReceiptPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Traitement en cours...
+                      كنخدمو...
                     </>
                   ) : (
-                    "Valider et intégrer au stock"
+                    "صادق ودخّلها للستوك"
                   )}
                 </Button>
               </div>
@@ -721,7 +721,7 @@ export default function NewStockReceiptPage() {
           <AlertDialogHeader>
             <div className="flex items-center gap-2 text-emerald-600">
               <PackageCheck className="h-5 w-5" />
-              <AlertDialogTitle>Confirmer la réception de marchandise</AlertDialogTitle>
+              <AlertDialogTitle>واش بصح وصلات السلعة؟</AlertDialogTitle>
             </div>
             <AlertDialogDescription className="space-y-2 text-xs text-slate-600">
               <p>
@@ -730,18 +730,18 @@ export default function NewStockReceiptPage() {
                 <strong>{formatCurrency(totalValueHT)} HT</strong>.
               </p>
               <p>
-                Ces articles seront immédiatement ajoutés au stock actif de vos magasins et répercutés dans les fiches produits.
+                هاد السلعة غادي تزيد ف الستوك دابا نيشان، وغادي تبان ف الكاطالوݣ.
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>Annuler</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>بلاتي</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmReception}
               disabled={isSubmitting}
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
-              Confirmer et mettre à jour le stock
+              إيه، دخّلها للستوك
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

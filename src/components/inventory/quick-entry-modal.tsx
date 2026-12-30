@@ -41,7 +41,7 @@ export function QuickEntryModal({
 }: QuickEntryModalProps) {
   const recordMovement = useInventoryStore((state) => state.recordMovement);
   const [quantity, setQuantity] = useState(1);
-  const [reason, setReason] = useState("Réception marchandise ponctuelle");
+  const [reason, setReason] = useState("سلعة وصلات من الفورنيسور");
   const [location, setLocation] = useState(product?.location || "Magasin Principal");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
@@ -55,7 +55,7 @@ export function QuickEntryModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (quantity <= 0) {
-      toast.error("La quantité ajoutée doit être supérieure à zéro.");
+      toast.error("الكمية خاصها تكون كثر من صفر.");
       return;
     }
 
@@ -63,7 +63,7 @@ export function QuickEntryModal({
     const result = recordMovement({
       productId: product.id,
       type: "MANUAL_IN",
-      typeLabel: "Entrée manuelle",
+      typeLabel: "زدتيها بيدك",
       quantityDelta: Number(quantity),
       reason,
       reference: reference || `ENT-${Date.now().toString().slice(-4)}`,
@@ -76,8 +76,8 @@ export function QuickEntryModal({
 
     if (result.success) {
       toast.success(
-        `Entrée de +${quantity} unité(s) enregistrée pour ${product.name}. Nouveau stock: ${newStock}.`,
-        { description: "Mouvement consigné dans l'historique (mode démo)." }
+        `زدنا ${quantity} ف "${product.name}". دابا عندك ${newStock}.`,
+        { description: "تسجلات ف كلشي اللي وقع. ⚠ باقي بلا باز دوني." }
       );
       onOpenChange(false);
       setQuantity(1);
@@ -96,10 +96,10 @@ export function QuickEntryModal({
           <DialogHeader>
             <div className="flex items-center gap-2 text-emerald-600">
               <PlusCircle className="h-5 w-5" />
-              <DialogTitle className="text-xl">Entrée rapide de stock</DialogTitle>
+              <DialogTitle className="text-xl">زيد سلعة ف الستوك</DialogTitle>
             </div>
             <DialogDescription>
-              Ajoutez des unités au stock magasin avec traçabilité immédiate.
+              زيد وحدات ف الستوك. كل زيادة كتتسجل باش تعرف منين جات.
             </DialogDescription>
           </DialogHeader>
 
@@ -121,7 +121,7 @@ export function QuickEntryModal({
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <span>SKU: {product.sku}</span>
                   <span>•</span>
-                  <span>Code-barres: {product.barcode}</span>
+                  <span>الكود بار: {product.barcode}</span>
                 </div>
               </div>
             </div>
@@ -147,7 +147,7 @@ export function QuickEntryModal({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="entry-quantity" className="text-xs font-semibold">
-                    Quantité à ajouter *
+                    شحال باغي تزيد ⭐
                   </Label>
                   <Input
                     id="entry-quantity"
@@ -161,11 +161,11 @@ export function QuickEntryModal({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="entry-ref" className="text-xs font-semibold">
-                    Référence bon / document
+                    رقم البون (اختياري)
                   </Label>
                   <Input
                     id="entry-ref"
-                    placeholder="Ex: BL-2025-089"
+                    placeholder="مثلا: BL-2025-089"
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
                     className="h-10"
@@ -175,7 +175,7 @@ export function QuickEntryModal({
 
               <div className="space-y-1.5">
                 <Label htmlFor="entry-reason" className="text-xs font-semibold">
-                  Motif de l&apos;entrée *
+                  علاش كتزيدها ⭐
                 </Label>
                 <Select value={reason} onValueChange={setReason}>
                   <SelectTrigger id="entry-reason" className="h-10">
@@ -183,42 +183,42 @@ export function QuickEntryModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Réception marchandise ponctuelle">
-                      Réception marchandise ponctuelle
+                      سلعة وصلات من الفورنيسور
                     </SelectItem>
-                    <SelectItem value="Retour client">Retour client / Échange</SelectItem>
+                    <SelectItem value="Retour client">كليان رجّعها ولا بدّلها</SelectItem>
                     <SelectItem value="Correction suite à comptage">
-                      Correction suite à comptage
+                      تصحيح من بعد الحسبان
                     </SelectItem>
                     <SelectItem value="Transfert depuis autre dépôt">
-                      Transfert depuis autre dépôt
+                      جات من محل آخر
                     </SelectItem>
-                    <SelectItem value="Autre entrée manuelle">Autre entrée manuelle</SelectItem>
+                    <SelectItem value="Autre entrée manuelle">سبب آخر</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="entry-location" className="text-xs font-semibold">
-                  Emplacement de stockage
+                  فين غادي تحطها
                 </Label>
                 <Input
                   id="entry-location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Ex: Rayon PC-02 / Vitrine A"
+                  placeholder="مثلا: رايون PC-02 / الفيترين A"
                   className="h-10"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="entry-notes" className="text-xs font-semibold">
-                  Commentaire / Justification
+                  شي ملاحظة (اختياري)
                 </Label>
                 <Textarea
                   id="entry-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Précisions sur cette entrée (facultatif)..."
+                  placeholder="كتب شي حاجة على هاد الزيادة..."
                   rows={2}
                   className="resize-none text-sm"
                 />
@@ -233,7 +233,7 @@ export function QuickEntryModal({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              Annuler
+              بلاتي
             </Button>
             <Button
               type="submit"
@@ -246,7 +246,7 @@ export function QuickEntryModal({
                   Enregistrement...
                 </>
               ) : (
-                "Confirmer l'entrée"
+                "زيدها ف الستوك"
               )}
             </Button>
           </DialogFooter>

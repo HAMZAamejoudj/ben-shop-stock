@@ -21,25 +21,25 @@ export function InventoryHeader() {
     try {
       const headers = [
         "ID",
-        "Nom du produit",
+        "سمية السلعة",
         "SKU",
-        "Code-barres",
-        "Catégorie",
-        "Emplacement",
-        "Stock actuel",
-        "Seuil alerte",
-        "Prix achat HT (DH)",
-        "Valeur stock HT (DH)",
-        "Statut stock",
+        "الكود بار",
+        "النوع",
+        "فين كاينة",
+        "شحال باقي",
+        "حد التنبيه",
+        "ثمن الشرا (DH)",
+        "القيمة ديال الستوك (DH)",
+        "الحالة",
       ];
 
       const rows = products.map((p) => {
         const status =
           p.quantity === 0
-            ? "Rupture"
+            ? "سالات"
             : p.quantity <= p.alertThreshold
-            ? "Stock faible"
-            : "En stock";
+            ? "قريبة تسالي"
+            : "كافياك";
         const valHT = p.quantity * (p.purchasePrice || 0);
 
         return [
@@ -70,9 +70,9 @@ export function InventoryHeader() {
       link.click();
       document.body.removeChild(link);
 
-      toast.success("État du stock exporté au format CSV (séparateur point-virgule).");
+      toast.success("خرجنا ليك الستوك ف فيشي Excel.");
     } catch {
-      toast.error("Échec de l'export CSV.");
+      toast.error("ما قدرناش نخرجو الفيشي.");
     }
   };
 
@@ -81,11 +81,11 @@ export function InventoryHeader() {
       <div className="space-y-1">
         <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
           <Boxes className="h-7 w-7 text-[#155DFC]" />
-          Mon stock
+          الستوك ديالي
         </h1>
         <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
-          Tout ce que vous avez en magasin, rangé par catégorie. Les ventes et les
-          pièces de réparation sont retirées automatiquement.
+          كلشي اللي عندك ف المحل، مرتّب حسب النوع. ملي كتبيع شي حاجة ولا كتدير
+          شي قطعة ف ريباراسيون، كتحيّد من الستوك بوحدها.
         </p>
       </div>
 
@@ -96,7 +96,7 @@ export function InventoryHeader() {
           className="col-span-2 h-12 gap-2 rounded-xl bg-[#155DFC] text-base font-semibold text-white shadow-xs hover:bg-blue-700 sm:col-span-1"
         >
           <ScanLine className="h-5 w-5" />
-          <span>Scanner un code</span>
+          <span>سكاني كود</span>
         </Button>
 
         <Button
@@ -106,7 +106,7 @@ export function InventoryHeader() {
         >
           <Link href="/inventory/receipts/new">
             <ArrowDownToLine className="h-5 w-5" />
-            <span>Entrée de marchandise</span>
+            <span>سلعة داخلة</span>
           </Link>
         </Button>
 
@@ -117,7 +117,7 @@ export function InventoryHeader() {
         >
           <Link href="/inventory/outputs/new">
             <ArrowUpFromLine className="h-5 w-5" />
-            <span>Sortie de marchandise</span>
+            <span>سلعة خارجة</span>
           </Link>
         </Button>
 
@@ -125,11 +125,11 @@ export function InventoryHeader() {
           type="button"
           variant="outline"
           onClick={handleExportCSV}
-          title="Télécharger l'état du stock en Excel / CSV"
+          title="حمّل الستوك ف فيشي Excel"
           className="col-span-2 h-12 gap-2 rounded-xl border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:col-span-1 sm:w-12 sm:px-0"
         >
           <Download className="h-5 w-5" />
-          <span className="sm:hidden">Télécharger la liste</span>
+          <span className="sm:hidden">حمّل الليستة</span>
         </Button>
       </div>
     </div>

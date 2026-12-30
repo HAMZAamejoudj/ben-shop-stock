@@ -51,6 +51,16 @@ export type ExitReason =
   | "Retour fournisseur"
   | "Autre";
 
+/** What the counter reads for each exit reason. */
+export const EXIT_REASON_LABEL: Record<ExitReason, string> = {
+  "Produit endommagé": "سلعة تهرسات",
+  "Usage interne magasin": "استعملناها ف المحل",
+  "Transfert / retrait manuel": "حيدتها بيدي",
+  "Perte / vol": "ضاعت ولا تسرقات",
+  "Retour fournisseur": "رجعناها للفورنيسور",
+  Autre: "سبب آخر",
+};
+
 export interface StockReceptionLine {
   id: string;
   productId: string;

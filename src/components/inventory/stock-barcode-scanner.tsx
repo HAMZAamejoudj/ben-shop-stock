@@ -135,10 +135,10 @@ export function StockBarcodeScanner() {
               </span>
               <div>
                 <DialogTitle className="text-lg font-bold text-white">
-                  Scanner de code-barres magasin
+                  سكاني الكود بار
                 </DialogTitle>
                 <DialogDescription className="text-xs text-slate-400">
-                  Émulation lecteur optique USB ou saisie manuelle (EAN-13, Code 128, SKU).
+                  سكاني بالدوشيت، بالكاميرا، ولا كتب الكود بيدك.
                 </DialogDescription>
               </div>
             </div>
@@ -158,7 +158,7 @@ export function StockBarcodeScanner() {
                   }
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Scannez ou saisissez un code-barres / SKU (ex: 194552593742)..."
+                placeholder="سكاني ولا كتب الكود بار / الكود (مثلا: 194552593742)..."
                 className="h-11 bg-slate-800/90 border-slate-700 pl-9 pr-24 text-white placeholder:text-slate-500 font-mono focus-visible:ring-blue-500"
               />
               <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
@@ -170,7 +170,7 @@ export function StockBarcodeScanner() {
                     onClick={handleReset}
                     className="h-8 px-2 text-xs text-slate-400 hover:text-white hover:bg-slate-700"
                   >
-                    Effacer
+                    مسح
                   </Button>
                 )}
                 <Button
@@ -179,8 +179,8 @@ export function StockBarcodeScanner() {
                   variant="ghost"
                   onClick={() => setCameraOpen(true)}
                   className="h-8 w-8 text-slate-300 hover:bg-slate-700 hover:text-white"
-                  aria-label="Scanner avec la caméra"
-                  title="Scanner avec la caméra"
+                  aria-label="سكاني بالكاميرا"
+                  title="سكاني بالكاميرا"
                 >
                   <Camera className="h-4 w-4" />
                 </Button>
@@ -190,7 +190,7 @@ export function StockBarcodeScanner() {
                   onClick={() => handleScan(scanQuery)}
                   className="h-8 px-3 text-xs bg-[#155DFC] hover:bg-[#155DFC]/90 text-white"
                 >
-                  Scanner
+                  سكاني
                 </Button>
               </div>
             </div>
@@ -202,8 +202,8 @@ export function StockBarcodeScanner() {
                 setScanQuery(code);
                 handleScan(code);
               }}
-              title="Scanner un article du stock"
-              description="Visez le code-barres sur l'article ou sur son carton."
+              title="سكاني سلعة من الستوك"
+              description="وجّه الكاميرا للكود بار اللي على السلعة ولا على الكارطونة."
             />
           </div>
 
@@ -236,10 +236,10 @@ export function StockBarcodeScanner() {
                         }`}
                       >
                         {matchedProduct.quantity === 0
-                          ? "Rupture de stock"
+                          ? "سالات من الستوك"
                           : matchedProduct.quantity <= matchedProduct.alertThreshold
-                          ? `Stock faible (${matchedProduct.quantity})`
-                          : `En stock (${matchedProduct.quantity})`}
+                          ? `قريبة تسالي (${matchedProduct.quantity})`
+                          : `كاين ${matchedProduct.quantity}`}
                       </Badge>
                     </div>
 
@@ -253,14 +253,14 @@ export function StockBarcodeScanner() {
                         <span>SKU: {matchedProduct.sku}</span>
                       </div>
                       <div className="flex items-center gap-1.5 font-mono">
-                        <span>Code: {matchedProduct.barcode}</span>
+                        <span>الكود: {matchedProduct.barcode}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <MapPin className="h-3 w-3 text-slate-400" />
                         <span className="truncate">{matchedProduct.location}</span>
                       </div>
                       <div className="flex items-center gap-1.5 font-medium text-slate-900">
-                        <span>Prix vente: {formatCurrency(matchedProduct.salePrice)} TTC</span>
+                        <span>ثمن البيع: {formatCurrency(matchedProduct.salePrice)}</span>
                       </div>
                     </div>
                   </div>
@@ -276,7 +276,7 @@ export function StockBarcodeScanner() {
                     className="h-9 gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
                   >
                     <PlusCircle className="h-3.5 w-3.5" />
-                    Entrée (+)
+                    زيد (+)
                   </Button>
 
                   <Button
@@ -288,7 +288,7 @@ export function StockBarcodeScanner() {
                     className="h-9 gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
                   >
                     <MinusCircle className="h-3.5 w-3.5" />
-                    Sortie (-)
+                    حيّد (-)
                   </Button>
 
                   <Button
@@ -299,7 +299,7 @@ export function StockBarcodeScanner() {
                     className="h-9 gap-1.5 border-indigo-200 text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
-                    Ajuster (=)
+                    صحّح (=)
                   </Button>
 
                   <Button
@@ -314,7 +314,7 @@ export function StockBarcodeScanner() {
                       onClick={() => setScannerOpen(false)}
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
-                      Voir fiche
+                      شوف السلعة
                     </Link>
                   </Button>
                 </div>
@@ -328,10 +328,10 @@ export function StockBarcodeScanner() {
                   <PackageX className="h-5 w-5" />
                 </div>
                 <h4 className="font-semibold text-rose-900 text-sm">
-                  Aucun article trouvé pour &quot;{scanQuery}&quot;
+                  ما لقينا حتى سلعة بـ &quot;{scanQuery}&quot;
                 </h4>
                 <p className="mt-1 text-xs text-rose-700 max-w-sm mx-auto">
-                  Vérifiez le code-barres scanné ou créez une nouvelle fiche produit dans le catalogue.
+                  شوف الكود واش صحيح، ولا صاوب سلعة جديدة بهاد الكود.
                 </p>
                 <div className="mt-3 flex items-center justify-center gap-2">
                   <Button
@@ -342,7 +342,7 @@ export function StockBarcodeScanner() {
                     className="h-8 gap-1.5 text-xs bg-white"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    Réessayer
+                    عاود جرّب
                   </Button>
                   <Button
                     asChild
@@ -353,7 +353,7 @@ export function StockBarcodeScanner() {
                       href={`/products/new?barcode=${encodeURIComponent(scanQuery.trim())}`}
                       onClick={() => setScannerOpen(false)}
                     >
-                      Créer le produit avec ce code
+                      صاوب سلعة بهاد الكود
                     </Link>
                   </Button>
                 </div>
@@ -365,9 +365,9 @@ export function StockBarcodeScanner() {
               <div className="space-y-2 pt-2">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                   <span className="flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5" /> Scans récents de la session
+                    <Clock className="h-3.5 w-3.5" /> اللي سكانيتي قبيلة
                   </span>
-                  <span>{recentScans.length} article(s)</span>
+                  <span>{recentScans.length} ديال السلع</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {recentScans.map((prod) => (
@@ -397,7 +397,7 @@ export function StockBarcodeScanner() {
                           <span className="font-mono">{prod.sku}</span>
                           <span>•</span>
                           <span className="font-semibold text-slate-700">
-                            Stock: {prod.quantity}
+                            باقي: {prod.quantity}
                           </span>
                         </div>
                       </div>
@@ -410,14 +410,14 @@ export function StockBarcodeScanner() {
 
           {/* Footer */}
           <div className="bg-slate-50 border-t border-slate-200 p-3.5 flex items-center justify-between text-xs text-slate-500">
-            <span>Astuce : appuyez sur &apos;Entrée&apos; ou scannez directement au lecteur USB.</span>
+            <span>نصيحة: دوس Entrée، ولا سكاني نيشان بالدوشيت USB.</span>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => handleOpenChange(false)}
             >
-              Fermer
+              سدّ
             </Button>
           </div>
         </DialogContent>
