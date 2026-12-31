@@ -6,23 +6,17 @@ import type {
   CartDiscount,
   PaymentMethod,
   Sale,
-  SaleItemSnapshot,
 } from "@/types/sales";
 import { INITIAL_CUSTOMERS, INITIAL_SALES } from "@/data/mock/sales-data";
 import { useProductsStore } from "./products-store";
-import { useInventoryStore } from "./inventory-store";
+import { calculateLineTotals, roundCurrency } from "@/lib/pricing";
 import {
-  calculateLineTotals,
-  calculateCartBreakdown,
-  calculatePriceHT,
-  calculateChangeDue,
-} from "@/lib/pricing";
-
-interface CheckoutResult {
-  success: boolean;
-  error?: string;
-  sale?: Sale;
-}
+  addProductToCart,
+  executeCheckoutSale,
+  type CheckoutResult,
+} from "./pos-store-helpers";
+import { nextReference, insertSale } from "@/lib/data/sales";
+import { reportSaveFailure } from "@/lib/data/save-failure";
 
 interface PosState {
   // Cart
@@ -53,14 +47,33 @@ interface PosState {
   sales: Sale[];
   lastCompletedSale: Sale | null;
   getSale: (id: string) => Sale | undefined;
+  updateSale: (
+    id: string,
+    updates: {
+      customerName?: string;
+      customerPhone?: string;
+      paymentMethod?: PaymentMethod;
+      paymentReference?: string;
+      notes?: string;
+    }
+  ) => { success: boolean; error?: string };
+  deleteSale: (id: string) => { success: boolean; error?: string };
 
   // Cart actions
   setCategoryFilter: (category: string) => void;
   setSearchQuery: (query: string) => void;
   setBarcodeScanInput: (code: string) => void;
-  addToCart: (product: Product, quantity?: number, selectedSerial?: string) => { success: boolean; error?: string };
-  updateCartQuantity: (cartItemId: string, newQuantity: number) => { success: boolean; error?: string };
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    selectedSerial?: string
+  ) => { success: boolean; error?: string };
+  updateCartQuantity: (
+    cartItemId: string,
+    newQuantity: number
+  ) => { success: boolean; error?: string };
   setItemSerial: (cartItemId: string, serialNumber: string) => void;
+  setItemPrice: (cartItemId: string, newUnitPrice: number) => void;
   setItemDiscount: (
     cartItemId: string,
     discount?: { type: "percentage" | "fixed"; value: number }
@@ -75,7 +88,7 @@ interface PosState {
   setLastCompletedSale: (sale: Sale | null) => void;
 
   // Atomic Checkout action
-  checkoutSale: () => CheckoutResult;
+  checkoutSale: () => Promise<CheckoutResult>;
 
   // Reset
   resetPos: () => void;
@@ -85,7 +98,7 @@ export const usePosStore = create<PosState>((set, get) => ({
   cart: [],
   cartDiscount: null,
   selectedCustomer: null,
-  paymentMethod: "card",
+  paymentMethod: "cash",
   cashReceived: 0,
   paymentReference: "",
   isProcessingSale: false,
@@ -99,6 +112,53 @@ export const usePosStore = create<PosState>((set, get) => ({
   lastCompletedSale: null,
 
   getSale: (id) => get().sales.find((s) => s.id === id || s.receiptNumber === id),
+
+  updateSale: (id, updates) => {
+    const existing = get().sales.find((s) => s.id === id);
+    if (!existing) return { success: false, error: "ما لقيناش هاد البيعة." };
+
+    const methodLabels: Record<PaymentMethod, string> = {
+      card: "Carte bancaire (CMI)",
+      cash: "Espèces",
+      transfer: "Virement bancaire",
+    };
+
+    const nextMethod = updates.paymentMethod ?? existing.payment.method;
+    const updated: Sale = {
+      ...existing,
+      customer: {
+        ...existing.customer,
+        name: updates.customerName?.trim() || existing.customer.name,
+        phone: updates.customerPhone?.trim() || undefined,
+      },
+      payment: {
+        ...existing.payment,
+        method: nextMethod,
+        methodLabel: methodLabels[nextMethod],
+        reference: updates.paymentReference?.trim() || undefined,
+      },
+      notes: updates.notes?.trim() || undefined,
+    };
+
+    set((state) => ({
+      sales: state.sales.map((s) => (s.id === id ? updated : s)),
+      lastCompletedSale:
+        state.lastCompletedSale?.id === id ? updated : state.lastCompletedSale,
+    }));
+    return { success: true };
+  },
+
+  deleteSale: (id) => {
+    const existing = get().sales.find((s) => s.id === id);
+    if (!existing) return { success: false, error: "ما لقيناش هاد البيعة." };
+
+    set((state) => ({
+      sales: state.sales.filter((s) => s.id !== id),
+      lastCompletedSale:
+        state.lastCompletedSale?.id === id ? null : state.lastCompletedSale,
+    }));
+    return { success: true };
+  },
 
   setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
@@ -131,7 +191,6 @@ export const usePosStore = create<PosState>((set, get) => ({
       return { success: false, error: "كتب رقم التيليفون." };
     }
 
-    // Two files with the same number is how a shop loses track of a customer.
     const phone = (updates.phone ?? existing.phone).trim();
     if (customers.some((c) => c.id !== id && c.phone.trim() === phone)) {
       return {
@@ -143,7 +202,6 @@ export const usePosStore = create<PosState>((set, get) => ({
     const updated = { ...existing, ...updates };
     set((state) => ({
       customers: state.customers.map((c) => (c.id === id ? updated : c)),
-      // Keep the counter in step if this is the customer being served.
       selectedCustomer:
         state.selectedCustomer?.id === id ? updated : state.selectedCustomer,
     }));
@@ -154,7 +212,6 @@ export const usePosStore = create<PosState>((set, get) => ({
     const existing = get().customers.find((c) => c.id === id);
     if (!existing) return { success: false, error: "ما لقيناش هاد الكليان." };
 
-    // A sale already made must keep pointing at a real file.
     const sales = get().sales.filter((sale) => sale.customer.id === id).length;
     if (sales > 0) {
       return {
@@ -174,182 +231,12 @@ export const usePosStore = create<PosState>((set, get) => ({
   getCustomer: (id) => get().customers.find((c) => c.id === id),
 
   addToCart: (product, quantity = 1, selectedSerial) => {
-    const productsStore = useProductsStore.getState();
-    const inventoryStore = useInventoryStore.getState();
-    const currentProduct = productsStore.getProduct(product.id) || product;
-
-    // Check overall stock
-    if (currentProduct.quantity <= 0) {
-      return {
-        success: false,
-        error: `"${currentProduct.name}" سالات من الستوك.`,
-      };
-    }
-
-    const cart = get().cart;
-
-    /*
-     * Serialized goods — phones, laptops — never merge into one line.
-     *
-     * Each unit leaves the shop with its own IMEI or serial, which has to be
-     * on the ticket and on the warranty, so two identical phones are two
-     * lines carrying two different numbers. The old code refused the second
-     * one outright and the sale had to be split into two tickets.
-     */
-    if (currentProduct.trackingMode === "serial") {
-      const serialsInCart = new Set(
-        cart
-          .filter((item) => item.productId === currentProduct.id)
-          .map((item) => item.selectedSerial)
-          .filter((serial): serial is string => Boolean(serial))
-      );
-
-      const unitsOfProduct = inventoryStore.serialUnits.filter(
-        (u) => u.productId === currentProduct.id
-      );
-
-      // Explicitly picked unit.
-      if (selectedSerial) {
-        if (serialsInCart.has(selectedSerial)) {
-          return {
-            success: false,
-            error: `الـ IMEI / رقم السيري ${selectedSerial} ديجا ف هاد التيكي.`,
-          };
-        }
-        const unit = unitsOfProduct.find((u) => u.serialNumber === selectedSerial);
-        if (unit && unit.status !== "in_stock") {
-          return {
-            success: false,
-            error: `الـ IMEI / رقم السيري ${selectedSerial} ما بقاش كيتباع.`,
-          };
-        }
-      }
-
-      const freeSerials = selectedSerial
-        ? [selectedSerial]
-        : unitsOfProduct
-            .filter((u) => u.status === "in_stock" && !serialsInCart.has(u.serialNumber))
-            .map((u) => u.serialNumber);
-
-      const wanted = Math.max(1, quantity);
-
-      // Nothing left to pick from: say how many, not just "insuffisant".
-      if (freeSerials.length < wanted) {
-        const alreadyOnTicket = serialsInCart.size;
-        return {
-          success: false,
-          error:
-            freeSerials.length === 0
-              ? alreadyOnTicket > 0
-                ? `Les ${alreadyOnTicket} "${currentProduct.name}" qui ont un IMEI enregistré sont déjà sur ce ticket.`
-                : `Aucun IMEI / N° de série enregistré pour "${currentProduct.name}" : enregistrez-en un dans la fiche produit avant de le vendre.`
-              : `Il ne reste que ${freeSerials.length} "${currentProduct.name}" avec un IMEI disponible${
-                  alreadyOnTicket > 0 ? `, ${alreadyOnTicket} étant déjà sur ce ticket` : ""
-                }.`,
-        };
-      }
-
-      if (serialsInCart.size + wanted > currentProduct.quantity) {
-        return {
-          success: false,
-          error: `ما عندكش بزاف: ${currentProduct.quantity} ف المحل، و${serialsInCart.size} ديجا ف التيكي.`,
-        };
-      }
-
-      const unitPrice = currentProduct.promotionalPrice || currentProduct.salePrice;
-      const vatRate = currentProduct.vatRate || 20;
-
-      // One line per unit, each with its own number.
-      const newLines: CartItem[] = freeSerials.slice(0, wanted).map((serial, i) => ({
-        id: `cart-${Date.now()}-${i}-${Math.floor(Math.random() * 900 + 100)}`,
-        productId: currentProduct.id,
-        name: currentProduct.name,
-        sku: currentProduct.sku,
-        barcode: currentProduct.barcode,
-        image: currentProduct.images[0] || "/images/products/placeholder.svg",
-        category: currentProduct.category,
-        unitPrice,
-        purchasePrice: currentProduct.purchasePrice || 0,
-        vatRate,
-        quantity: 1,
-        availableStock: currentProduct.quantity,
-        trackingMode: currentProduct.trackingMode,
-        selectedSerial: serial,
-        warranty: currentProduct.warranty || "12 mois",
-        ...calculateLineTotals({ unitPrice, quantity: 1, vatRate }),
-      }));
-
-      set({ cart: [...cart, ...newLines] });
+    const result = addProductToCart(get().cart, product, quantity, selectedSerial);
+    if (result.success && result.cart) {
+      set({ cart: result.cart });
       return { success: true };
     }
-
-    const existingIndex = cart.findIndex((item) => item.productId === currentProduct.id);
-
-    if (existingIndex > -1) {
-      const existingItem = cart[existingIndex];
-      const newTotalQty = existingItem.quantity + quantity;
-
-      if (newTotalQty > currentProduct.quantity) {
-        return {
-          success: false,
-          error: `ما عندكش بزاف: ديجا ${existingItem.quantity} ف التيكي، واللي كاين ف المحل ${currentProduct.quantity}.`,
-        };
-      }
-
-      const updatedCart = [...cart];
-      const lineCalculations = calculateLineTotals({
-        unitPrice: existingItem.unitPrice,
-        quantity: newTotalQty,
-        vatRate: existingItem.vatRate,
-        discount: existingItem.discount,
-      });
-
-      updatedCart[existingIndex] = {
-        ...existingItem,
-        quantity: newTotalQty,
-        ...lineCalculations,
-      };
-
-      set({ cart: updatedCart });
-      return { success: true };
-    }
-
-    // Adding fresh item
-    if (quantity > currentProduct.quantity) {
-      return {
-        success: false,
-        error: `ما عندكش بزاف: غير ${currentProduct.quantity} ف المحل.`,
-      };
-    }
-
-    const unitPriceTTC = currentProduct.promotionalPrice || currentProduct.salePrice;
-    const lineCalculations = calculateLineTotals({
-      unitPrice: unitPriceTTC,
-      quantity,
-      vatRate: currentProduct.vatRate || 20,
-    });
-
-    const newItem: CartItem = {
-      id: `cart-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`,
-      productId: currentProduct.id,
-      name: currentProduct.name,
-      sku: currentProduct.sku,
-      barcode: currentProduct.barcode,
-      image: currentProduct.images[0] || "/images/products/placeholder.svg",
-      category: currentProduct.category,
-      unitPrice: unitPriceTTC,
-      purchasePrice: currentProduct.purchasePrice || 0,
-      vatRate: currentProduct.vatRate || 20,
-      quantity,
-      availableStock: currentProduct.quantity,
-      trackingMode: currentProduct.trackingMode,
-      selectedSerial: undefined,
-      warranty: currentProduct.warranty || "12 mois",
-      ...lineCalculations,
-    };
-
-    set({ cart: [...cart, newItem] });
-    return { success: true };
+    return { success: false, error: result.error };
   },
 
   updateCartQuantity: (cartItemId, newQuantity) => {
@@ -362,8 +249,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     const targetItem = cart.find((item) => item.id === cartItemId);
     if (!targetItem) return { success: false, error: "ما لقيناش هاد السلعة ف التيكي." };
 
-    const productsStore = useProductsStore.getState();
-    const product = productsStore.getProduct(targetItem.productId);
+    const product = useProductsStore.getState().getProduct(targetItem.productId);
     const availableStock = product?.quantity ?? targetItem.availableStock;
 
     if (newQuantity > availableStock) {
@@ -373,7 +259,6 @@ export const usePosStore = create<PosState>((set, get) => ({
       };
     }
 
-    // Serialized products must have 1 unit per line with its individual serial
     if (targetItem.trackingMode === "serial" && newQuantity > 1) {
       return {
         success: false,
@@ -388,18 +273,18 @@ export const usePosStore = create<PosState>((set, get) => ({
       discount: targetItem.discount,
     });
 
-    const updatedCart = cart.map((item) =>
-      item.id === cartItemId
-        ? {
-            ...item,
-            quantity: newQuantity,
-            availableStock,
-            ...lineCalculations,
-          }
-        : item
-    );
-
-    set({ cart: updatedCart });
+    set({
+      cart: cart.map((item) =>
+        item.id === cartItemId
+          ? {
+              ...item,
+              quantity: newQuantity,
+              availableStock,
+              ...lineCalculations,
+            }
+          : item
+      ),
+    });
     return { success: true };
   },
 
@@ -411,33 +296,56 @@ export const usePosStore = create<PosState>((set, get) => ({
     }));
   },
 
+  setItemPrice: (cartItemId, newUnitPrice) => {
+    const safePrice = Math.max(0, roundCurrency(newUnitPrice));
+    set((state) => ({
+      cart: state.cart.map((item) => {
+        if (item.id !== cartItemId) return item;
+
+        const lineCalculations = calculateLineTotals({
+          unitPrice: safePrice,
+          quantity: item.quantity,
+          vatRate: item.vatRate,
+          discount: item.discount,
+        });
+
+        const fullDiscount = item.discount
+          ? { ...item.discount, amount: lineCalculations.discountAmount }
+          : undefined;
+
+        return {
+          ...item,
+          unitPrice: safePrice,
+          discount: fullDiscount,
+          ...lineCalculations,
+        };
+      }),
+    }));
+  },
+
   setItemDiscount: (cartItemId, discount) => {
-    const cart = get().cart;
-    const updatedCart = cart.map((item) => {
-      if (item.id !== cartItemId) return item;
+    set((state) => ({
+      cart: state.cart.map((item) => {
+        if (item.id !== cartItemId) return item;
 
-      const lineCalculations = calculateLineTotals({
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-        vatRate: item.vatRate,
-        discount,
-      });
+        const lineCalculations = calculateLineTotals({
+          unitPrice: item.unitPrice,
+          quantity: item.quantity,
+          vatRate: item.vatRate,
+          discount,
+        });
 
-      const fullDiscount = discount
-        ? {
-            ...discount,
-            amount: lineCalculations.discountAmount,
-          }
-        : undefined;
+        const fullDiscount = discount
+          ? { ...discount, amount: lineCalculations.discountAmount }
+          : undefined;
 
-      return {
-        ...item,
-        discount: fullDiscount,
-        ...lineCalculations,
-      };
-    });
-
-    set({ cart: updatedCart });
+        return {
+          ...item,
+          discount: fullDiscount,
+          ...lineCalculations,
+        };
+      }),
+    }));
   },
 
   removeCartItem: (cartItemId) => {
@@ -447,11 +355,11 @@ export const usePosStore = create<PosState>((set, get) => ({
   },
 
   clearCart: () => {
-    // Emptying the basket abandons the whole ticket, customer included.
     set({
       cart: [],
       cartDiscount: null,
       selectedCustomer: null,
+      paymentMethod: "cash",
       cashReceived: 0,
       paymentReference: "",
     });
@@ -463,195 +371,80 @@ export const usePosStore = create<PosState>((set, get) => ({
   setCashReceived: (cashReceived) => set({ cashReceived }),
   setPaymentReference: (paymentReference) => set({ paymentReference }),
 
-  checkoutSale: () => {
-    // Prevent duplicate submission
+  checkoutSale: async () => {
     if (get().isProcessingSale) {
       return { success: false, error: "كاينة بيعة كتسالا دابا — تسنى شوية." };
     }
 
-    const cart = get().cart;
+    const {
+      cart,
+      cartDiscount,
+      selectedCustomer,
+      paymentMethod,
+      cashReceived,
+      paymentReference,
+    } = get();
+
     if (cart.length === 0) {
       return { success: false, error: "التيكي خاوي — زيد على الأقل سلعة وحدة." };
     }
 
-    const productsStore = useProductsStore.getState();
-    const inventoryStore = useInventoryStore.getState();
-
-    // 1. Strict Stock Validation
-    for (const item of cart) {
-      const liveProduct = productsStore.getProduct(item.productId);
-      if (!liveProduct) {
-        return { success: false, error: `ما لقيناش هاد السلعة: ${item.name}` };
-      }
-      if (liveProduct.quantity < item.quantity) {
+    set({ isProcessingSale: true });
+    try {
+      // الأرقام من الباز قبل أي حاجة: إلا ما قدرناش نجيبوهم، ما
+      // كنبيعوش. بيعة بلا رقم متسلسل ماشي بيعة قانونية، وتيكي
+      // بزوج أرقام كيكسر الكونتابيليتي.
+      let saleId: string;
+      let receiptNumber: string;
+      try {
+        [saleId, receiptNumber] = await Promise.all([
+          nextReference("VTE"),
+          nextReference("TCK"),
+        ]);
+      } catch {
+        set({ isProcessingSale: false });
         return {
           success: false,
-          error: `ما عندكش بزاف من "${item.name}". كاين ${liveProduct.quantity}، وبغيتي ${item.quantity}.`,
+          error:
+            "ما قدرناش نجيبو رقم التيكي من الباز. تشيك الكونيكسيون وعاود جرّب — ما بعناش حتى حاجة.",
         };
       }
 
-      // Check serial tracking
-      if (item.trackingMode === "serial") {
-        if (!item.selectedSerial) {
-          return {
-            success: false,
-            error: `ختار رقم السيري / IMEI ديال "${item.name}".`,
-          };
-        }
-
-        // Verify that this serial unit is currently in_stock
-        const serialUnit = inventoryStore.serialUnits.find(
-          (u) =>
-            u.productId === item.productId &&
-            u.serialNumber.toLowerCase() === item.selectedSerial!.toLowerCase()
-        );
-
-        if (!serialUnit || serialUnit.status !== "in_stock") {
-          return {
-            success: false,
-            error: `رقم السيري / IMEI "${item.selectedSerial}" ما بقاش ف الستوك.`,
-          };
-        }
-      }
-    }
-
-    // 2. Calculations
-    // One breakdown for the whole checkout: the totals printed at the foot
-    // of the ticket and the per-line amounts above them come from the same
-    // calculation, so a whole-cart discount cannot make them disagree.
-    const breakdown = calculateCartBreakdown(cart, get().cartDiscount || undefined);
-    const cartTotals = breakdown;
-    const paymentMethod = get().paymentMethod;
-    const cashReceived = get().cashReceived;
-
-    if (paymentMethod === "cash" && cashReceived < cartTotals.totalTTC) {
-      return {
-        success: false,
-        error: `الكاش اللي عطاك (${cashReceived} DH) قل من المجموع (${cartTotals.totalTTC} DH).`,
-      };
-    }
-
-    // Lock processing
-    set({ isProcessingSale: true });
-
-    try {
-      const now = new Date();
-      const saleId = `VTE-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const receiptNumber = `TCK-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const nowISO = now.toISOString();
-
-      // Snapshot items
-      const itemSnapshots: SaleItemSnapshot[] = cart.map((item, index) => {
-        const lineCalc = breakdown.lines[index];
-        const unitPriceHT = calculatePriceHT(item.unitPrice, item.vatRate);
-
-        return {
-          productId: item.productId,
-          name: item.name,
-          sku: item.sku,
-          barcode: item.barcode,
-          category: item.category,
-          quantity: item.quantity,
-          unitPriceTTC: item.unitPrice,
-          unitPriceHT,
-          vatRate: item.vatRate,
-          discountAmount: lineCalc.totalDiscountAmount,
-          totalHT: lineCalc.totalHT,
-          totalVAT: lineCalc.totalVAT,
-          totalTTC: lineCalc.totalTTC,
-          serialNumber: item.selectedSerial,
-          warranty: item.warranty || "12 mois",
-        };
+      const result = executeCheckoutSale({
+        cart,
+        cartDiscount,
+        selectedCustomer,
+        paymentMethod,
+        cashReceived,
+        paymentReference,
+        saleId,
+        receiptNumber,
       });
 
-      // Prepare Payment Details
-      const methodLabels: Record<PaymentMethod, string> = {
-        cash: "كاش",
-        card: "كارط بانكير (CMI)",
-        transfer: "فيرمون بانكير",
-      };
-
-      const changeGiven =
-        paymentMethod === "cash"
-          ? calculateChangeDue(cartTotals.totalTTC, cashReceived)
-          : undefined;
-
-      const paymentDetails = {
-        method: paymentMethod,
-        methodLabel: methodLabels[paymentMethod] || "Paiement comptoir",
-        amountTTC: cartTotals.totalTTC,
-        cashReceived: paymentMethod === "cash" ? cashReceived : undefined,
-        changeGiven,
-        reference: get().paymentReference || undefined,
-      };
-
-      // 3. Atomically Record Stock Movements in Inventory Store
-      for (const item of cart) {
-        const movResult = inventoryStore.recordMovement({
-          productId: item.productId,
-          type: "SALE_POS",
-          typeLabel: "تباعت ف الكيس",
-          quantityDelta: -item.quantity,
-          reason: `Vente caisse ticket ${receiptNumber}`,
-          reference: saleId,
-          serials: item.selectedSerial ? [item.selectedSerial] : undefined,
-          user: "Yassine B.",
-        });
-
-        if (!movResult.success) {
-          // If any inventory deduction failed, abort!
-          set({ isProcessingSale: false });
-          return {
-            success: false,
-            error: movResult.error || "Échec lors de la déduction du stock.",
-          };
-        }
-
-        // If serialized device, update serial unit status to sold
-        if (item.selectedSerial) {
-          inventoryStore.updateSerialStatus(item.selectedSerial, "sold");
-        }
+      if (!result.success || !result.sale) {
+        set({ isProcessingSale: false });
+        return result;
       }
 
-      // 4. Create Immutable Sale Record
-      const customer = get().selectedCustomer;
-      const completedSale: Sale = {
-        id: saleId,
-        receiptNumber,
-        createdAt: nowISO,
-        cashier: "Yassine B.",
-        store: "Ben Alla Info — المحل الكبير",
-        customer: {
-          id: customer?.id,
-          name: customer ? customer.name : "كليان عابر",
-          phone: customer?.phone,
-          email: customer?.email,
-        },
-        items: itemSnapshots,
-        totalQuantity: cartTotals.totalQuantity,
-        subtotalHT: cartTotals.subtotalHT,
-        totalVAT: cartTotals.totalVAT,
-        discountAmount: cartTotals.totalDiscountAmount,
-        totalTTC: cartTotals.totalTTC,
-        payment: paymentDetails,
-        inventoryMovementId: saleId,
-        status: "completed",
-      };
-
-      // 5. Append the sale and reset the counter for the next customer.
-      //    selectedCustomer has to go with the rest: leaving it behind put
-      //    the next walk-in's ticket, and their loyalty points, on whoever
-      //    was served before them.
+      const completedSale = result.sale;
       set((state) => ({
         sales: [completedSale, ...state.sales],
         lastCompletedSale: completedSale,
         cart: [],
         cartDiscount: null,
         selectedCustomer: null,
+        paymentMethod: "cash",
         cashReceived: 0,
         paymentReference: "",
         isProcessingSale: false,
       }));
+
+      // الستوك ديجا نقص عبر recordMovement جوا الهيلبر. اللي باقي
+      // هو البيعة راسها. إلا طاحت، كنقولوها بصوت عالي: الحركة
+      // مكتوبة والبيعة لا، وخاص شي واحد يصلحها بيدو.
+      insertSale(completedSale).catch((e) => {
+        reportSaveFailure("ما تسجلاتش البيعة", completedSale.receiptNumber, e);
+      });
 
       return { success: true, sale: completedSale };
     } catch {
@@ -665,6 +458,7 @@ export const usePosStore = create<PosState>((set, get) => ({
       cart: [],
       cartDiscount: null,
       selectedCustomer: null,
+      paymentMethod: "cash",
       cashReceived: 0,
       paymentReference: "",
       isProcessingSale: false,

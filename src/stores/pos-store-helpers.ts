@@ -202,6 +202,13 @@ export function executeCheckoutSale(params: {
   paymentMethod: PaymentMethod;
   cashReceived: number;
   paymentReference: string;
+  /**
+   * رقم البيعة ورقم التيكي كيجيو من الباز، ماشي من هنا. القانون
+   * المغربي كيطلب ترقيم متسلسل بلا ثقوب وبلا تكرار، وهادشي ما
+   * يمكنش يتضمن ف البراوزر: جوز كيسات كيقدرو يعطيو نفس الرقم.
+   */
+  saleId: string;
+  receiptNumber: string;
 }): CheckoutResult {
   const {
     cart,
@@ -210,6 +217,8 @@ export function executeCheckoutSale(params: {
     paymentMethod,
     cashReceived,
     paymentReference,
+    saleId,
+    receiptNumber,
   } = params;
 
   const productsStore = useProductsStore.getState();
@@ -246,7 +255,18 @@ export function executeCheckoutSale(params: {
   const breakdown = calculateCartBreakdown(cart, cartDiscount || undefined);
   const cartTotals = breakdown;
 
-  if (paymentMethod === "cash" && cashReceived < cartTotals.totalTTC) {
+  const effectiveCashReceived =
+    paymentMethod === "cash"
+      ? cashReceived > 0
+        ? cashReceived
+        : cartTotals.totalTTC
+      : 0;
+
+  if (
+    paymentMethod === "cash" &&
+    cashReceived > 0 &&
+    cashReceived < cartTotals.totalTTC
+  ) {
     return {
       success: false,
       error: `الكاش اللي عطاك (${cashReceived} DH) قل من المجموع (${cartTotals.totalTTC} DH).`,
@@ -254,8 +274,6 @@ export function executeCheckoutSale(params: {
   }
 
   const now = new Date();
-  const saleId = `VTE-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const receiptNumber = `TCK-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
   const nowISO = now.toISOString();
 
   const itemSnapshots: SaleItemSnapshot[] = cart.map((item, index) => {
@@ -292,14 +310,14 @@ export function executeCheckoutSale(params: {
 
   const changeGiven =
     paymentMethod === "cash"
-      ? calculateChangeDue(cartTotals.totalTTC, cashReceived)
+      ? calculateChangeDue(cartTotals.totalTTC, effectiveCashReceived)
       : undefined;
 
   const paymentDetails = {
     method: paymentMethod,
     methodLabel: methodLabels[paymentMethod] || "Paiement comptoir",
     amountTTC: cartTotals.totalTTC,
-    cashReceived: paymentMethod === "cash" ? cashReceived : undefined,
+    cashReceived: paymentMethod === "cash" ? effectiveCashReceived : undefined,
     changeGiven,
     reference: paymentReference || undefined,
   };
