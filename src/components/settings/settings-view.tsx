@@ -473,13 +473,6 @@ export function SettingsView() {
         )}
 
         <div className="border-t border-slate-100 pt-4">
-          <p className="mb-3 text-sm leading-relaxed text-slate-600">
-            {t(
-              "Pour ajouter un caissier ou un technicien, créez-lui un compte depuis le tableau de bord Supabase. L'ajout depuis cette page arrive avec la suite.",
-              "باش تزيد شي كايسي ولا تكنيسيان، صاوب ليه كونط من الداشبورد ديال Supabase. الزيادة من هنا غادي تجي ف المرحلة الجاية."
-            )}
-          </p>
-
           <form action="/auth/signout" method="post">
             <Button
               type="submit"

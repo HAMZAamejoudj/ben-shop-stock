@@ -1,158 +1,215 @@
 "use client";
 
-import Link from "next/link";
-import { Boxes, Coins, AlertTriangle, PackageX, ArrowRight } from "lucide-react";
+import * as React from "react";
+import {
+  Boxes,
+  Coins,
+  ArrowDownLeft,
+  ArrowUpRight,
+  AlertTriangle,
+  XCircle,
+} from "lucide-react";
 import { useProductsStore } from "@/stores/products-store";
+import { useInventoryStore } from "@/stores/inventory-store";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
-import { getStockLevel } from "@/lib/stock-display";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import type { StockLevelId } from "@/lib/stock-display";
 
-export function InventoryStats() {
-  const { t, locale } = useLocale();
+interface InventoryStatsProps {
+  activeLevelFilter?: StockLevelId | "all";
+  onSelectLevelFilter?: (level: StockLevelId | "all") => void;
+}
+
+export function InventoryStats({
+  activeLevelFilter = "all",
+  onSelectLevelFilter,
+}: InventoryStatsProps) {
+  const { t } = useLocale();
   const products = useProductsStore((state) => state.products);
+  const movements = useInventoryStore((state) => state.movements);
 
-  const totalUnits = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
-  const totalValueHT = products.reduce(
-    (sum, p) => sum + (p.quantity || 0) * (p.purchasePrice || 0),
-    0
-  );
+  const stats = React.useMemo(() => {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
 
-  let toReorder = 0;
-  let outOfStock = 0;
-  for (const p of products) {
-    const level = getStockLevel(p, locale).id;
-    if (level === "out") outOfStock += 1;
-    else if (level === "low" || level === "critical") toReorder += 1;
-  }
+    let totalUnits = 0;
+    let totalValueHT = 0;
+    let lowStockCount = 0;
+    let outOfStockCount = 0;
+
+    for (const p of products) {
+      const qty = p.quantity || 0;
+      totalUnits += qty;
+      totalValueHT += qty * (p.purchasePrice || 0);
+      if (qty === 0) outOfStockCount += 1;
+      else if (qty <= p.alertThreshold) lowStockCount += 1;
+    }
+
+    let monthlyIn = 0;
+    let monthlyOut = 0;
+    for (const m of movements) {
+      const d = new Date(m.createdAt);
+      if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) {
+        if (m.quantityDelta > 0) monthlyIn += m.quantityDelta;
+        else if (m.quantityDelta < 0) monthlyOut += Math.abs(m.quantityDelta);
+      }
+    }
+
+    return {
+      uniqueProducts: products.length,
+      totalUnits,
+      totalValueHT,
+      monthlyIn,
+      monthlyOut,
+      lowStockCount,
+      outOfStockCount,
+    };
+  }, [products, movements]);
 
   const cards = [
     {
-      id: "units",
-      title: t("Articles en magasin", "سلعة ف المحل"),
-      value: formatNumber(totalUnits),
-      unit: t("unités", "وحدة"),
-      hint: t(
-        `${products.length} références différentes`,
-        `${products.length} ديال السلع المختلفة`
-      ),
+      id: "total",
+      title: t("Total produits", "عدد السلع"),
+      value: formatNumber(stats.uniqueProducts),
+      subtitle: `${formatNumber(stats.totalUnits)} ${t("unités en stock", "وحدة ف المخزون")}`,
       icon: Boxes,
-      tone: "neutral" as const,
-      wide: false,
+      tone: "blue" as const,
+      filterValue: "all" as const,
     },
     {
       id: "value",
-      title: t("Valeur de votre stock", "فلوسك ف الستوك"),
-      value: formatCurrency(totalValueHT, { showDecimals: false }),
-      hint: t(
-        "Ce que la marchandise vous a coûté",
-        "شحال خسّرتي على السلعة اللي عندك"
-      ),
+      title: t("Valeur du stock", "قيمة الستوك (ثمن الشراء)"),
+      value: formatCurrency(stats.totalValueHT, { showDecimals: false }),
+      subtitle: t("Coût d'achat HT", "بثمن الشراء"),
       icon: Coins,
-      tone: "neutral" as const,
-      wide: true,
+      tone: "blue" as const,
+      filterValue: undefined,
     },
     {
-      id: "reorder",
-      title: t("À recommander bientôt", "خاصك تكومندي"),
-      value: formatNumber(toReorder),
-      unit: t(toReorder > 1 ? "articles" : "article", "سلعة"),
-      hint: t("Il n'en reste presque plus", "قريبة تسالي من الرايون"),
-      icon: AlertTriangle,
-      tone: toReorder > 0 ? ("warn" as const) : ("neutral" as const),
-      wide: false,
-      href: "/inventory/alerts",
+      id: "in",
+      title: t("Entrées (ce mois)", "سلعة داخلة (هاد الشهر)"),
+      value: `+ ${formatNumber(stats.monthlyIn)}`,
+      subtitle: t("Unités reçues", "وحدة دخلات"),
+      icon: ArrowDownLeft,
+      tone: "green" as const,
+      filterValue: undefined,
     },
     {
       id: "out",
-      title: t("Épuisés", "سالاو"),
-      value: formatNumber(outOfStock),
-      unit: t(outOfStock > 1 ? "articles" : "article", "سلعة"),
-      hint: t("Plus rien en rayon", "ما بقا منهم والو ف المحل"),
-      icon: PackageX,
-      tone: outOfStock > 0 ? ("danger" as const) : ("neutral" as const),
-      wide: false,
-      href: "/inventory/alerts",
+      title: t("Sorties (ce mois)", "سلعة خارجة (هاد الشهر)"),
+      value: `- ${formatNumber(stats.monthlyOut)}`,
+      subtitle: t("Unités sorties", "وحدة خرجات"),
+      icon: ArrowUpRight,
+      tone: "red" as const,
+      filterValue: undefined,
+    },
+    {
+      id: "low",
+      title: t("Stock faible", "سلعة ناقصة"),
+      value: formatNumber(stats.lowStockCount),
+      subtitle: t("À recommander", "قريبة تسالي"),
+      icon: AlertTriangle,
+      tone: "orange" as const,
+      filterValue: "low" as const,
+    },
+    {
+      id: "out_of_stock",
+      title: t("Rupture de stock", "سلعة سالية"),
+      value: formatNumber(stats.outOfStockCount),
+      subtitle: t("Stock à zéro", "ما بقاتش ف الستوك"),
+      icon: XCircle,
+      tone: "red" as const,
+      filterValue: "out" as const,
     },
   ];
 
-  const toneStyles = {
-    neutral: {
-      card: "border-slate-200 bg-white",
-      icon: "bg-slate-100 text-slate-600",
-      value: "text-[#111B35]",
+  const toneClasses = {
+    blue: {
+      card: "border-slate-200/80 bg-white dark:border-[#1A2E54] dark:bg-[#0B1528]",
+      icon: "bg-blue-50 text-[#155DFC] dark:bg-blue-950/60 dark:text-blue-400",
+      value: "text-[#111B35] dark:text-white",
     },
-    warn: {
-      card: "border-amber-300 bg-amber-50/70",
-      icon: "bg-amber-200/70 text-amber-800",
-      value: "text-amber-900",
+    green: {
+      card: "border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/20",
+      icon: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400",
+      value: "text-emerald-700 dark:text-emerald-400",
     },
-    danger: {
-      card: "border-rose-300 bg-rose-50/70",
-      icon: "bg-rose-200/70 text-rose-800",
-      value: "text-rose-900",
+    orange: {
+      card: "border-amber-200/80 bg-amber-50/40 dark:border-amber-900/60 dark:bg-amber-950/20",
+      icon: "bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-400",
+      value: "text-amber-700 dark:text-amber-400",
+    },
+    red: {
+      card: "border-rose-200/80 bg-rose-50/40 dark:border-rose-900/60 dark:bg-rose-950/20",
+      icon: "bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-400",
+      value: "text-rose-700 dark:text-rose-400",
     },
   };
 
   return (
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
       {cards.map((card) => {
         const Icon = card.icon;
-        const tone = toneStyles[card.tone];
+        const tCls = toneClasses[card.tone];
+        const isClickable = Boolean(card.filterValue && onSelectLevelFilter);
+        const isSelected =
+          isClickable &&
+          ((card.filterValue === "all" && activeLevelFilter === "all") ||
+            (card.filterValue !== "all" && activeLevelFilter === card.filterValue));
 
-        const body = (
-          <>
-            <div className="flex items-start justify-between gap-3">
-              <span className="min-h-10 text-sm font-semibold leading-tight text-slate-600">
+        const content = (
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
                 {card.title}
-              </span>
-              <span
+              </p>
+              <p
+                dir="ltr"
                 className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                  tone.icon
-                )}
-              >
-                <Icon className="h-5 w-5" />
-              </span>
-            </div>
-
-            <div className="mt-3 flex items-baseline gap-2">
-              <span
-                className={cn(
-                  "font-extrabold tracking-tight tabular-nums",
-                  card.wide
-                    ? "text-2xl sm:text-[28px] lg:text-3xl"
-                    : "text-3xl sm:text-4xl",
-                  tone.value
+                  "text-base sm:text-lg font-extrabold tracking-tight tabular-nums truncate text-start",
+                  tCls.value
                 )}
               >
                 {card.value}
-              </span>
-              {card.unit && (
-                <span className="text-sm font-medium text-slate-500">{card.unit}</span>
-              )}
+              </p>
+              <p className="text-[10px] text-slate-400 truncate">{card.subtitle}</p>
             </div>
-
-            <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-500">
-              {card.hint}
-              {card.href && <ArrowRight className="h-4 w-4" />}
-            </p>
-          </>
+            <div
+              className={cn(
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                tCls.icon
+              )}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
+          </div>
         );
 
-        const className = cn(
-          "block rounded-2xl border p-5 shadow-xs transition-all duration-150",
-          tone.card,
-          card.href && "hover:-translate-y-0.5 hover:shadow-md"
-        );
+        if (isClickable) {
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onSelectLevelFilter!(card.filterValue!)}
+              className={cn(
+                "text-start rounded-2xl border p-3 shadow-2xs transition-all hover:shadow-sm cursor-pointer",
+                tCls.card,
+                isSelected && "ring-2 ring-[#155DFC]/50 border-[#155DFC]"
+              )}
+            >
+              {content}
+            </button>
+          );
+        }
 
-        return card.href ? (
-          <Link key={card.id} href={card.href} className={className}>
-            {body}
-          </Link>
-        ) : (
-          <div key={card.id} className={className}>
-            {body}
+        return (
+          <div
+            key={card.id}
+            className={cn("rounded-2xl border p-3 shadow-2xs", tCls.card)}
+          >
+            {content}
           </div>
         );
       })}

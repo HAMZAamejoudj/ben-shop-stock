@@ -40,7 +40,7 @@ interface ProductsState {
   // CRUD actions (demo in-memory)
   getProduct: (id: string) => Product | undefined;
   addProduct: (newProduct: Omit<Product, "id" | "createdAt" | "updatedAt">) => Product;
-  updateProduct: (id: string, updates: Partial<Product>) => void;
+  updateProduct: (id: string, updates: Partial<Product>, options?: { fromMovement?: boolean }) => void;
   deleteProduct: (id: string) => void;
   deleteProducts: (ids: string[]) => void;
   duplicateProduct: (id: string) => Product | null;
@@ -119,19 +119,16 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
     return newProduct;
   },
 
-  updateProduct: (id, updates) => {
+  updateProduct: (id, updates, options) => {
     const before = get().products.find((p) => p.id === id);
 
-    // الكمية ما كتتكتبش هنا. كاين trigger ف الباز كيرفض الكتابة
-    // المباشرة ف products.quantity، حيت كل تبديل ف الستوك خاصو
-    // يخلي وراه حركة ف الجورنال — بلا هادشي، شي واحد كيبدل رقم
-    // وما كيبقى حتى أثر شكون ولا علاش.
-    //
-    // قبل، الفورم كان كيصيفط quantity، والباز كترفضها بلا ما تبان:
-    // الشاشة كتوري الرقم الجديد حتى لـ F5، ومن بعد كيرجع القديم.
-    // دابا كنفصلوها ونديروها كتسوية مكتوبة.
+    // الكمية ما كتتكتبش مباشرة ف Supabase حيت كاين trigger كيرفضها.
+    // إلا التبديل جاي من حركة ستوك (fromMovement)، كنحدّثو الكمية ف الستور
+    // المحلي نيشان بلا ما نرجعو نعيّطو ل recordAdjustment.
     const { quantity: nextQuantity, ...safeUpdates } = updates;
+    const fromMovement = Boolean(options?.fromMovement);
     const quantityChanged =
+      !fromMovement &&
       nextQuantity !== undefined &&
       before !== undefined &&
       nextQuantity !== before.quantity;
@@ -139,7 +136,11 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
     set((state) => ({
       products: state.products.map((p) =>
         p.id === id
-          ? { ...p, ...safeUpdates, updatedAt: new Date().toISOString() }
+          ? {
+              ...p,
+              ...(fromMovement ? updates : safeUpdates),
+              updatedAt: new Date().toISOString(),
+            }
           : p
       ),
     }));
@@ -159,14 +160,16 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       }
     }
 
-    db.updateProduct(id, safeUpdates).catch((e) => {
-      if (before) {
-        set((state) => ({
-          products: state.products.map((p) => (p.id === id ? before : p)),
-        }));
-      }
-      reportSaveFailure("ما تبدّلاتش السلعة", before?.name ?? id, e);
-    });
+    if (Object.keys(safeUpdates).length > 0) {
+      db.updateProduct(id, safeUpdates).catch((e) => {
+        if (before) {
+          set((state) => ({
+            products: state.products.map((p) => (p.id === id ? before : p)),
+          }));
+        }
+        reportSaveFailure("ما تبدّلاتش السلعة", before?.name ?? id, e);
+      });
+    }
   },
 
   deleteProduct: (id) => {

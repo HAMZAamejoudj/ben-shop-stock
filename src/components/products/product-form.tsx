@@ -3,29 +3,41 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  Laptop,
-  Smartphone,
-  Tablet,
-  Gamepad2,
-  Headphones,
+  Boxes,
+  Check,
+  ChevronRight,
+  Coins,
   Cpu,
-  Bike,
-  ArrowLeft,
+  Image as ImageIcon,
+  Info,
+  Loader2,
   Package,
-  Sparkles,
+  PlusCircle,
+  Save,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { Product, ProductType } from "@/types/product";
+import type { Product } from "@/types/product";
 import { ProductFormGeneral } from "./product-form-general";
 import { ProductFormPricing } from "./product-form-pricing";
-import { ProductFormStockMedia } from "./product-form-stock-media";
+import { ProductFormInventory } from "./product-form-inventory";
+import { ProductFormImages } from "./product-form-images";
 import { ProductFormSpecs } from "./product-form-specs";
 import { ProductFormPreview } from "./product-form-preview";
 import { BoxOcrDialog } from "./box-ocr-dialog";
-import { useProductForm } from "./use-product-form";
+import { useProductForm, type ProductFormTab } from "./use-product-form";
 
 interface ProductFormProps {
   initialProduct?: Product;
@@ -39,63 +51,94 @@ export function ProductForm({
   isEdit = false,
   scannedBarcode,
 }: ProductFormProps) {
-  const { t } = useLocale();
+  const { t, isDarija } = useLocale();
   const f = useProductForm({ initialProduct, isEdit, scannedBarcode });
   const [ocrOpen, setOcrOpen] = React.useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
 
-  const productTypeOptions: Array<{
-    id: ProductType;
+  const tabs: Array<{
+    id: ProductFormTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
+    hasError: boolean;
   }> = [
-    { id: "laptop", label: t("Ordinateur (PC / Portable)", "بيسي / بورطابل"), icon: Laptop },
-    { id: "smartphone", label: t("Smartphone", "تيليفون"), icon: Smartphone },
-    { id: "tablet", label: t("Tablette", "طابليط"), icon: Tablet },
-    { id: "console", label: t("Console", "كونسول ديال اللعب"), icon: Gamepad2 },
-    { id: "accessory", label: t("Accessoire", "أكسيسوار"), icon: Headphones },
-    { id: "component", label: t("Composant PC", "قطعة ديال بيسي"), icon: Cpu },
-    { id: "scooter", label: t("Trottinette", "تروتينيت"), icon: Bike },
-    { id: "other", label: t("Autre", "حاجة أخرى"), icon: Package },
+    {
+      id: "basic",
+      label: t("Informations", "المعلومات الأساسية"),
+      icon: Info,
+      hasError: f.tabErrors.basic,
+    },
+    {
+      id: "pricing",
+      label: t("Prix", "الأثمنة"),
+      icon: Coins,
+      hasError: f.tabErrors.pricing,
+    },
+    {
+      id: "inventory",
+      label: t("Stock", "الستوك"),
+      icon: Boxes,
+      hasError: f.tabErrors.inventory,
+    },
+    {
+      id: "images",
+      label: t("Images", "الصور"),
+      icon: ImageIcon,
+      hasError: f.tabErrors.images,
+    },
+    {
+      id: "specs",
+      label: t("Spécifications", "المواصفات"),
+      icon: Cpu,
+      hasError: f.tabErrors.specs,
+    },
   ];
 
-  return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#155DFC] transition-colors"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {t("Retour au catalogue", "رجع للسلعة")}
-            </Link>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111B35] dark:text-white">
-            {isEdit ? t("Modifier le produit", "بدّل ف السلعة") : t("Ajouter un produit", "زيد سلعة جديدة")}
-          </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400">
-            {isEdit
-              ? t(
-                  `Modification de la référence ${initialProduct?.sku}`,
-                  `كتبدل ف السلعة رقم ${initialProduct?.sku}`
-                )
-              : t(
-                  "Créez un nouveau produit dans le catalogue de Ben Alla Info (benallainfo.ma).",
-                  "عمّر المعلومات ديال السلعة باش تزيدها للمحل. اللي فيه ⭐ واجب، الباقي اختياري."
-                )}
-          </p>
-        </div>
+  const handleCancelClick = () => {
+    if (f.isDirty) {
+      setCancelDialogOpen(true);
+    } else {
+      f.onCancel();
+    }
+  };
 
-        <Button
-          type="button"
-          onClick={() => setOcrOpen(true)}
-          className="h-11 shrink-0 gap-2 rounded-xl bg-[#155DFC] px-4 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#1249CC]"
+  return (
+    <div dir={isDarija ? "rtl" : "ltr"} className="space-y-4 pb-20">
+      {/* Compact Breadcrumb & Title Header */}
+      <div className="flex flex-col gap-1">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"
         >
-          <Sparkles className="h-4 w-4" />
-          {t("Scanner la boîte (OCR)", "سكاني الكارطونة (OCR)")}
-        </Button>
+          <Link href="/products" className="hover:text-[#155DFC] transition-colors">
+            {t("Produits", "السلع")}
+          </Link>
+          <ChevronRight className={cn("h-3.5 w-3.5", isDarija && "rotate-180")} />
+          <span className="font-medium text-[#111B35] dark:text-slate-200">
+            {isEdit
+              ? t("Modifier le produit", "تعديل السلعة")
+              : t("Ajouter un produit", "إضافة سلعة جديدة")}
+          </span>
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-xl bg-blue-50 text-[#155DFC] flex items-center justify-center dark:bg-blue-950/60 dark:text-blue-400">
+            <Package className="h-4.5 w-4.5" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111B35] dark:text-white">
+            {isEdit
+              ? t("Modifier le produit", "تعديل السلعة")
+              : t("Ajouter un produit", "إضافة سلعة جديدة")}
+          </h1>
+          {isEdit && initialProduct?.sku && (
+            <span
+              dir="ltr"
+              className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {initialProduct.sku}
+            </span>
+          )}
+        </div>
       </div>
 
       <BoxOcrDialog
@@ -104,157 +147,288 @@ export function ProductForm({
         onApply={f.applyBoxOcr}
       />
 
-      {/* Top Type Selector */}
-      <Card className="rounded-2xl border-[#E8EEF5] bg-white p-4 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <span className="text-xs font-bold text-slate-700 whitespace-nowrap dark:text-slate-300">
-            {t("Type de produit :", "أشنو هي هاد السلعة؟")}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {productTypeOptions.map((opt) => {
-              const Icon = opt.icon;
-              const isSelected = f.productType === opt.id;
+      {/* Workspace Grid: 70% Main Form + 30% Live Preview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left / Main Workspace (~70%) */}
+        <div className="lg:col-span-8 space-y-4 min-w-0">
+          {/* 5 Horizontal Tabs */}
+          <div
+            role="tablist"
+            aria-label={t("Sections du produit", "أقسام السلعة")}
+            className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#E8EEF5] bg-white p-1.5 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = f.activeTab === tab.id;
               return (
                 <button
-                  key={opt.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => f.setProductType(opt.id)}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => f.setActiveTab(tab.id)}
                   className={cn(
-                    "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap outline-none",
-                    isSelected
-                      ? "bg-[#155DFC] text-white shadow-sm shadow-blue-500/25"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                    "relative inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors flex-1 min-w-fit outline-none focus-visible:ring-2 focus-visible:ring-[#155DFC]",
+                    isActive
+                      ? "bg-[#155DFC] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-[#111B35] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                   )}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{opt.label}</span>
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                  {tab.hasError && (
+                    <span
+                      aria-label={t("Erreur de validation", "خطأ ف التحقق")}
+                      className={cn(
+                        "h-2 w-2 rounded-full shrink-0",
+                        isActive ? "bg-amber-300" : "bg-red-500"
+                      )}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
+
+          {/* All 5 Tab Panels kept mounted for instant switching & zero state loss */}
+          <div role="tabpanel" className={f.activeTab === "basic" ? "block" : "hidden"}>
+            <ProductFormGeneral
+              productType={f.productType}
+              onProductTypeChange={f.setProductType}
+              name={f.name}
+              onNameChange={f.setName}
+              internalRef={f.internalRef}
+              onInternalRefChange={f.setInternalRef}
+              sku={f.sku}
+              onSkuChange={f.setSku}
+              onGenerateSku={f.handleGenerateSku}
+              barcode={f.barcode}
+              onBarcodeChange={f.setBarcode}
+              onGenerateBarcode={f.handleGenerateBarcode}
+              scannedBarcode={scannedBarcode}
+              cameraOpen={f.cameraOpen}
+              onCameraOpenChange={f.setCameraOpen}
+              onOpenOcr={() => setOcrOpen(true)}
+              brand={f.brand}
+              onBrandChange={f.setBrand}
+              category={f.category}
+              onCategoryChange={f.setCategory}
+              subCategory={f.subCategory}
+              onSubCategoryChange={f.setSubCategory}
+              supplier={f.supplier}
+              onSupplierChange={f.setSupplier}
+              warranty={f.warranty}
+              onWarrantyChange={f.setWarranty}
+              availability={f.availability}
+              onAvailabilityChange={f.setAvailability}
+              status={f.status}
+              onStatusChange={f.setStatus}
+              isFeatured={f.isFeatured}
+              onIsFeaturedChange={f.setIsFeatured}
+              shortDescription={f.shortDescription}
+              onShortDescriptionChange={f.setShortDescription}
+              description={f.description}
+              onDescriptionChange={f.setDescription}
+              catalogCategories={f.catalogCategories}
+              catalogBrands={f.catalogBrands}
+              catalogSuppliers={f.catalogSuppliers}
+              fieldErrors={f.fieldErrors}
+            />
+          </div>
+
+          <div role="tabpanel" className={f.activeTab === "pricing" ? "block" : "hidden"}>
+            <ProductFormPricing
+              purchasePrice={f.purchasePrice}
+              onPurchasePriceChange={f.setPurchasePrice}
+              salePrice={f.salePrice}
+              onSalePriceChange={f.setSalePrice}
+              promotionalPrice={f.promotionalPrice}
+              onPromotionalPriceChange={f.setPromotionalPrice}
+              vatRate={f.vatRate}
+              onVatRateChange={f.setVatRate}
+              salePriceHT={f.salePriceHT}
+              vatAmount={f.vatAmount}
+              grossMarginDH={f.grossMarginDH}
+              marginPercent={f.marginPercent}
+              markupPercent={f.markupPercent}
+              fieldErrors={f.fieldErrors}
+            />
+          </div>
+
+          <div role="tabpanel" className={f.activeTab === "inventory" ? "block" : "hidden"}>
+            <ProductFormInventory
+              quantity={f.quantity}
+              onQuantityChange={f.setQuantity}
+              alertThreshold={f.alertThreshold}
+              onAlertThresholdChange={f.setAlertThreshold}
+              location={f.location}
+              onLocationChange={f.setLocation}
+              availability={f.availability}
+              onAvailabilityChange={f.setAvailability}
+              serialNumber={f.serialNumber}
+              onSerialNumberChange={f.setSerialNumber}
+              trackingMode={f.trackingMode}
+              onTrackingModeChange={f.setTrackingMode}
+              fieldErrors={f.fieldErrors}
+            />
+          </div>
+
+          <div role="tabpanel" className={f.activeTab === "images" ? "block" : "hidden"}>
+            <ProductFormImages
+              images={f.images}
+              mainImageIndex={f.mainImageIndex}
+              isUploading={f.isUploadingImages}
+              onMainImageIndexChange={f.setMainImageIndex}
+              onImageUpload={f.handleImageUpload}
+              onImageDrop={f.handleImageDrop}
+              onCaptureImage={f.handleCaptureImage}
+              onRemoveImage={f.handleRemoveImage}
+            />
+          </div>
+
+          <div role="tabpanel" className={f.activeTab === "specs" ? "block" : "hidden"}>
+            <ProductFormSpecs
+              productType={f.productType}
+              onProductTypeChange={f.setProductType}
+              processor={f.processor}
+              onProcessorChange={f.setProcessor}
+              ram={f.ram}
+              onRamChange={f.setRam}
+              storage={f.storage}
+              onStorageChange={f.setStorage}
+              gpu={f.gpu}
+              onGpuChange={f.setGpu}
+              screenSize={f.screenSize}
+              onScreenSizeChange={f.setScreenSize}
+              resolution={f.resolution}
+              onResolutionChange={f.setResolution}
+              os={f.os}
+              onOsChange={f.setOs}
+              condition={f.condition}
+              onConditionChange={f.setCondition}
+              color={f.color}
+              onColorChange={f.setColor}
+              batteryHealth={f.batteryHealth}
+              onBatteryHealthChange={f.setBatteryHealth}
+              compatibility={f.compatibility}
+              onCompatibilityChange={f.setCompatibility}
+              connectivity={f.connectivity}
+              onConnectivityChange={f.setConnectivity}
+            />
+          </div>
         </div>
-      </Card>
 
-      {/* Two Column Layout: Main Form (Left) & Live Sticky Preview (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 space-y-6">
-          <ProductFormGeneral
-            name={f.name}
-            onNameChange={f.setName}
-            internalRef={f.internalRef}
-            onInternalRefChange={f.setInternalRef}
-            sku={f.sku}
-            onSkuChange={f.setSku}
-            onGenerateSku={f.handleGenerateSku}
-            barcode={f.barcode}
-            onBarcodeChange={f.setBarcode}
-            onGenerateBarcode={f.handleGenerateBarcode}
-            scannedBarcode={scannedBarcode}
-            cameraOpen={f.cameraOpen}
-            onCameraOpenChange={f.setCameraOpen}
-            brand={f.brand}
-            onBrandChange={f.setBrand}
-            category={f.category}
-            onCategoryChange={f.setCategory}
-            subCategory={f.subCategory}
-            onSubCategoryChange={f.setSubCategory}
-            status={f.status}
-            onStatusChange={f.setStatus}
-            isFeatured={f.isFeatured}
-            onIsFeaturedChange={f.setIsFeatured}
-          />
-
-          <ProductFormPricing
-            purchasePrice={f.purchasePrice}
-            onPurchasePriceChange={f.setPurchasePrice}
-            salePrice={f.salePrice}
-            onSalePriceChange={f.setSalePrice}
-            promotionalPrice={f.promotionalPrice}
-            onPromotionalPriceChange={f.setPromotionalPrice}
-            vatRate={f.vatRate}
-            onVatRateChange={f.setVatRate}
-            salePriceHT={f.salePriceHT}
-            grossMarginDH={f.grossMarginDH}
-            marginPercent={f.marginPercent}
-            availability={f.availability}
-            onAvailabilityChange={f.setAvailability}
-            warranty={f.warranty}
-            onWarrantyChange={f.setWarranty}
-            supplier={f.supplier}
-            onSupplierChange={f.setSupplier}
-          />
-
-          <ProductFormStockMedia
-            quantity={f.quantity}
-            onQuantityChange={f.setQuantity}
-            alertThreshold={f.alertThreshold}
-            onAlertThresholdChange={f.setAlertThreshold}
-            location={f.location}
-            onLocationChange={f.setLocation}
-            serialNumber={f.serialNumber}
-            onSerialNumberChange={f.setSerialNumber}
-            trackingMode={f.trackingMode}
-            onTrackingModeChange={f.setTrackingMode}
-            images={f.images}
-            mainImageIndex={f.mainImageIndex}
-            onMainImageIndexChange={f.setMainImageIndex}
-            onImageUpload={f.handleImageUpload}
-            onCaptureImage={f.handleCaptureImage}
-            onRemoveImage={f.handleRemoveImage}
-          />
-
-          <ProductFormSpecs
-            productType={f.productType}
-            shortDescription={f.shortDescription}
-            onShortDescriptionChange={f.setShortDescription}
-            description={f.description}
-            onDescriptionChange={f.setDescription}
-            processor={f.processor}
-            onProcessorChange={f.setProcessor}
-            ram={f.ram}
-            onRamChange={f.setRam}
-            storage={f.storage}
-            onStorageChange={f.setStorage}
-            gpu={f.gpu}
-            onGpuChange={f.setGpu}
-            screenSize={f.screenSize}
-            onScreenSizeChange={f.setScreenSize}
-            resolution={f.resolution}
-            onResolutionChange={f.setResolution}
-            os={f.os}
-            onOsChange={f.setOs}
-            condition={f.condition}
-            onConditionChange={f.setCondition}
-            color={f.color}
-            onColorChange={f.setColor}
-            batteryHealth={f.batteryHealth}
-            onBatteryHealthChange={f.setBatteryHealth}
-            compatibility={f.compatibility}
-            onCompatibilityChange={f.setCompatibility}
-            connectivity={f.connectivity}
-            onConnectivityChange={f.setConnectivity}
-          />
-        </div>
-
+        {/* Right / Live Product Preview (~30%) */}
         <ProductFormPreview
           name={f.name}
           brand={f.brand}
           category={f.category}
           subCategory={f.subCategory}
+          sku={f.sku}
+          barcode={f.barcode}
           images={f.images}
           mainImageIndex={f.mainImageIndex}
           isFeatured={f.isFeatured}
+          availability={f.availability}
+          purchasePrice={f.purchasePrice}
           salePrice={f.salePrice}
           promotionalPrice={f.promotionalPrice}
+          grossMarginDH={f.grossMarginDH}
+          marginPercent={f.marginPercent}
           quantity={f.quantity}
+          alertThreshold={f.alertThreshold}
           warranty={f.warranty}
           checklist={f.checklist}
           isFormReady={f.isFormReady}
-          isEdit={isEdit}
-          onSubmit={f.handleSubmit}
-          onCancel={f.onCancel}
+          onGoToImages={() => f.setActiveTab("images")}
         />
       </div>
+
+      {/* Persistent Sticky Bottom Action Bar */}
+      <div className="sticky bottom-3 z-30 mt-4 rounded-2xl border border-[#E8EEF5] bg-white/95 backdrop-blur-md px-4 py-3 shadow-lg dark:border-[#1A2E54] dark:bg-[#0B1528]/95">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCancelClick}
+            disabled={f.isSubmitting}
+            className="h-10 rounded-xl px-4 text-xs font-semibold gap-1.5 border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+          >
+            <X className="h-4 w-4" />
+            {t("Annuler", "إلغاء")}
+          </Button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => f.handleSubmit(true, false)}
+              disabled={f.isSubmitting || f.isUploadingImages}
+              className="h-10 rounded-xl px-4 text-xs font-semibold gap-1.5 border-slate-200 dark:border-slate-700"
+            >
+              <Save className="h-3.5 w-3.5 text-slate-500" />
+              {t("Enregistrer comme brouillon", "حفظ كمسودة")}
+            </Button>
+
+            {!isEdit && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => f.handleSubmit(false, true)}
+                disabled={f.isSubmitting || f.isUploadingImages}
+                className="h-10 rounded-xl px-4 text-xs font-semibold gap-1.5 border-blue-200 bg-blue-50/50 text-[#155DFC] hover:bg-blue-100/70 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400"
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                {t("Enregistrer et ajouter un autre", "حفظ وزيد سلعة أخرى")}
+              </Button>
+            )}
+
+            <Button
+              type="button"
+              onClick={() => f.handleSubmit(false, false)}
+              disabled={f.isSubmitting || f.isUploadingImages}
+              className="h-10 rounded-xl bg-[#155DFC] hover:bg-[#1249CC] px-5 text-xs font-semibold text-white shadow-sm gap-1.5"
+            >
+              {f.isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              {isEdit
+                ? t("Enregistrer les modifications", "حفظ التعديلات")
+                : t("Enregistrer le produit", "حفظ السلعة")}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Unsaved Changes Confirmation Dialog */}
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("Quitter sans enregistrer ?", "واش متأكد بغيتي تخرج بلا ما تسجل؟")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                "Vous avez des modifications non enregistrées. Si vous quittez maintenant, elles seront perdues.",
+                "عندك معلومات ما زال ما تسجلاتش. إلا خرجتي دابا غادي يضيعو."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {t("Continuer l'édition", "كمل التعديل")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={f.onCancel}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {t("Quitter", "خرج بلا حفظ")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

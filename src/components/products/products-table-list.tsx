@@ -10,7 +10,6 @@ import {
   Trash2,
   Printer,
   ArrowUpDown,
-  Barcode,
   AlertTriangle,
 } from "lucide-react";
 import {
@@ -44,6 +43,7 @@ interface ProductsTableListProps {
   onToggleSelect: (id: string) => void;
   onSort: (field: keyof Product) => void;
   onResetFilters: () => void;
+  onView: (product: Product) => void;
   onPrintLabel: (product: Product) => void;
   onDuplicate: (id: string) => void;
   onDelete: (product: Product) => void;
@@ -57,6 +57,7 @@ export function ProductsTableList({
   onToggleSelect,
   onSort,
   onResetFilters,
+  onView,
   onPrintLabel,
   onDuplicate,
   onDelete,
@@ -67,39 +68,26 @@ export function ProductsTableList({
     <Table>
       <TableHeader className="bg-slate-50/75 dark:bg-slate-900/50">
         <TableRow>
-          <TableHead className="w-12 text-center">
+          <TableHead className="w-10 text-center">
             <Checkbox
               checked={isAllSelected}
               onCheckedChange={onSelectAll}
               aria-label={t("Sélectionner tous les produits", "ختار كاع السلعة")}
             />
           </TableHead>
-          <TableHead className="w-16">{t("Visuel", "تصويرة")}</TableHead>
+          <TableHead className="w-14">{t("Visuel", "الصورة")}</TableHead>
           <TableHead>
             <button
               type="button"
               onClick={() => onSort("name")}
               className="flex items-center gap-1 font-semibold text-slate-700 hover:text-black dark:text-slate-300"
             >
-              {t("Nom du produit", "سمية السلعة")}
+              {t("Produit", "اسم السلعة")}
               <ArrowUpDown className="h-3 w-3" />
             </button>
           </TableHead>
-          <TableHead>{t("SKU", "الكود")}</TableHead>
-          <TableHead>{t("Code-barres", "الكود بار")}</TableHead>
-          <TableHead>{t("Catégorie", "النوع")}</TableHead>
-          <TableHead>{t("Marque", "الماركة")}</TableHead>
-          <TableHead className="text-right">{t("Prix d'achat", "ثمن الشرا")}</TableHead>
-          <TableHead className="text-right">
-            <button
-              type="button"
-              onClick={() => onSort("salePrice")}
-              className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-black dark:text-slate-300 ml-auto"
-            >
-              {t("Prix de vente", "ثمن البيع")}
-              <ArrowUpDown className="h-3 w-3" />
-            </button>
-          </TableHead>
+          <TableHead className="hidden lg:table-cell">{t("SKU", "SKU")}</TableHead>
+          <TableHead className="hidden xl:table-cell">{t("Catégorie", "الصنف")}</TableHead>
           <TableHead className="text-center">
             <button
               type="button"
@@ -110,15 +98,29 @@ export function ProductsTableList({
               <ArrowUpDown className="h-3 w-3" />
             </button>
           </TableHead>
+          <TableHead className="hidden min-[1440px]:table-cell text-end">
+            {t("Prix d'achat", "ثمن الشراء")}
+          </TableHead>
+          <TableHead className="text-end">
+            <button
+              type="button"
+              onClick={() => onSort("salePrice")}
+              className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-black dark:text-slate-300"
+            >
+              {t("Prix de vente", "ثمن البيع")}
+              <ArrowUpDown className="h-3 w-3" />
+            </button>
+          </TableHead>
           <TableHead className="text-center">{t("Statut", "الحالة")}</TableHead>
-          <TableHead className="w-16 text-right">{t("Actions", "خدمات")}</TableHead>
+          <TableHead className="hidden min-[1440px]:table-cell">{t("Marque", "الماركة")}</TableHead>
+          <TableHead className="w-28 text-end">{t("Actions", "إجراءات")}</TableHead>
         </TableRow>
       </TableHeader>
 
       <TableBody>
         {products.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={12} className="h-44 text-center">
+            <TableCell colSpan={11} className="h-44 text-center">
               <div className="flex flex-col items-center justify-center space-y-2">
                 <AlertTriangle className="h-8 w-8 text-slate-300" />
                 <p className="text-sm font-semibold text-[#111B35] dark:text-white">
@@ -127,7 +129,7 @@ export function ProductsTableList({
                 <p className="text-xs text-slate-400">
                   {t(
                     "Essayez d'ajuster vos critères de recherche ou réinitialisez les filtres.",
-                    "بدّل اللي كتقلّب عليه، ولا مسح الفيلتر وشوف كلشي."
+                    "بدّل البحث، ولا مسح الفيلتر."
                   )}
                 </p>
                 <Button
@@ -151,10 +153,10 @@ export function ProductsTableList({
               <TableRow
                 key={p.id}
                 data-state={isSelected ? "selected" : undefined}
-                className="group"
+                className="group hover:bg-slate-50/80 dark:hover:bg-slate-900/40"
               >
                 {/* Checkbox */}
-                <TableCell className="text-center">
+                <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={() => onToggleSelect(p.id)}
@@ -165,12 +167,11 @@ export function ProductsTableList({
                 {/* Image Thumbnail */}
                 <TableCell>
                   <div className="h-10 w-10 rounded-lg overflow-hidden bg-slate-50 border border-slate-200/80 p-0.5 flex items-center justify-center dark:bg-slate-900 dark:border-slate-800">
-                    {/* eslint-disable-next-js/no-img-element */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={
-                        thumbOf(
-                          p.images[p.mainImageIndex] || p.images[0] || ""
-                        ) || "/images/products/placeholder.svg"
+                        thumbOf(p.images[p.mainImageIndex] || p.images[0] || "") ||
+                        "/images/products/placeholder.svg"
                       }
                       alt={p.name}
                       className="h-full w-full object-contain"
@@ -182,54 +183,60 @@ export function ProductsTableList({
                   </div>
                 </TableCell>
 
-                {/* Name & link */}
-                <TableCell className="max-w-[280px]">
-                  <div dir="auto" className="flex flex-col">
+                {/* Name + Mobile/Tablet SKU subtitle */}
+                <TableCell className="max-w-[260px]">
+                  <div className="flex flex-col min-w-0">
                     <Link
                       href={`/products/${p.id}`}
                       className="font-semibold text-xs text-[#111B35] hover:text-[#155DFC] transition-colors line-clamp-1 dark:text-white dark:hover:text-blue-400"
                     >
                       {p.name}
                     </Link>
-                    <span className="text-[11px] text-slate-400 truncate">
-                      {p.shortDescription}
+                    <span className="text-[11px] text-slate-400 truncate lg:hidden font-mono" dir="ltr">
+                      {p.sku}
+                    </span>
+                    <span className="hidden lg:inline text-[11px] text-slate-400 truncate">
+                      {p.shortDescription || p.brand}
                     </span>
                   </div>
                 </TableCell>
 
-                {/* SKU */}
-                <TableCell className="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {p.sku}
+                {/* SKU (lg+) */}
+                <TableCell className="hidden lg:table-cell font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span dir="ltr">{p.sku}</span>
                 </TableCell>
 
-                {/* Barcode */}
-                <TableCell>
-                  <div className="inline-flex items-center gap-1 font-mono text-xs text-slate-500">
-                    <Barcode className="h-3.5 w-3.5 text-slate-400" />
-                    <span>{p.barcode}</span>
-                  </div>
-                </TableCell>
-
-                {/* Category */}
-                <TableCell>
-                  <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {/* Category (xl+) */}
+                <TableCell className="hidden xl:table-cell">
+                  <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300 truncate max-w-[140px]">
                     {p.subCategory || p.category}
                   </span>
                 </TableCell>
 
-                {/* Brand */}
-                <TableCell className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  {p.brand}
+                {/* Quantity */}
+                <TableCell className="text-center">
+                  <span
+                    className={cn(
+                      "inline-flex items-center justify-center min-w-[30px] px-2 py-0.5 rounded-lg text-xs font-bold border tabular-nums",
+                      isOutOfStock
+                        ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400"
+                        : isLowStock
+                          ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400"
+                    )}
+                  >
+                    {p.quantity}
+                  </span>
                 </TableCell>
 
-                {/* Purchase Price (HT) */}
-                <TableCell className="text-right font-mono text-xs text-slate-600 dark:text-slate-400">
-                  {formatCurrency(p.purchasePrice)}
+                {/* Purchase Price (1440px+) */}
+                <TableCell className="hidden min-[1440px]:table-cell text-end font-mono text-xs text-slate-600 dark:text-slate-400">
+                  <span dir="ltr">{formatCurrency(p.purchasePrice)}</span>
                 </TableCell>
 
-                {/* Sale Price (TTC) */}
-                <TableCell className="text-right">
-                  <div className="flex flex-col items-end">
+                {/* Sale Price */}
+                <TableCell className="text-end">
+                  <div className="flex flex-col items-end" dir="ltr">
                     <span className="font-mono text-xs font-bold text-[#111B35] dark:text-white">
                       {formatCurrency(p.promotionalPrice || p.salePrice)}
                     </span>
@@ -241,108 +248,125 @@ export function ProductsTableList({
                   </div>
                 </TableCell>
 
-                {/* Quantity with colored indicator */}
+                {/* Stock / Availability Status */}
                 <TableCell className="text-center">
                   <span
                     className={cn(
-                      "inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-xs font-bold border",
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold border whitespace-nowrap",
                       isOutOfStock
                         ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400"
                         : isLowStock
-                        ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400"
-                        : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400"
+                          ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400"
                     )}
-                    title={
-                      isOutOfStock
-                        ? t("Rupture de stock", "سالات من الستوك — خاصك تكومندي")
-                        : isLowStock
-                        ? t(
-                            `Stock faible (seuil : ${p.alertThreshold})`,
-                            `قريبة تسالي — عيّطتي لينا ملي توصل ل ${p.alertThreshold}`
-                          )
-                        : t("Stock suffisant", "كافياك مزيان")
-                    }
                   >
-                    {p.quantity}
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        isOutOfStock ? "bg-red-500" : isLowStock ? "bg-amber-500" : "bg-emerald-500"
+                      )}
+                    />
+                    {isOutOfStock
+                      ? t("Rupture", "منعدمة")
+                      : isLowStock
+                        ? t("Faible", "محدودة")
+                        : t("En stock", "متوفرة")}
                   </span>
                 </TableCell>
 
-                {/* Status */}
-                <TableCell className="text-center">
-                  <span
-                    className={cn(
-                      "inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold border",
-                      p.status === "active"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400"
-                        : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400"
-                    )}
-                  >
-                    {p.status === "active" ? t("Actif", "كتباع") : t("Inactif", "محبوسة")}
-                  </span>
+                {/* Brand (1440px+) */}
+                <TableCell className="hidden min-[1440px]:table-cell text-xs font-medium text-slate-700 dark:text-slate-300">
+                  {p.brand}
                 </TableCell>
 
-                {/* Actions Menu */}
-                <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="h-8 w-8 rounded-lg text-slate-400 hover:text-slate-700"
-                        aria-label={t(`Actions pour ${p.name}`, `خدمات ل ${p.name}`)}
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
+                {/* Actions: Quick Eye + Edit + More Menu */}
+                <TableCell className="text-end">
+                  <div className="inline-flex items-center justify-end gap-0.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => onView(p)}
+                      className="h-8 w-8 rounded-lg text-slate-400 hover:text-[#155DFC]"
+                      title={t("Détails rapides", "معاينة")}
+                      aria-label={t(`Aperçu de ${p.name}`, `معاينة ${p.name}`)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                    </Button>
 
-                    <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg">
-                      <DropdownMenuItem asChild>
-                        <Link
-                          href={`/products/${p.id}`}
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon-sm"
+                      className="hidden sm:inline-flex h-8 w-8 rounded-lg text-slate-400 hover:text-[#155DFC]"
+                      title={t("Modifier", "تعديل")}
+                    >
+                      <Link href={`/products/${p.id}/edit`}>
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          className="h-8 w-8 rounded-lg text-slate-400 hover:text-slate-700"
+                          aria-label={t(`Actions pour ${p.name}`, `خدمات ل ${p.name}`)}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+
+                      <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-lg">
+                        <DropdownMenuItem asChild>
+                          <Link
+                            href={`/products/${p.id}`}
+                            className="flex items-center gap-2 cursor-pointer text-xs"
+                          >
+                            <Eye className="h-3.5 w-3.5 text-slate-400" />
+                            <span>{t("Page complète", "صفحة السلعة")}</span>
+                          </Link>
+                        </DropdownMenuItem>
+
+                        <DropdownMenuItem asChild>
+                          <Link
+                            href={`/products/${p.id}/edit`}
+                            className="flex items-center gap-2 cursor-pointer text-xs"
+                          >
+                            <Edit2 className="h-3.5 w-3.5 text-slate-400" />
+                            <span>{t("Modifier", "تعديل")}</span>
+                          </Link>
+                        </DropdownMenuItem>
+
+                        <DropdownMenuItem
+                          onClick={() => onPrintLabel(p)}
                           className="flex items-center gap-2 cursor-pointer text-xs"
                         >
-                          <Eye className="h-3.5 w-3.5 text-slate-400" />
-                          <span>{t("Voir le produit", "شوف السلعة")}</span>
-                        </Link>
-                      </DropdownMenuItem>
+                          <Printer className="h-3.5 w-3.5 text-slate-400" />
+                          <span>{t("Imprimer étiquette", "طباعة ليتيكيت")}</span>
+                        </DropdownMenuItem>
 
-                      <DropdownMenuItem asChild>
-                        <Link
-                          href={`/products/${p.id}/edit`}
+                        <DropdownMenuItem
+                          onClick={() => onDuplicate(p.id)}
                           className="flex items-center gap-2 cursor-pointer text-xs"
                         >
-                          <Edit2 className="h-3.5 w-3.5 text-slate-400" />
-                          <span>{t("Modifier", "بدّل فيها")}</span>
-                        </Link>
-                      </DropdownMenuItem>
+                          <Copy className="h-3.5 w-3.5 text-slate-400" />
+                          <span>{t("Dupliquer", "نسخ")}</span>
+                        </DropdownMenuItem>
 
-                      <DropdownMenuItem
-                        onClick={() => onPrintLabel(p)}
-                        className="flex items-center gap-2 cursor-pointer text-xs"
-                      >
-                        <Printer className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{t("Imprimer étiquette", "طبع ليتيكيت")}</span>
-                      </DropdownMenuItem>
+                        <DropdownMenuSeparator />
 
-                      <DropdownMenuItem
-                        onClick={() => onDuplicate(p.id)}
-                        className="flex items-center gap-2 cursor-pointer text-xs"
-                      >
-                        <Copy className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{t("Dupliquer", "دير نسخة منها")}</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuSeparator />
-
-                      <DropdownMenuItem
-                        onClick={() => onDelete(p)}
-                        className="flex items-center gap-2 cursor-pointer text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/30"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>{t("Supprimer", "مسحها")}</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                        <DropdownMenuItem
+                          onClick={() => onDelete(p)}
+                          className="flex items-center gap-2 cursor-pointer text-xs text-red-600 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-950/30"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{t("Supprimer", "حذف")}</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </TableCell>
               </TableRow>
             );

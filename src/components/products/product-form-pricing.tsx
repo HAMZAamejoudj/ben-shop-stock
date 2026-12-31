@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Save } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Coins, TrendingUp, TrendingDown, AlertTriangle, Receipt } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -26,14 +26,11 @@ interface ProductFormPricingProps {
   vatRate: number;
   onVatRateChange: (val: number) => void;
   salePriceHT: number;
+  vatAmount: number;
   grossMarginDH: number;
   marginPercent: number;
-  availability: "in_stock" | "on_order";
-  onAvailabilityChange: (val: "in_stock" | "on_order") => void;
-  warranty: string;
-  onWarrantyChange: (val: string) => void;
-  supplier: string;
-  onSupplierChange: (val: string) => void;
+  markupPercent: number;
+  fieldErrors: Record<string, string>;
 }
 
 export function ProductFormPricing({
@@ -46,34 +43,43 @@ export function ProductFormPricing({
   vatRate,
   onVatRateChange,
   salePriceHT,
+  vatAmount,
   grossMarginDH,
   marginPercent,
-  availability,
-  onAvailabilityChange,
-  warranty,
-  onWarrantyChange,
-  supplier,
-  onSupplierChange,
+  markupPercent,
+  fieldErrors,
 }: ProductFormPricingProps) {
   const { t } = useLocale();
 
+  const effectiveSaleTTC =
+    promotionalPrice && promotionalPrice > 0 ? promotionalPrice : salePrice;
+  const isNegativeProfit = grossMarginDH < 0;
+  const isZeroProfit = grossMarginDH === 0 && effectiveSaleTTC > 0;
+
   return (
     <Card className="rounded-2xl border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-      <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <Save className="h-4 w-4 text-emerald-600" />
-          <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-            {t("Prix & commerce", "الأثمنة والربح")}
-          </CardTitle>
+          <div className="h-7 w-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center dark:bg-emerald-950/60 dark:text-emerald-400">
+            <Coins className="h-4 w-4" />
+          </div>
+          <h2 className="text-sm font-bold text-[#111B35] dark:text-white">
+            {t("Tarification & marge bénéficiaire", "الأثمنة وحساب الربح")}
+          </h2>
         </div>
-      </CardHeader>
+        <span className="text-[11px] font-medium text-slate-400">
+          {t("Devise : DH (MAD)", "العملة : الدرهم DH")}
+        </span>
+      </div>
 
-      <CardContent className="p-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
+      <CardContent className="p-5 space-y-5">
+        {/* Price Inputs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="price-buy">
-              {t("Prix d'achat (HT)", "بشحال شريتيها")}{" "}
-              <span className="text-red-500">{t("*", "⭐")}</span>
+            <Label htmlFor="price-buy" className="text-xs font-semibold">
+              {t("Prix d'achat (HT)", "ثمن الشراء (HT)")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <Input
@@ -86,18 +92,18 @@ export function ProductFormPricing({
                   onPurchasePriceChange(Math.max(0, parseFloat(e.target.value) || 0))
                 }
                 dir="ltr"
-                className="rounded-xl pr-10 text-left font-bold"
+                className="h-10 rounded-xl pr-10 text-left font-bold"
               />
-              <span className="absolute right-3 top-2 text-xs font-semibold text-slate-400">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
                 DH
               </span>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="price-sale">
-              {t("Prix de vente (TTC)", "بشحال كتبيعها")}{" "}
-              <span className="text-red-500">{t("*", "⭐")}</span>
+            <Label htmlFor="price-sale" className="text-xs font-semibold">
+              {t("Prix de vente (TTC)", "ثمن البيع (TTC)")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <Input
@@ -109,18 +115,27 @@ export function ProductFormPricing({
                 onChange={(e) =>
                   onSalePriceChange(Math.max(0, parseFloat(e.target.value) || 0))
                 }
+                aria-invalid={Boolean(fieldErrors.salePrice)}
                 dir="ltr"
-                className="rounded-xl pr-10 text-left font-bold text-[#155DFC]"
+                className={cn(
+                  "h-10 rounded-xl pr-10 text-left font-bold text-[#155DFC]",
+                  fieldErrors.salePrice && "border-red-500 focus-visible:ring-red-500"
+                )}
               />
-              <span className="absolute right-3 top-2 text-xs font-semibold text-[#155DFC]">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#155DFC] pointer-events-none">
                 DH
               </span>
             </div>
+            {fieldErrors.salePrice && (
+              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                {fieldErrors.salePrice}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="price-promo">
-              {t("Prix promotionnel (TTC)", "ثمن البروومو")}
+            <Label htmlFor="price-promo" className="text-xs font-semibold">
+              {t("Prix promotionnel (TTC)", "ثمن البرومو (اختياري)")}
             </Label>
             <div className="relative">
               <Input
@@ -128,117 +143,159 @@ export function ProductFormPricing({
                 type="number"
                 step="1"
                 min={0}
-                placeholder={t("Optionnel", "خليها خاوية إلا ما كاينش بروومو")}
+                placeholder={t("Optionnel", "اختياري")}
                 value={promotionalPrice || ""}
                 onChange={(e) =>
                   onPromotionalPriceChange(
-                    e.target.value ? parseFloat(e.target.value) : undefined
+                    e.target.value ? Math.max(0, parseFloat(e.target.value) || 0) : undefined
                   )
                 }
+                aria-invalid={Boolean(fieldErrors.promotionalPrice)}
                 dir="ltr"
-                className="rounded-xl pr-10 text-left font-bold text-emerald-600"
+                className={cn(
+                  "h-10 rounded-xl pr-10 text-left font-bold text-emerald-600",
+                  fieldErrors.promotionalPrice && "border-red-500 focus-visible:ring-red-500"
+                )}
               />
-              <span className="absolute right-3 top-2 text-xs font-semibold text-slate-400">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
                 DH
               </span>
             </div>
+            {fieldErrors.promotionalPrice && (
+              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                {fieldErrors.promotionalPrice}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("TVA applicable", "الضريبة (TVA)")}</Label>
+            <Label className="text-xs font-semibold">{t("TVA applicable", "الضريبة (TVA)")}</Label>
             <Select
               value={String(vatRate)}
-              onValueChange={(val) => onVatRateChange(parseInt(val))}
+              onValueChange={(val) => onVatRateChange(parseInt(val, 10))}
             >
-              <SelectTrigger className="rounded-xl text-xs font-medium">
+              <SelectTrigger className="h-10 rounded-xl text-xs font-medium">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="20">{t("20 % (Taux normal)", "20 % (العادية)")}</SelectItem>
                 <SelectItem value="14">{t("14 % (Prestations)", "14 % (الخدمات)")}</SelectItem>
-                <SelectItem value="10">{t("10 % (Restauration/Hôtel)", "10 % (مخفضة)")}</SelectItem>
+                <SelectItem value="10">{t("10 % (Taux réduit)", "10 % (مخفضة)")}</SelectItem>
                 <SelectItem value="0">{t("0 % (Exonéré)", "0 % (معفية)")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
 
-        {/* Calculated Margin Banner */}
-        <div className="rounded-xl bg-emerald-50/80 border border-emerald-200/80 p-3.5 flex items-center justify-between text-xs dark:bg-emerald-950/30 dark:border-emerald-900">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold text-emerald-900 dark:text-emerald-300">
-              {t("Marge brute estimée :", "الربح ديالك ف كل وحدة :")}
-            </span>
-            <span className="font-bold text-emerald-700 dark:text-emerald-400">
-              {formatPercent(marginPercent, false)} ({formatCurrency(grossMarginDH)})
-            </span>
-          </div>
-          <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 hidden sm:inline">
-            {t(
-              `Calculée sur base HT : ${formatCurrency(salePriceHT)}`,
-              `محسوب على ثمن البيع بلا ضريبة: ${formatCurrency(salePriceHT)}`
-            )}
-          </span>
-        </div>
-
-        {/* Warranty & Supplier */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="space-y-1.5">
-            <Label>{t("Disponibilité", "واش كاينة؟")}</Label>
-            <div className="flex items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => onAvailabilityChange("in_stock")}
+        {/* Real-time Financial Summary */}
+        <div
+          className={cn(
+            "rounded-2xl border p-4 space-y-3 transition-colors",
+            isNegativeProfit
+              ? "bg-red-50/70 border-red-200 dark:bg-red-950/30 dark:border-red-900"
+              : isZeroProfit
+                ? "bg-amber-50/70 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900"
+                : "bg-emerald-50/60 border-emerald-200/80 dark:bg-emerald-950/25 dark:border-emerald-900/70"
+          )}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {isNegativeProfit ? (
+                <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
+              ) : isZeroProfit ? (
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              ) : (
+                <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              )}
+              <span
                 className={cn(
-                  "flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-all",
-                  availability === "in_stock"
-                    ? "bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800"
+                  "text-xs font-bold",
+                  isNegativeProfit
+                    ? "text-red-800 dark:text-red-300"
+                    : isZeroProfit
+                      ? "text-amber-800 dark:text-amber-300"
+                      : "text-emerald-900 dark:text-emerald-300"
                 )}
               >
-                {t("En stock", "كاينة ف المحل")}
-              </button>
-              <button
-                type="button"
-                onClick={() => onAvailabilityChange("on_order")}
-                className={cn(
-                  "flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-all",
-                  availability === "on_order"
-                    ? "bg-blue-50 border-blue-300 text-[#155DFC] dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800"
-                )}
-              >
-                {t("Sur commande", "كنجيبها بالكوموند")}
-              </button>
+                {isNegativeProfit
+                  ? t("Attention : vente à perte", "رد البال : راك كتبيع بالخسارة")
+                  : t("Résumé financier en temps réel", "ملخص الأثمنة والربح")}
+              </span>
             </div>
+
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+              <Receipt className="h-3.5 w-3.5" />
+              {t(
+                `TVA (${vatRate}%) : ${formatCurrency(vatAmount)}`,
+                `الضريبة (${vatRate}%) : ${formatCurrency(vatAmount)}`
+              )}
+            </span>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="warranty">{t("Garantie magasin", "الݣارونتي ديال المحل")}</Label>
-            <Select value={warranty} onValueChange={onWarrantyChange}>
-              <SelectTrigger className="rounded-xl text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="24 mois">{t("24 mois (Constructeur)", "24 شهر (ديال الشركة)")}</SelectItem>
-                <SelectItem value="12 mois">{t("12 mois (Standard)", "12 شهر (العادية)")}</SelectItem>
-                <SelectItem value="6 mois">{t("6 mois (Reconditionné)", "6 شهور (مصلحة)")}</SelectItem>
-                <SelectItem value="3 mois">{t("3 mois (Occasion)", "3 شهور (مستعملة)")}</SelectItem>
-                <SelectItem value="Sans garantie">{t("Sans garantie", "بلا ݣارونتي")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="rounded-xl bg-white/80 dark:bg-[#0B1528]/80 border border-slate-200/70 dark:border-slate-800 p-2.5">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {t("Prix d'achat", "ثمن الشراء")}
+              </p>
+              <p className="text-sm font-bold text-[#111B35] dark:text-white mt-0.5" dir="ltr">
+                {formatCurrency(purchasePrice)}
+              </p>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="supplier">{t("Fournisseur attitré", "من عند من كتشريها")}</Label>
-            <Input
-              id="supplier"
-              value={supplier}
-              onChange={(e) => onSupplierChange(e.target.value)}
-              placeholder={t("Disway, Disty, Lenovo Maroc...", "Disway، Disty، Lenovo Maroc...")}
-              className="rounded-xl text-xs"
-            />
+            <div className="rounded-xl bg-white/80 dark:bg-[#0B1528]/80 border border-slate-200/70 dark:border-slate-800 p-2.5">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {t("Prix de vente HT", "ثمن البيع (HT)")}
+              </p>
+              <p className="text-sm font-bold text-[#111B35] dark:text-white mt-0.5" dir="ltr">
+                {formatCurrency(salePriceHT)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white/80 dark:bg-[#0B1528]/80 border border-slate-200/70 dark:border-slate-800 p-2.5">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {t("Profit / unité", "الربح ف الوحدة")}
+              </p>
+              <p
+                className={cn(
+                  "text-sm font-extrabold mt-0.5",
+                  isNegativeProfit
+                    ? "text-red-600 dark:text-red-400"
+                    : isZeroProfit
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-emerald-600 dark:text-emerald-400"
+                )}
+                dir="ltr"
+              >
+                {grossMarginDH > 0 ? "+" : ""}
+                {formatCurrency(grossMarginDH)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white/80 dark:bg-[#0B1528]/80 border border-slate-200/70 dark:border-slate-800 p-2.5">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {t("Taux de marge", "نسبة الهامش")}
+              </p>
+              <p
+                className={cn(
+                  "text-sm font-extrabold mt-0.5",
+                  isNegativeProfit
+                    ? "text-red-600 dark:text-red-400"
+                    : "text-emerald-600 dark:text-emerald-400"
+                )}
+                dir="ltr"
+              >
+                {formatPercent(marginPercent, false)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white/80 dark:bg-[#0B1528]/80 border border-slate-200/70 dark:border-slate-800 p-2.5 col-span-2 sm:col-span-1">
+              <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                {t("Taux de marque", "نسبة الزيادة")}
+              </p>
+              <p className="text-sm font-bold text-[#155DFC] mt-0.5" dir="ltr">
+                {formatPercent(markupPercent, false)}
+              </p>
+            </div>
           </div>
         </div>
       </CardContent>

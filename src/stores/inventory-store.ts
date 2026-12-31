@@ -121,11 +121,15 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
 
     const { movement, newQuantity, updatedPurchasePrice } = buildMovementFromInput(product, input);
 
-    productsStore.updateProduct(product.id, {
-      quantity: newQuantity,
-      purchasePrice: updatedPurchasePrice,
-      location: input.location || product.location,
-    });
+    productsStore.updateProduct(
+      product.id,
+      {
+        quantity: newQuantity,
+        purchasePrice: updatedPurchasePrice,
+        location: input.location || product.location,
+      },
+      { fromMovement: true }
+    );
 
     set((state) => ({
       movements: [movement, ...state.movements],
@@ -134,10 +138,14 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
     pushMovement(
       movement,
       () => {
-        productsStore.updateProduct(product.id, {
-          quantity: previousQuantity,
-          purchasePrice: product.purchasePrice,
-        });
+        productsStore.updateProduct(
+          product.id,
+          {
+            quantity: previousQuantity,
+            purchasePrice: product.purchasePrice,
+          },
+          { fromMovement: true }
+        );
         set((state) => ({
           movements: state.movements.filter((m) => m.id !== movement.id),
         }));
@@ -166,9 +174,13 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
       pushMovement(
         movement,
         () => {
-          productsStore.updateProduct(movement.productId, {
-            quantity: movement.previousQuantity,
-          });
+          productsStore.updateProduct(
+            movement.productId,
+            {
+              quantity: movement.previousQuantity,
+            },
+            { fromMovement: true }
+          );
           set((state) => ({
             movements: state.movements.filter((m) => m.id !== movement.id),
             serialUnits: state.serialUnits.filter(

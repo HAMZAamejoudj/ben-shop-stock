@@ -1,13 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ScanLine,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  Download,
-  Boxes,
-} from "lucide-react";
+import { ScanLine, Download, Boxes, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInventoryStore } from "@/stores/inventory-store";
 import { useProductsStore } from "@/stores/products-store";
@@ -40,8 +34,8 @@ export function InventoryHeader() {
           p.quantity === 0
             ? t("Rupture", "سالات")
             : p.quantity <= p.alertThreshold
-            ? t("Stock faible", "قريبة تسالي")
-            : t("En stock", "كافياك");
+              ? t("Stock faible", "قريبة تسالي")
+              : t("En stock", "كافياك");
         const valHT = p.quantity * (p.purchasePrice || 0);
 
         return [
@@ -72,68 +66,66 @@ export function InventoryHeader() {
       link.click();
       document.body.removeChild(link);
 
-      toast.success(t("État du stock exporté au format CSV (séparateur point-virgule).", "خرجنا ليك الستوك ف فيشي Excel."));
+      toast.success(
+        t(
+          "État du stock exporté au format CSV.",
+          "خرجنا ليك الستوك ف فيشي Excel."
+        )
+      );
     } catch {
       toast.error(t("Échec de l'export CSV.", "ما قدرناش نخرجو الفيشي."));
     }
   };
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="space-y-1">
-        <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
-          <Boxes className="h-7 w-7 text-[#155DFC]" />
-          {t("Mon stock", "الستوك ديالي")}
-        </h1>
-        <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-0.5 min-w-0">
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-xl bg-blue-50 text-[#155DFC] flex items-center justify-center shrink-0 dark:bg-blue-950/60 dark:text-blue-400">
+            <Boxes className="h-4.5 w-4.5" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111B35] dark:text-white truncate">
+            {t("Mon stock", "الستوك ديالي")}
+          </h1>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
           {t(
-            "Tout ce que vous avez en magasin, rangé par catégorie. Les ventes et les pièces de réparation sont retirées automatiquement.",
-            "كلشي اللي عندك ف المحل، مرتّب حسب النوع. ملي كتبيع شي حاجة ولا كتدير شي قطعة ف ريباراسيون، كتحيّد من الستوك بوحدها."
+            "Suivez les quantités, gérez les entrées/sorties et contrôlez la valeur du stock.",
+            "تدبير المخزون ديال المحل: شوف الكميات، دخل/خرج السلعة، وقيمة الستوك ديالك."
           )}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-        <Button
-          type="button"
-          onClick={() => setScannerOpen(true)}
-          className="col-span-2 h-12 gap-2 rounded-xl bg-[#155DFC] text-base font-semibold text-white shadow-xs hover:bg-blue-700 sm:col-span-1"
-        >
-          <ScanLine className="h-5 w-5" />
-          <span>{t("Scanner un code", "سكاني كود")}</span>
-        </Button>
-
-        <Button
-          asChild
-          variant="outline"
-          className="h-12 gap-2 rounded-xl border-emerald-300 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
-        >
-          <Link href="/inventory/receipts/new">
-            <ArrowDownToLine className="h-5 w-5" />
-            <span>{t("Entrée de marchandise", "سلعة داخلة")}</span>
-          </Link>
-        </Button>
-
-        <Button
-          asChild
-          variant="outline"
-          className="h-12 gap-2 rounded-xl border-rose-300 text-sm font-semibold text-rose-700 hover:bg-rose-50"
-        >
-          <Link href="/inventory/outputs/new">
-            <ArrowUpFromLine className="h-5 w-5" />
-            <span>{t("Sortie de marchandise", "سلعة خارجة")}</span>
-          </Link>
-        </Button>
-
+      <div className="flex items-center gap-2 shrink-0">
         <Button
           type="button"
           variant="outline"
           onClick={handleExportCSV}
-          title={t("Télécharger l'état du stock en Excel / CSV", "حمّل الستوك ف فيشي Excel")}
-          className="col-span-2 h-12 gap-2 rounded-xl border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:col-span-1 sm:w-12 sm:px-0"
+          title={t("Exporter le stock en CSV", "تصدير Excel")}
+          className="h-11 md:h-9 w-11 md:w-9 p-0 rounded-xl border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-300"
         >
-          <Download className="h-5 w-5" />
-          <span className="sm:hidden">{t("Télécharger la liste", "حمّل الليستة")}</span>
+          <Download className="h-4 w-4" />
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setScannerOpen(true)}
+          className="h-11 md:h-9 gap-1.5 rounded-xl border-blue-200 bg-blue-50/60 text-xs font-semibold text-[#155DFC] hover:bg-blue-100/70 px-3 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400"
+        >
+          <ScanLine className="h-4 w-4" />
+          <span>{t("Scanner", "سكاني كود")}</span>
+        </Button>
+
+        <Button
+          asChild
+          className="h-11 md:h-9 gap-1.5 rounded-xl bg-[#155DFC] text-xs font-semibold text-white shadow-xs hover:bg-[#1249CC] px-3.5"
+        >
+          <Link href="/products/new">
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("Ajouter un produit", "زيد سلعة جديدة")}</span>
+            <span className="sm:hidden">{t("Ajouter", "زيد سلعة")}</span>
+          </Link>
         </Button>
       </div>
     </div>

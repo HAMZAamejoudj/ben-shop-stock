@@ -2,10 +2,9 @@
 
 import * as React from "react";
 import { Cpu } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -18,10 +17,7 @@ import type { ProductType, ItemCondition } from "@/types/product";
 
 interface ProductFormSpecsProps {
   productType: ProductType;
-  shortDescription: string;
-  onShortDescriptionChange: (val: string) => void;
-  description: string;
-  onDescriptionChange: (val: string) => void;
+  onProductTypeChange: (val: ProductType) => void;
   processor: string;
   onProcessorChange: (val: string) => void;
   ram: string;
@@ -50,10 +46,7 @@ interface ProductFormSpecsProps {
 
 export function ProductFormSpecs({
   productType,
-  shortDescription,
-  onShortDescriptionChange,
-  description,
-  onDescriptionChange,
+  onProductTypeChange,
   processor,
   onProcessorChange,
   ram,
@@ -81,294 +74,375 @@ export function ProductFormSpecs({
 }: ProductFormSpecsProps) {
   const { t } = useLocale();
 
+  const typeLabels: Record<ProductType, string> = {
+    laptop: t("PC Portable", "بيسي بورطابل"),
+    desktop: t("PC Bureau", "بيسي بيرو"),
+    smartphone: t("Smartphone", "تيليفون"),
+    tablet: t("Tablette", "طابليط"),
+    console: t("Console", "كونسول"),
+    accessory: t("Accessoire", "أكسيسوار"),
+    component: t("Composant PC", "قطعة بيسي"),
+    scooter: t("Trottinette", "تروتينيت"),
+    other: t("Autre", "حاجة أخرى"),
+  };
+
   return (
-    <>
-      {/* Section E: Description & caractéristiques */}
-      <Card className="rounded-2xl border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-        <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-          <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-            {t("Description & caractéristiques", "الشرح والمواصفات")}
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent className="p-5 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="short-desc">
-              {t("Description courte (accroche)", "شرح قصير")}
-            </Label>
-            <Input
-              id="short-desc"
-              value={shortDescription}
-              onChange={(e) => onShortDescriptionChange(e.target.value)}
-              placeholder={t(
-                "Résumé en une phrase pour la caisse POS et les tickets...",
-                "جملة وحدة كتبان ف الكيس وف التشيكي..."
-              )}
-              className="rounded-xl text-xs"
-            />
+    <Card className="rounded-2xl border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
+      {/* Compact Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2">
+          <div className="h-7 w-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center dark:bg-indigo-950/60 dark:text-indigo-400">
+            <Cpu className="h-4 w-4" />
           </div>
+          <h2 className="text-sm font-bold text-[#111B35] dark:text-white">
+            {t("Spécifications techniques", "المواصفات التقنية")}
+          </h2>
+        </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="full-desc">{t("Description détaillée", "الشرح الكامل")}</Label>
-            <Textarea
-              id="full-desc"
-              rows={4}
-              value={description}
-              onChange={(e) => onDescriptionChange(e.target.value)}
-              placeholder={t(
-                "Rédigez la fiche commerciale complète du produit...",
-                "كتب كلشي على السلعة: شنو فيها، لمن صالحة..."
-              )}
-              className="rounded-xl text-xs leading-relaxed font-sans"
-            />
-          </div>
-        </CardContent>
-      </Card>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-slate-400">
+            {t("Catégorie :", "على حساب النوع :")}
+          </span>
+          <Select
+            value={productType}
+            onValueChange={(val) => onProductTypeChange(val as ProductType)}
+          >
+            <SelectTrigger className="h-8 w-36 rounded-lg text-xs font-semibold bg-slate-50 border-slate-200 dark:bg-slate-900 dark:border-slate-700">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(typeLabels) as ProductType[]).map((key) => (
+                <SelectItem key={key} value={key}>
+                  {typeLabels[key]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
 
-      {/* Section F: Caractéristiques techniques (Dynamic based on productType) */}
-      <Card className="rounded-2xl border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-        <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Cpu className="h-4 w-4 text-indigo-600" />
-              <CardTitle className="text-sm font-bold text-[#111B35] dark:text-white">
-                {t(
-                  `Attributs techniques (${productType.toUpperCase()})`,
-                  "المواصفات التقنية"
-                )}
-              </CardTitle>
-            </div>
-            <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
-              {t("Spécifique au type", "على حساب النوع")}
-            </span>
-          </div>
-        </CardHeader>
-
-        <CardContent className="p-5 space-y-4">
-          {/* Laptop or Desktop fields */}
-          {(productType === "laptop" || productType === "desktop") && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t("Processeur (CPU)", "البروسيسور (CPU)")}</Label>
-                <Input
-                  value={processor}
-                  onChange={(e) => onProcessorChange(e.target.value)}
-                  placeholder="Intel Core i7-9750H, AMD Ryzen 7..."
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Mémoire vive (RAM)", "الرام (RAM)")}</Label>
-                <Input
-                  value={ram}
-                  onChange={(e) => onRamChange(e.target.value)}
-                  placeholder="16 Go (DDR4 3200 MHz)"
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Stockage (Disque)", "الديسك (التخزين)")}</Label>
-                <Input
-                  value={storage}
-                  onChange={(e) => onStorageChange(e.target.value)}
-                  placeholder="512 Go SSD NVMe M.2"
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Carte Graphique (GPU)", "الكارط ݣرافيك (GPU)")}</Label>
-                <Input
-                  value={gpu}
-                  onChange={(e) => onGpuChange(e.target.value)}
-                  placeholder="NVIDIA GeForce GTX 1660 Ti (6 Go)"
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Taille & Taux d'écran", "قياس الإيكران")}</Label>
-                <Input
-                  value={screenSize}
-                  onChange={(e) => onScreenSizeChange(e.target.value)}
-                  placeholder='15,6" (1920 × 1080) - 144 Hz'
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Résolution d'affichage", "دقة الإيكران")}</Label>
-                <Input
-                  value={resolution}
-                  onChange={(e) => onResolutionChange(e.target.value)}
-                  placeholder="1920 × 1080 (Full HD)"
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Système d'exploitation (OS)", "النظام (Windows...)")}</Label>
-                <Input
-                  value={os}
-                  onChange={(e) => onOsChange(e.target.value)}
-                  placeholder="Windows 11 Pro, macOS, Linux..."
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("État matériel", "حالة السلعة")}</Label>
-                <Select
-                  value={condition}
-                  onValueChange={(val) => onConditionChange(val as ItemCondition)}
-                >
-                  <SelectTrigger className="rounded-xl text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Neuf">
-                      {t("Neuf sous emballage", "جديدة ف الكارطونة")}
-                    </SelectItem>
-                    <SelectItem value="Reconditionné">
-                      {t("Reconditionné certifié", "مصلحة ومجربة")}
-                    </SelectItem>
-                    <SelectItem value="Occasion">
-                      {t("Occasion Grade A", "مستعملة — حالة مزيانة")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
-
-          {/* Smartphone or Tablet fields */}
-          {(productType === "smartphone" || productType === "tablet") && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t("Capacité de stockage", "شحال كتخزن")}</Label>
-                <Input
-                  value={storage}
-                  onChange={(e) => onStorageChange(e.target.value)}
-                  placeholder="128 Go, 256 Go, 512 Go..."
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Couleur constructeur", "اللون")}</Label>
-                <Input
-                  value={color}
-                  onChange={(e) => onColorChange(e.target.value)}
-                  placeholder={t("Noir Sidéral, Titane Naturel, Bleu...", "كحل، أبيض، زرق...")}
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Santé de la batterie (%)", "صحة البطاري (%)")}</Label>
-                <Input
-                  type="number"
-                  min={50}
-                  max={100}
-                  value={batteryHealth}
-                  onChange={(e) =>
-                    onBatteryHealthChange(parseInt(e.target.value) || 100)
-                  }
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("État matériel", "حالة السلعة")}</Label>
-                <Select
-                  value={condition}
-                  onValueChange={(val) => onConditionChange(val as ItemCondition)}
-                >
-                  <SelectTrigger className="rounded-xl text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Neuf">{t("Neuf sous blister", "جديدة مسدودة")}</SelectItem>
-                    <SelectItem value="Reconditionné">{t("Reconditionné", "مصلحة ومجربة")}</SelectItem>
-                    <SelectItem value="Occasion">{t("Occasion", "مستعملة")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
-
-          {/* Accessory fields */}
-          {productType === "accessory" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t("Compatibilité", "مع أشنو كتخدم")}</Label>
-                <Input
-                  value={compatibility}
-                  onChange={(e) => onCompatibilityChange(e.target.value)}
-                  placeholder="PC, Mac, iPhone, Android, PS5..."
-                  className="rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t("Connectivité", "كيفاش كتوصل")}</Label>
-                <Input
-                  value={connectivity}
-                  onChange={(e) => onConnectivityChange(e.target.value)}
-                  placeholder={t("Bluetooth 5.3, USB-C, Jack 3.5mm...", "Bluetooth، USB-C، Jack 3.5mm...")}
-                  className="rounded-xl text-xs"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Component fields */}
-          {productType === "component" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t("Détail composant", "تفاصيل القطعة")}</Label>
-                <Input
-                  value={gpu || ram || processor}
-                  onChange={(e) => onGpuChange(e.target.value)}
-                  placeholder={t("Fréquence, Socket, Wattage...", "الفريكونس، السوكي، الواط...")}
-                  className="rounded-xl text-xs"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("État", "الحالة")}</Label>
-                <Select
-                  value={condition}
-                  onValueChange={(val) => onConditionChange(val as ItemCondition)}
-                >
-                  <SelectTrigger className="rounded-xl text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Neuf">{t("Neuf", "جديدة")}</SelectItem>
-                    <SelectItem value="Occasion">{t("Occasion testée", "مستعملة ومجربة")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
-
-          {/* Scooter or Other */}
-          {(productType === "scooter" || productType === "other") && (
+      <CardContent className="p-5">
+        {/* Laptop or Desktop fields */}
+        {(productType === "laptop" || productType === "desktop") && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>{t("Spécifications complémentaires", "معلومات زايدة")}</Label>
+              <Label className="text-xs font-semibold">{t("Processeur (CPU)", "البروسيسور (CPU)")}</Label>
               <Input
-                placeholder={t(
-                  "Moteur, autonomie, voltage ou dimensions...",
-                  "الموطور، لوطونومي، الڤولطاج، القياسات..."
-                )}
-                className="rounded-xl text-xs"
+                value={processor}
+                onChange={(e) => onProcessorChange(e.target.value)}
+                placeholder="Intel Core i7-9750H, AMD Ryzen 7..."
+                className="h-10 rounded-xl text-xs"
               />
             </div>
-          )}
-        </CardContent>
-      </Card>
-    </>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Mémoire vive (RAM)", "الرام (RAM)")}</Label>
+              <Input
+                value={ram}
+                onChange={(e) => onRamChange(e.target.value)}
+                placeholder="16 Go DDR4 3200 MHz"
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Stockage", "التخزين (SSD / HDD)")}</Label>
+              <Input
+                value={storage}
+                onChange={(e) => onStorageChange(e.target.value)}
+                placeholder="512 Go SSD NVMe M.2"
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Carte Graphique (GPU)", "الكارط غرافيك (GPU)")}</Label>
+              <Input
+                value={gpu}
+                onChange={(e) => onGpuChange(e.target.value)}
+                placeholder="NVIDIA GeForce GTX 1660 Ti (6 Go)"
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Taille d'écran", "قياس الشاشة")}</Label>
+              <Input
+                value={screenSize}
+                onChange={(e) => onScreenSizeChange(e.target.value)}
+                placeholder='15.6" - 144 Hz'
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Résolution d'affichage", "دقة الشاشة")}</Label>
+              <Input
+                value={resolution}
+                onChange={(e) => onResolutionChange(e.target.value)}
+                placeholder="1920 × 1080 (Full HD)"
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Système d'exploitation (OS)", "النظام (OS)")}</Label>
+              <Input
+                value={os}
+                onChange={(e) => onOsChange(e.target.value)}
+                placeholder="Windows 11 Pro, macOS, Linux..."
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("État du produit", "حالة السلعة")}</Label>
+              <Select
+                value={condition}
+                onValueChange={(val) => onConditionChange(val as ItemCondition)}
+              >
+                <SelectTrigger className="h-10 rounded-xl text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Neuf">
+                    {t("Neuf sous emballage", "جديدة ف الكارطونة")}
+                  </SelectItem>
+                  <SelectItem value="Reconditionné">
+                    {t("Reconditionné certifié", "مصلحة ومجربة")}
+                  </SelectItem>
+                  <SelectItem value="Occasion">
+                    {t("Occasion Grade A", "مستعملة — حالة مزيانة")}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+
+        {/* Smartphone or Tablet fields */}
+        {(productType === "smartphone" || productType === "tablet") && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Capacité de stockage", "سعة التخزين")}</Label>
+              <Input
+                value={storage}
+                onChange={(e) => onStorageChange(e.target.value)}
+                placeholder="128 Go, 256 Go, 512 Go..."
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Couleur", "اللون")}</Label>
+              <Input
+                value={color}
+                onChange={(e) => onColorChange(e.target.value)}
+                placeholder={t("Noir Sidéral, Titane Naturel, Bleu...", "كحل، أبيض، زرق...")}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Santé de la batterie (%)", "صحة البطارية (%)")}</Label>
+              <Input
+                type="number"
+                dir="ltr"
+                min={50}
+                max={100}
+                value={batteryHealth}
+                onChange={(e) =>
+                  onBatteryHealthChange(Math.min(100, Math.max(0, parseInt(e.target.value, 10) || 100)))
+                }
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("État du produit", "حالة السلعة")}</Label>
+              <Select
+                value={condition}
+                onValueChange={(val) => onConditionChange(val as ItemCondition)}
+              >
+                <SelectTrigger className="h-10 rounded-xl text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Neuf">{t("Neuf sous blister", "جديدة مسدودة")}</SelectItem>
+                  <SelectItem value="Reconditionné">{t("Reconditionné", "مصلحة ومجربة")}</SelectItem>
+                  <SelectItem value="Occasion">{t("Occasion", "مستعملة")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+
+        {/* Console fields */}
+        {productType === "console" && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Stockage", "سعة التخزين")}</Label>
+              <Input
+                value={storage}
+                onChange={(e) => onStorageChange(e.target.value)}
+                placeholder="825 Go SSD, 1 To..."
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Couleur / Édition", "اللون / النسخة")}</Label>
+              <Input
+                value={color}
+                onChange={(e) => onColorChange(e.target.value)}
+                placeholder={t("Blanc, Noir, Édition Slim...", "أبيض، كحل، Slim...")}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Connectivité", "التوصيل")}</Label>
+              <Input
+                value={connectivity}
+                onChange={(e) => onConnectivityChange(e.target.value)}
+                placeholder="HDMI 2.1, Wi-Fi 6, USB-C..."
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("État", "الحالة")}</Label>
+              <Select
+                value={condition}
+                onValueChange={(val) => onConditionChange(val as ItemCondition)}
+              >
+                <SelectTrigger className="h-10 rounded-xl text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Neuf">{t("Neuf", "جديدة")}</SelectItem>
+                  <SelectItem value="Reconditionné">{t("Reconditionné", "مصلحة")}</SelectItem>
+                  <SelectItem value="Occasion">{t("Occasion", "مستعملة")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+
+        {/* Accessory fields */}
+        {productType === "accessory" && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Compatibilité", "التوافق")}</Label>
+              <Input
+                value={compatibility}
+                onChange={(e) => onCompatibilityChange(e.target.value)}
+                placeholder="PC, Mac, iPhone, Android, PS5..."
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Connectivité", "نوع التوصيل")}</Label>
+              <Input
+                value={connectivity}
+                onChange={(e) => onConnectivityChange(e.target.value)}
+                placeholder={t("Bluetooth 5.3, USB-C, Jack 3.5mm...", "Bluetooth، USB-C، Jack...")}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Couleur", "اللون")}</Label>
+              <Input
+                value={color}
+                onChange={(e) => onColorChange(e.target.value)}
+                placeholder={t("Noir, Blanc...", "كحل، أبيض...")}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Component fields */}
+        {productType === "component" && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Spécification clé", "تفاصيل القطعة")}</Label>
+              <Input
+                value={gpu || ram || processor}
+                onChange={(e) => onGpuChange(e.target.value)}
+                placeholder={t("Fréquence, Socket, Wattage...", "الفريكونس، السوكي، الواط...")}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Compatibilité", "التوافق")}</Label>
+              <Input
+                value={compatibility}
+                onChange={(e) => onCompatibilityChange(e.target.value)}
+                placeholder="AM5, LGA 1700, DDR5, PCIe 4.0..."
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("État", "الحالة")}</Label>
+              <Select
+                value={condition}
+                onValueChange={(val) => onConditionChange(val as ItemCondition)}
+              >
+                <SelectTrigger className="h-10 rounded-xl text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Neuf">{t("Neuf", "جديدة")}</SelectItem>
+                  <SelectItem value="Occasion">{t("Occasion testée", "مستعملة ومجربة")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+
+        {/* Scooter or Other */}
+        {(productType === "scooter" || productType === "other") && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Spécifications complémentaires", "مواصفات إضافية")}</Label>
+              <Input
+                value={compatibility}
+                onChange={(e) => onCompatibilityChange(e.target.value)}
+                placeholder={t(
+                  "Moteur, autonomie, voltage, dimensions...",
+                  "الموطور، لوطونومي، الڤولطاج، القياسات..."
+                )}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("Couleur", "اللون")}</Label>
+              <Input
+                value={color}
+                onChange={(e) => onColorChange(e.target.value)}
+                placeholder={t("Noir, Gris...", "كحل، رمادي...")}
+                className="h-10 rounded-xl text-xs"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">{t("État", "الحالة")}</Label>
+              <Select
+                value={condition}
+                onValueChange={(val) => onConditionChange(val as ItemCondition)}
+              >
+                <SelectTrigger className="h-10 rounded-xl text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Neuf">{t("Neuf", "جديدة")}</SelectItem>
+                  <SelectItem value="Reconditionné">{t("Reconditionné", "مصلحة")}</SelectItem>
+                  <SelectItem value="Occasion">{t("Occasion", "مستعملة")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

@@ -2,14 +2,14 @@ import { PageContainer } from "@/components/layout/page-container";
 import { CategoriesView } from "@/components/catalog/categories-view";
 
 export const metadata = {
-  title: "الكاتيݣوريات | Ben Alla Info",
+  title: "الأنواع | Ben Alla Info",
   description:
-    "كيفاش مرتّبة السلعة ف المحل: كل حاجة عندها كاتيݣوري ورايون.",
+    "تسيير الكاتيكوريات ديال السلع، تتبع الستوك وصحة المخزون لكل كاتيكوري.",
 };
 
 export default function CategoriesPage() {
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="max-w-[1600px] px-3 sm:px-5 lg:px-6 py-4 lg:py-5">
       <CategoriesView />
     </PageContainer>
   );

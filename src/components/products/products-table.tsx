@@ -4,10 +4,18 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useProductsStore } from "@/stores/products-store";
+import { useCatalogStore } from "@/stores/catalog-store";
 import { useLocale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import { PRODUCT_CATEGORIES } from "@/data/mock/products-data";
 import { ProductCardGrid } from "./product-card-grid";
 import { ProductDetailDrawer } from "./product-detail-drawer";
-import { ProductsTableFilters } from "./products-table-filters";
+import { ProductsCategoryPanel } from "./products-category-panel";
+import { ProductsMobileList } from "./products-mobile-list";
+import {
+  ProductsTableFilters,
+  type PriceRangeFilter,
+} from "./products-table-filters";
 import { ProductsTableList } from "./products-table-list";
 import { ProductsTablePagination } from "./products-table-pagination";
 import { ProductsTableDialogs } from "./products-table-dialogs";
@@ -28,7 +36,7 @@ export function ProductsTable() {
     setSelectedCategory,
     setSelectedBrand,
     setSelectedStockStatus,
-    resetFilters,
+    resetFilters: storeResetFilters,
     toggleRowSelection,
     selectAllRows,
     clearRowSelection,
@@ -36,21 +44,12 @@ export function ProductsTable() {
     deleteProducts,
     duplicateProduct,
   } = useProductsStore();
+  const { categories } = useCatalogStore();
 
-  const categoryParam = searchParams.get("category");
-  const brandParam = searchParams.get("brand");
+  const categoriesList = categories.length > 0 ? categories : PRODUCT_CATEGORIES;
 
-  React.useEffect(() => {
-    if (categoryParam) {
-      setSelectedCategory(categoryParam);
-      if (!brandParam) setSelectedBrand("all");
-      setPage(1);
-    } else if (brandParam) {
-      setSelectedBrand(brandParam);
-      if (!categoryParam) setSelectedCategory("all");
-      setPage(1);
-    }
-  }, [categoryParam, brandParam, setSelectedCategory, setSelectedBrand]);
+  const [priceRange, setPriceRange] = React.useState<PriceRangeFilter>("all");
+  const [categoryPanelOpen, setCategoryPanelOpen] = React.useState(false);
 
   // Sorting
   const [sortField, setSortField] = React.useState<keyof Product>("createdAt");
@@ -60,14 +59,32 @@ export function ProductsTable() {
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
 
-  // Modals state
-  /** Cards read better on a phone; the table is for comparing many rows. */
-  const [view, setView] = React.useState<"cards" | "list">("cards");
+  const categoryParam = searchParams.get("category");
+  const brandParam = searchParams.get("brand");
+
+  React.useEffect(() => {
+    if (categoryParam) {
+      setSelectedCategory(categoryParam);
+      if (!brandParam) setSelectedBrand("all");
+    } else if (brandParam) {
+      setSelectedBrand(brandParam);
+      if (!categoryParam) setSelectedCategory("all");
+    }
+  }, [categoryParam, brandParam, setSelectedCategory, setSelectedBrand]);
+
+  // Desktop/Tablet view: default to table ("list") to match enterprise reference
+  const [view, setView] = React.useState<"cards" | "list">("list");
 
   const [detailProduct, setDetailProduct] = React.useState<Product | null>(null);
   const [printProduct, setPrintProduct] = React.useState<Product | null>(null);
   const [deleteCandidate, setDeleteCandidate] = React.useState<Product | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
+
+  const resetFilters = () => {
+    storeResetFilters();
+    setPriceRange("all");
+    setPage(1);
+  };
 
   // Filter products
   const filteredProducts = React.useMemo(() => {
@@ -106,9 +123,19 @@ export function ProductsTable() {
         }
       }
 
+      if (priceRange !== "all") {
+        const price =
+          typeof p.promotionalPrice === "number" && p.promotionalPrice > 0
+            ? p.promotionalPrice
+            : p.salePrice;
+        if (priceRange === "under_1000" && price >= 1000) return false;
+        if (priceRange === "1000_5000" && (price < 1000 || price > 5000)) return false;
+        if (priceRange === "over_5000" && price <= 5000) return false;
+      }
+
       return true;
     });
-  }, [products, searchQuery, selectedCategory, selectedBrand, selectedStockStatus]);
+  }, [products, searchQuery, selectedCategory, selectedBrand, selectedStockStatus, priceRange]);
 
   // Sort
   const sortedProducts = React.useMemo(() => {
@@ -164,7 +191,7 @@ export function ProductsTable() {
         {
           description: t(
             `Nouveau SKU généré : ${duplicated.sku}`,
-            `الكود الجديد ديالها: ${duplicated.sku} — بدّل فيها اللي بغيتي`
+            `الكود الجديد ديالها: ${duplicated.sku}`
           ),
           action: {
             label: t("Modifier", "بدّل فيها"),
@@ -191,13 +218,10 @@ export function ProductsTable() {
   const handleConfirmBulkDelete = () => {
     const count = selectedIds.length;
     deleteProducts(selectedIds);
-    toast.success(
-      t(`${count} produit(s) supprimé(s).`, `تمسحو ${count} ديال السلع.`)
-    );
+    toast.success(t(`${count} produit(s) supprimé(s).`, `تمسحو ${count} ديال السلع.`));
     setBulkDeleteOpen(false);
   };
 
-  // Export selected to CSV
   const handleExportSelected = () => {
     const toExport = products.filter((p) => selectedIds.includes(p.id));
     if (toExport.length === 0) return;
@@ -230,78 +254,137 @@ export function ProductsTable() {
   };
 
   return (
-    <div className="space-y-4">
-      <ProductsTableFilters
-        searchQuery={searchQuery}
-        onSearchChange={(val) => {
-          setSearchQuery(val);
-          setPage(1);
-        }}
-        selectedCategory={selectedCategory}
-        onCategoryChange={(val) => {
-          setSelectedCategory(val);
-          setPage(1);
-        }}
-        selectedBrand={selectedBrand}
-        onBrandChange={(val) => {
-          setSelectedBrand(val);
-          setPage(1);
-        }}
-        selectedStockStatus={selectedStockStatus}
-        onStockStatusChange={(val) => {
-          setSelectedStockStatus(val);
-          setPage(1);
-        }}
-        view={view}
-        onViewChange={setView}
-        onResetFilters={resetFilters}
-        selectedCount={selectedIds.length}
-        onExportSelected={handleExportSelected}
-        onBulkDeleteOpen={() => setBulkDeleteOpen(true)}
-        onClearSelection={clearRowSelection}
-      />
-
-      {view === "cards" && (
-        <ProductCardGrid
-          products={paginatedProducts}
-          selectedIds={selectedIds}
-          onToggleSelect={toggleRowSelection}
-          onView={setDetailProduct}
-          onPrintLabel={setPrintProduct}
-          onDuplicate={(product) => handleDuplicate(product.id)}
-          onDelete={setDeleteCandidate}
+    <div className="flex items-start gap-4">
+      {/* Permanent Category Panel on 1440px+, Collapsible on 1024px-1439px */}
+      <div
+        className={cn(
+          "hidden min-[1440px]:block",
+          categoryPanelOpen && "lg:block"
+        )}
+      >
+        <ProductsCategoryPanel
+          products={products}
+          categories={categoriesList}
+          selectedCategory={selectedCategory}
+          onSelectCategory={(cat) => {
+            setSelectedCategory(cat);
+            setPage(1);
+          }}
+          collapsible={categoryPanelOpen}
+          onCollapse={() => setCategoryPanelOpen(false)}
         />
-      )}
+      </div>
 
-      {/* Main Table Card — the pagination bar is shared by both views. */}
-      <div className="overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-        {view === "list" && (
-          <ProductsTableList
+      {/* Main Product Area */}
+      <div className="flex-1 min-w-0 space-y-3.5">
+        <ProductsTableFilters
+          searchQuery={searchQuery}
+          onSearchChange={(val) => {
+            setSearchQuery(val);
+            setPage(1);
+          }}
+          selectedCategory={selectedCategory}
+          onCategoryChange={(val) => {
+            setSelectedCategory(val);
+            setPage(1);
+          }}
+          selectedBrand={selectedBrand}
+          onBrandChange={(val) => {
+            setSelectedBrand(val);
+            setPage(1);
+          }}
+          selectedStockStatus={selectedStockStatus}
+          onStockStatusChange={(val) => {
+            setSelectedStockStatus(val);
+            setPage(1);
+          }}
+          priceRange={priceRange}
+          onPriceRangeChange={(val) => {
+            setPriceRange(val);
+            setPage(1);
+          }}
+          view={view}
+          onViewChange={setView}
+          categoryPanelOpen={categoryPanelOpen}
+          onToggleCategoryPanel={() => setCategoryPanelOpen((prev) => !prev)}
+          onResetFilters={resetFilters}
+          selectedCount={selectedIds.length}
+          onExportSelected={handleExportSelected}
+          onBulkDeleteOpen={() => setBulkDeleteOpen(true)}
+          onClearSelection={clearRowSelection}
+        />
+
+        {/* Mobile (< 768px): Dedicated Compact Product Cards */}
+        <div className="md:hidden space-y-3">
+          <ProductsMobileList
             products={paginatedProducts}
-            selectedIds={selectedIds}
-            isAllSelected={isAllSelected}
-            onSelectAll={handleSelectAll}
-            onToggleSelect={toggleRowSelection}
-            onSort={handleSort}
-            onResetFilters={resetFilters}
+            onView={setDetailProduct}
             onPrintLabel={setPrintProduct}
             onDuplicate={handleDuplicate}
             onDelete={setDeleteCandidate}
+            onResetFilters={resetFilters}
           />
-        )}
+          <div className="overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
+            <ProductsTablePagination
+              page={page}
+              pageSize={pageSize}
+              totalItems={sortedProducts.length}
+              totalPages={totalPages}
+              view="cards"
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          </div>
+        </div>
 
-        <ProductsTablePagination
-          page={page}
-          pageSize={pageSize}
-          totalItems={sortedProducts.length}
-          totalPages={totalPages}
-          view={view}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
-        />
+        {/* Tablet & Desktop (>= 768px): Table or Card Grid */}
+        <div className="hidden md:block space-y-3.5">
+          {view === "cards" && (
+            <ProductCardGrid
+              products={paginatedProducts}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleRowSelection}
+              onView={setDetailProduct}
+              onPrintLabel={setPrintProduct}
+              onDuplicate={(product) => handleDuplicate(product.id)}
+              onDelete={setDeleteCandidate}
+            />
+          )}
+
+          <div className="overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
+            {view === "list" && (
+              <ProductsTableList
+                products={paginatedProducts}
+                selectedIds={selectedIds}
+                isAllSelected={isAllSelected}
+                onSelectAll={handleSelectAll}
+                onToggleSelect={toggleRowSelection}
+                onSort={handleSort}
+                onResetFilters={resetFilters}
+                onView={setDetailProduct}
+                onPrintLabel={setPrintProduct}
+                onDuplicate={handleDuplicate}
+                onDelete={setDeleteCandidate}
+              />
+            )}
+
+            <ProductsTablePagination
+              page={page}
+              pageSize={pageSize}
+              totalItems={sortedProducts.length}
+              totalPages={totalPages}
+              view={view}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          </div>
+        </div>
       </div>
 
       <ProductDetailDrawer

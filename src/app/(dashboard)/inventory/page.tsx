@@ -1,12 +1,10 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { InventoryNav } from "@/components/inventory/inventory-nav";
-import { InventoryHeader } from "@/components/inventory/inventory-header";
-import { InventoryStats } from "@/components/inventory/inventory-stats";
-import { InventoryCategoryView } from "@/components/inventory/inventory-category-view";
+import { InventoryWorkspace } from "@/components/inventory/inventory-workspace";
 
 export const metadata = {
-  title: "Gestion du stock | Ben Alla Info Management",
-  description: "Suivez les entrées, sorties et mouvements de marchandises de votre magasin.",
+  title: "الستوك ديالي | Ben Alla Info Management",
+  description: "تدبير المخزون ديال المحل: شوف الكميات، دخل/خرج السلعة، وقيمة الستوك.",
 };
 
 export default function InventoryPage() {
@@ -15,15 +13,8 @@ export default function InventoryPage() {
       {/* Sub-navigation tabs */}
       <InventoryNav />
 
-      <PageContainer className="space-y-6 pt-6">
-        {/* Header & primary actions */}
-        <InventoryHeader />
-
-        {/* 4 plain-language KPI cards */}
-        <InventoryStats />
-
-        {/* Stock grouped by category, with per-article entry / exit / correction */}
-        <InventoryCategoryView />
+      <PageContainer className="max-w-[1600px] px-3 sm:px-5 lg:px-6 py-4 lg:py-5">
+        <InventoryWorkspace />
       </PageContainer>
     </div>
   );
