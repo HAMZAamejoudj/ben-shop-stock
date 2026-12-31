@@ -11,18 +11,19 @@ import {
   Clock,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { DASHBOARD_DATASET } from "@/data/mock/dashboard-data";
+import { useDashboard } from "@/lib/use-dashboard";
 import { useUIStore } from "@/stores/ui-store";
 import { useRepairsStore } from "@/stores/repairs-store";
 
 export function DashboardStats() {
   const { selectedDatePreset } = useUIStore();
   const repairs = useRepairsStore((state) => state.repairs);
+  const dashboard = useDashboard();
 
   const isMonthView = selectedDatePreset === "month" || selectedDatePreset === "30days";
   const baseMetrics = isMonthView
-    ? DASHBOARD_DATASET.kpis.month
-    : DASHBOARD_DATASET.kpis.today;
+    ? dashboard.kpis.month
+    : dashboard.kpis.today;
 
   const todayISO = React.useMemo(() => new Date().toISOString().slice(0, 10), []);
   const activeRepairsCount = repairs.filter(

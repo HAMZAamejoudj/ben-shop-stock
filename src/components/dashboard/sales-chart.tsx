@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { DASHBOARD_DATASET } from "@/data/mock/dashboard-data";
+import { useDashboard } from "@/lib/use-dashboard";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
 import type { PeriodRange, MetricType } from "@/types/dashboard";
 
@@ -61,7 +61,7 @@ export function SalesChart() {
   const [period, setPeriod] = React.useState<PeriodRange>("7days");
   const [metric, setMetric] = React.useState<MetricType>("revenue");
 
-  const chartData = DASHBOARD_DATASET.salesTrend[period];
+  const chartData = useDashboard().salesTrend[period];
 
   const periodLabels: Record<PeriodRange, string> = {
     "7days": "7 derniers jours",

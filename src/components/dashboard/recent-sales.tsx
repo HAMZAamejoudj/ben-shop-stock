@@ -15,11 +15,11 @@ import {
   Building,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DASHBOARD_DATASET } from "@/data/mock/dashboard-data";
+import { useDashboard } from "@/lib/use-dashboard";
 import type { PaymentMethod } from "@/types/dashboard";
 
 export function RecentSales() {
-  const sales = DASHBOARD_DATASET.recentSales;
+  const sales = useDashboard().recentSales;
 
   const getProductIcon = (category: string) => {
     switch (category) {

@@ -4,11 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { Boxes, ArrowRight, Laptop, Smartphone, Headphones, HardDrive, Cpu, Plug } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DASHBOARD_DATASET } from "@/data/mock/dashboard-data";
+import { useDashboard } from "@/lib/use-dashboard";
 import { cn } from "@/lib/utils";
 
 export function LowStockAlerts() {
-  const alerts = DASHBOARD_DATASET.lowStockAlerts;
+  const alerts = useDashboard().lowStockAlerts;
 
   const getItemIcon = (sku: string) => {
     if (sku.startsWith("ACC-HGX")) return <Headphones className="h-4 w-4" />;

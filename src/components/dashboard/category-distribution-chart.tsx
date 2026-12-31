@@ -4,7 +4,7 @@ import * as React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { PieChart as PieIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { DASHBOARD_DATASET } from "@/data/mock/dashboard-data";
+import { useDashboard } from "@/lib/use-dashboard";
 import { formatCurrency } from "@/lib/formatters";
 
 interface CustomTooltipProps {
@@ -46,8 +46,9 @@ function CategoryTooltip({ active, payload }: CustomTooltipProps) {
 }
 
 export function CategoryDistributionChart() {
-  const categories = DASHBOARD_DATASET.categories;
-  const totalRevenue = DASHBOARD_DATASET.summary.monthRevenue;
+  const dashboard = useDashboard();
+  const categories = dashboard.categories;
+  const totalRevenue = dashboard.summary.monthRevenue;
 
   return (
     <Card className="rounded-2xl border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
