@@ -15,21 +15,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { usePurchasesStore } from "@/stores/purchases-store";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { useProductsStore } from "@/stores/products-store";
 import { formatCurrency } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
+import type { PurchaseOrder } from "@/types/purchases";
 
 interface NewOrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  order?: PurchaseOrder | null;
 }
 
 interface DraftLine {
@@ -39,32 +36,52 @@ interface DraftLine {
   unitCost: string;
 }
 
-export function NewOrderDialog({ open, onOpenChange }: NewOrderDialogProps) {
+export function NewOrderDialog({ open, onOpenChange, order }: NewOrderDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-3xl">
-        {open && <NewOrderBody onDone={() => onOpenChange(false)} />}
+      <DialogContent className="sm:max-w-3xl">
+        {open && <NewOrderBody order={order} onDone={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function NewOrderBody({ onDone }: { onDone: () => void }) {
+function NewOrderBody({
+  order,
+  onDone,
+}: {
+  order?: PurchaseOrder | null;
+  onDone: () => void;
+}) {
+  const { t } = useLocale();
   const createOrder = usePurchasesStore((s) => s.createOrder);
+  const updateOrder = usePurchasesStore((s) => s.updateOrder);
   const suppliers = useCatalogStore((s) => s.suppliers);
   const products = useProductsStore((s) => s.products);
 
   const activeSuppliers = suppliers.filter((s) => s.isActive);
+  const isEdit = Boolean(order);
 
   const [supplierName, setSupplierName] = React.useState(
-    activeSuppliers[0]?.name ?? ""
+    order?.supplierName ?? activeSuppliers[0]?.name ?? ""
   );
-  const [expectedDate, setExpectedDate] = React.useState("");
-  const [shippingCost, setShippingCost] = React.useState("0");
-  const [notes, setNotes] = React.useState("");
-  const [lines, setLines] = React.useState<DraftLine[]>([
-    { key: "l0", productId: "", quantity: "1", unitCost: "" },
-  ]);
+  const [expectedDate, setExpectedDate] = React.useState(
+    order?.expectedDate ? order.expectedDate.slice(0, 10) : ""
+  );
+  const [shippingCost, setShippingCost] = React.useState(
+    order ? String(order.shippingCost) : "0"
+  );
+  const [notes, setNotes] = React.useState(order?.notes ?? "");
+  const [lines, setLines] = React.useState<DraftLine[]>(() =>
+    order && order.lines.length > 0
+      ? order.lines.map((l, idx) => ({
+          key: l.id || `l${idx}`,
+          productId: l.productId,
+          quantity: String(l.quantityOrdered),
+          unitCost: String(l.unitCost),
+        }))
+      : [{ key: "l0", productId: "", quantity: "1", unitCost: "" }]
+  );
 
   /** Articles already bought from this supplier come first. */
   const sortedProducts = React.useMemo(
@@ -98,7 +115,7 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
   const shipping = Number(shippingCost) || 0;
   const totalTTC = (goodsHT + shipping) * 1.2;
 
-  const submit = (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
 
     const payload = lines
@@ -109,7 +126,34 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
         unitCost: Number(l.unitCost) || 0,
       }));
 
-    const result = createOrder({
+    if (isEdit && order) {
+      const result = updateOrder(order.id, {
+        supplierName,
+        expectedDate: expectedDate
+          ? new Date(expectedDate).toISOString()
+          : undefined,
+        shippingCost: shipping,
+        vatRate: order.vatRate || 20,
+        notes,
+        lines: payload,
+      });
+
+      if (!result.success) {
+        toast.error(result.error ?? t("Modification impossible.", "ما قدرناش نبدّلو الكوموند."));
+        return;
+      }
+
+      toast.success(
+        t(
+          `Commande ${order.reference} modifiée.`,
+          `الكوموند ${order.reference} تبدّل.`
+        )
+      );
+      onDone();
+      return;
+    }
+
+    const result = await createOrder({
       supplierName,
       expectedDate: expectedDate
         ? new Date(expectedDate).toISOString()
@@ -121,13 +165,22 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
     });
 
     if (!result.success) {
-      toast.error(result.error ?? "ما قدرناش نصاوبو الكوموند.");
+      toast.error(result.error ?? t("Création impossible.", "ما قدرناش نصاوبو الكوموند."));
       return;
     }
 
-    toast.success(`الكوموند ${result.order?.reference} تصاوب.`, {
-      description: "الستوك ما غاديش يتبدّل دابا — غادي يزيد ملي توصل السلعة.",
-    });
+    toast.success(
+      t(
+        `Commande ${result.order?.reference} créée.`,
+        `الكوموند ${result.order?.reference} تصاوب.`
+      ),
+      {
+        description: t(
+          "Le stock montera à la réception de la livraison.",
+          "الستوك ما غاديش يتبدّل دابا — غادي يزيد ملي توصل السلعة."
+        ),
+      }
+    );
     onDone();
   };
 
@@ -136,34 +189,42 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <ShoppingBag className="h-5 w-5 text-[#155DFC]" />
-          كوموند جديد عند فورنيسور
+          {isEdit
+            ? t(`Modifier ${order?.reference}`, `بدّل الكوموند ${order?.reference}`)
+            : t("Nouvelle commande fournisseur", "كوموند جديد عند فورنيسور")}
         </DialogTitle>
         <DialogDescription>
-          كتب شنو كتكوماندي وبشحال. الستوك ما غاديش يتحرّك دابا: غادي يزيد
-          غير ملي توصلك السلعة وتقول ليا وصلات.
+          {t(
+            "Ce que vous commandez, et à quel prix. Le stock ne bouge pas maintenant : il montera quand la marchandise arrivera.",
+            "كتب شنو كتكوماندي وبشحال. الستوك ما غاديش يتحرّك دابا: غادي يزيد غير ملي توصلك السلعة وتقول ليا وصلات."
+          )}
         </DialogDescription>
       </DialogHeader>
 
       <div className="max-h-[55vh] space-y-5 overflow-y-auto py-5 pr-1">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="po-supplier">الفورنيسور</Label>
-            <Select value={supplierName} onValueChange={setSupplierName}>
-              <SelectTrigger id="po-supplier" className="h-11">
-                <SelectValue placeholder="ختار فورنيسور" />
-              </SelectTrigger>
-              <SelectContent>
-                {activeSuppliers.map((s) => (
-                  <SelectItem key={s.id} value={s.name}>
-                    {s.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor="po-supplier">{t("Fournisseur", "الفورنيسور")}</Label>
+            <SearchableSelect
+              id="po-supplier"
+              value={supplierName}
+              onValueChange={setSupplierName}
+              placeholder={t("Choisir un fournisseur", "ختار فورنيسور")}
+              searchPlaceholder={t("Chercher un fournisseur...", "قلّب على فورنيسور...")}
+              emptyText={t("Aucun fournisseur", "ما لقينا والو")}
+              className="h-11"
+              options={activeSuppliers.map((s) => ({
+                value: s.name,
+                label: s.name,
+                subLabel: s.city,
+              }))}
+            />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="po-expected">إمتا قال ليك غادي توصل</Label>
+            <Label htmlFor="po-expected">
+              {t("Livraison annoncée", "إمتا قال ليك غادي توصل")}
+            </Label>
             <Input
               id="po-expected"
               type="date"
@@ -176,7 +237,7 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
         </div>
 
         <div className="space-y-2">
-          <Label>السلعة اللي كتكوماندي</Label>
+          <Label>{t("Articles commandés", "السلعة اللي كتكوماندي")}</Label>
 
           <div className="space-y-2">
             {lines.map((line) => (
@@ -185,26 +246,27 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
                 className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-end"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <span className="text-sm text-slate-500">السلعة</span>
-                  <Select
+                  <span className="text-sm text-slate-500">
+                    {t("Article", "السلعة")}
+                  </span>
+                  <SearchableSelect
                     value={line.productId}
                     onValueChange={(v) => pickProduct(line.key, v)}
-                  >
-                    <SelectTrigger className="h-11">
-                      <SelectValue placeholder="ختار سلعة" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {sortedProducts.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    placeholder={t("Choisir un article", "ختار سلعة")}
+                    searchPlaceholder={t("Chercher par nom, SKU...", "قلّب بالسمية ولا الكود...")}
+                    emptyText={t("Aucun article", "ما لقينا حتى سلعة")}
+                    className="h-11"
+                    options={sortedProducts.map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                      subLabel: `SKU: ${p.sku} • ${t("Stock", "الستوك")}: ${p.quantity}`,
+                      keywords: `${p.sku} ${p.barcode} ${p.brand}`,
+                    }))}
+                  />
                 </div>
 
                 <div className="w-full space-y-1.5 sm:w-24">
-                  <span className="text-sm text-slate-500">شحال</span>
+                  <span className="text-sm text-slate-500">{t("Qté", "شحال")}</span>
                   <Input
                     type="number"
                     min={1}
@@ -216,7 +278,9 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
                 </div>
 
                 <div className="w-full space-y-1.5 sm:w-32">
-                  <span className="text-sm text-slate-500">الثمن بلا ضريبة</span>
+                  <span className="text-sm text-slate-500">
+                    {t("Prix HT", "الثمن بلا ضريبة")}
+                  </span>
                   <Input
                     type="number"
                     min={0}
@@ -238,7 +302,7 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
                       prev.length > 1 ? prev.filter((l) => l.key !== line.key) : prev
                     )
                   }
-                  aria-label="حيّد هاد السطر"
+                  aria-label={t("Retirer cette ligne", "حيّد هاد السطر")}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -263,13 +327,15 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
             }
           >
             <Plus className="h-4 w-4" />
-            زيد سلعة أخرى
+            {t("Ajouter un article", "زيد سلعة أخرى")}
           </Button>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="po-shipping">النقل والمصاريف (بلا ضريبة)</Label>
+            <Label htmlFor="po-shipping">
+              {t("Transport et frais (HT)", "النقل والمصاريف (بلا ضريبة)")}
+            </Label>
             <Input
               id="po-shipping"
               type="number"
@@ -281,34 +347,39 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
               className="h-11 text-start tabular-nums"
             />
             <p className="text-sm text-slate-500">
-              غادي يتقسم على السلعة ملي توصل، باش تعرف شحال كتكلّفك كل وحدة
-              بصح.
+              {t(
+                "Réparti sur les articles au moment de la réception.",
+                "غادي يتقسم على السلعة ملي توصل، باش تعرف شحال كتكلّفك كل وحدة بصح."
+              )}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="po-notes">ملاحظات</Label>
+            <Label htmlFor="po-notes">{t("Notes", "ملاحظات")}</Label>
             <Textarea
               id="po-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="مثلا: تفاهمنا على الثمن، باقي عندو عشرة كيصيفطهم من بعد…"
+              placeholder={t(
+                "Conditions négociées, reliquat attendu...",
+                "مثلا: تفاهمنا على الثمن، باقي عندو عشرة كيصيفطهم من بعد…"
+              )}
             />
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>السلعة بلا ضريبة</span>
+            <span>{t("Marchandise HT", "السلعة بلا ضريبة")}</span>
             <span className="tabular-nums">{formatCurrency(goodsHT)}</span>
           </div>
           <div className="mt-1 flex items-center justify-between text-sm text-slate-600">
-            <span>النقل بلا ضريبة</span>
+            <span>{t("Transport HT", "النقل بلا ضريبة")}</span>
             <span className="tabular-nums">{formatCurrency(shipping)}</span>
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-2 text-base font-bold text-[#111B35]">
-            <span>المجموع بالضريبة (TVA 20%)</span>
+            <span>{t("Total TTC (TVA 20 %)", "المجموع بالضريبة (TVA 20%)")}</span>
             <span className="tabular-nums">{formatCurrency(totalTTC)}</span>
           </div>
         </div>
@@ -316,13 +387,13 @@ function NewOrderBody({ onDone }: { onDone: () => void }) {
 
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          سمح
+          {t("Annuler", "سمح")}
         </Button>
         <Button
           type="submit"
           className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
         >
-          صاوب الكوموند
+          {t("Créer la commande", "صاوب الكوموند")}
         </Button>
       </DialogFooter>
     </form>

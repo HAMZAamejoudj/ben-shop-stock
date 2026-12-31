@@ -5,6 +5,8 @@ import type {
   PurchasePayment,
 } from "@/types/purchases";
 import { INITIAL_PURCHASE_ORDERS } from "@/data/mock/purchases-data";
+import * as db from "@/lib/data/purchases";
+import { reportSaveFailure } from "@/lib/data/save-failure";
 import { useProductsStore } from "./products-store";
 import { useInventoryStore } from "./inventory-store";
 import { getLandedUnitCost, deriveStatus, getPurchaseTotals } from "@/lib/purchase-totals";
@@ -35,8 +37,13 @@ export interface ReceiveLineInput {
 interface PurchasesState {
   orders: PurchaseOrder[];
 
+  /** كيجيب الكوموندات من الباز. كيتنادى مرة ملي كتحل لابليكاسيون. */
+  loadPurchases: () => Promise<void>;
+
   getOrder: (id: string) => PurchaseOrder | undefined;
-  createOrder: (input: NewOrderInput) => { success: boolean; error?: string; order?: PurchaseOrder };
+  createOrder: (input: NewOrderInput) => Promise<{ success: boolean; error?: string; order?: PurchaseOrder }>;
+  updateOrder: (orderId: string, input: NewOrderInput) => Result;
+  deleteOrder: (orderId: string) => Result;
   receiveDelivery: (
     orderId: string,
     received: ReceiveLineInput[],
@@ -51,32 +58,17 @@ interface PurchasesState {
   resetPurchases: () => void;
 }
 
-/**
- * Next sequential reference.
- *
- * Purchase orders are internal paperwork, so a simple per-year counter is
- * enough — unlike the sale receipts, which the tax office cares about and
- * which still need the database to be numbered safely.
- */
-function nextReference(orders: PurchaseOrder[]): string {
-  const year = new Date().getFullYear();
-  const prefix = `BC-${year}-`;
-  const highest = orders
-    .filter((o) => o.reference.startsWith(prefix))
-    .reduce((max, o) => {
-      const n = parseInt(o.reference.slice(prefix.length), 10);
-      return Number.isFinite(n) && n > max ? n : max;
-    }, 0);
-
-  return `${prefix}${String(highest + 1).padStart(4, "0")}`;
-}
 
 export const usePurchasesStore = create<PurchasesState>((set, get) => ({
   orders: INITIAL_PURCHASE_ORDERS,
 
+  loadPurchases: async () => {
+    set({ orders: await db.fetchPurchaseOrders() });
+  },
+
   getOrder: (id) => get().orders.find((o) => o.id === id || o.reference === id),
 
-  createOrder: (input) => {
+  createOrder: async (input) => {
     if (!input.supplierName.trim()) {
       return { success: false, error: "Choisissez un fournisseur." };
     }
@@ -87,7 +79,7 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
     const productsStore = useProductsStore.getState();
     const lines: PurchaseLine[] = [];
 
-    for (const [index, line] of input.lines.entries()) {
+    for (const line of input.lines) {
       const product = productsStore.getProduct(line.productId);
       if (!product) {
         return { success: false, error: "Un des articles n'existe plus au catalogue." };
@@ -100,7 +92,7 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
       }
 
       lines.push({
-        id: `pol-${Date.now()}-${index}`,
+        id: crypto.randomUUID(),
         productId: product.id,
         productName: product.name,
         sku: product.sku,
@@ -110,9 +102,21 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
       });
     }
 
+    // الرقم من الباز: بون دو كوموند كيمشي للفورنيسور، وجوج
+    // كوموندات بنفس الرقم كيخربقو الكونتابيليتي ديال جوج الجيهات.
+    let reference: string;
+    try {
+      reference = await db.nextPurchaseReference();
+    } catch {
+      return {
+        success: false,
+        error: "ما قدرناش نجيبو رقم البون من الباز. تشيك الكونيكسيون وعاود جرّب.",
+      };
+    }
+
     const order: PurchaseOrder = {
-      id: `po-${Date.now().toString().slice(-6)}`,
-      reference: nextReference(get().orders),
+      id: crypto.randomUUID(),
+      reference,
       supplierName: input.supplierName.trim(),
       status: "ordered",
       orderDate: new Date().toISOString(),
@@ -125,7 +129,20 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
       createdBy: "Yassine B.",
     };
 
+    const before = get().orders;
     set((state) => ({ orders: [order, ...state.orders] }));
+
+    try {
+      await db.insertPurchaseOrder(order);
+    } catch (e) {
+      set({ orders: before });
+      reportSaveFailure("ما تسجلش البون", reference, e);
+      return {
+        success: false,
+        error: e instanceof Error ? e.message : "ما تسجلش البون.",
+      };
+    }
+
     return { success: true, order };
   },
 
@@ -191,18 +208,25 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
 
     const updatedOrder: PurchaseOrder = { ...order, lines: updatedLines };
     const status = deriveStatus(updatedOrder);
+    const receivedDate =
+      status === "received" ? nowISO : updatedOrder.receivedDate;
 
+    const before = get().orders;
     set((state) => ({
       orders: state.orders.map((o) =>
-        o.id === orderId
-          ? {
-              ...updatedOrder,
-              status,
-              receivedDate: status === "received" ? nowISO : o.receivedDate,
-            }
-          : o
+        o.id === orderId ? { ...updatedOrder, status, receivedDate } : o
       ),
     }));
+
+    // الستوك ديجا تبدل عبر recordMovement فوق. اللي باقي هو الورقة:
+    // شحال وصل من كل خط، وواش الكوموند كملات.
+    Promise.all([
+      ...updatedLines.map((l) => db.updateLineReceived(l.id, l.quantityReceived)),
+      db.updateOrderStatus(orderId, status, receivedDate),
+    ]).catch((e) => {
+      set({ orders: before });
+      reportSaveFailure("ما تسجلاتش الليفريزون", order.reference, e);
+    });
 
     return { success: true };
   },
@@ -225,15 +249,22 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
 
     const entry: PurchasePayment = {
       ...payment,
-      id: `pp-${Date.now().toString().slice(-6)}`,
+      id: crypto.randomUUID(),
       date: payment.date ?? new Date().toISOString(),
     };
 
+    const before = get().orders;
     set((state) => ({
       orders: state.orders.map((o) =>
         o.id === orderId ? { ...o, payments: [...o.payments, entry] } : o
       ),
     }));
+
+    db.insertPurchasePayment(orderId, entry).catch((e) => {
+      // فلوس تخلصات للفورنيسور وما تسجلاتش: خاصها تبان.
+      set({ orders: before });
+      reportSaveFailure("ما تسجلش الخلاص", `${entry.amount} DH`, e);
+    });
 
     return { success: true };
   },
@@ -242,17 +273,22 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
     const order = get().orders.find((o) => o.id === orderId);
     if (!order) return { success: false, error: "Commande introuvable." };
 
+    const clean = invoiceNumber.trim();
+    const before = get().orders;
     set((state) => ({
       orders: state.orders.map((o) =>
-        o.id === orderId
-          ? { ...o, invoiceNumber: invoiceNumber.trim() || undefined }
-          : o
+        o.id === orderId ? { ...o, invoiceNumber: clean || undefined } : o
       ),
     }));
+
+    db.setInvoiceNumber(orderId, clean).catch((e) => {
+      set({ orders: before });
+      reportSaveFailure("ما تسجلش رقم الفاكتورة", order.reference, e);
+    });
     return { success: true };
   },
 
-  cancelOrder: (orderId) => {
+  cancelOrder: (orderId: string) => {
     const order = get().orders.find((o) => o.id === orderId);
     if (!order) return { success: false, error: "Commande introuvable." };
 
@@ -273,5 +309,88 @@ export const usePurchasesStore = create<PurchasesState>((set, get) => ({
     return { success: true };
   },
 
-  resetPurchases: () => set({ orders: INITIAL_PURCHASE_ORDERS }),
+  updateOrder: (orderId, input) => {
+    const existing = get().orders.find((o) => o.id === orderId);
+    if (!existing) return { success: false, error: "Commande introuvable." };
+    if (!input.supplierName.trim()) {
+      return { success: false, error: "Choisissez un fournisseur." };
+    }
+    if (input.lines.length === 0) {
+      return { success: false, error: "Ajoutez au moins un article à la commande." };
+    }
+
+    const productsStore = useProductsStore.getState();
+    const lines: PurchaseLine[] = [];
+
+    for (const line of input.lines) {
+      const product = productsStore.getProduct(line.productId);
+      if (!product) {
+        return { success: false, error: "Un des articles n'existe plus au catalogue." };
+      }
+      const prevLine = existing.lines.find((l) => l.productId === line.productId);
+      const alreadyReceived = prevLine?.quantityReceived ?? 0;
+      if (line.quantityOrdered <= 0 || line.quantityOrdered < alreadyReceived) {
+        return {
+          success: false,
+          error: `Quantité invalide pour "${product.name}".`,
+        };
+      }
+
+      lines.push({
+        id: prevLine?.id ?? crypto.randomUUID(),
+        productId: product.id,
+        productName: product.name,
+        sku: product.sku,
+        quantityOrdered: line.quantityOrdered,
+        quantityReceived: alreadyReceived,
+        unitCost: Math.max(0, line.unitCost),
+      });
+    }
+
+    const updated: PurchaseOrder = {
+      ...existing,
+      supplierName: input.supplierName.trim(),
+      expectedDate: input.expectedDate,
+      shippingCost: Math.max(0, input.shippingCost),
+      vatRate: input.vatRate || 20,
+      notes: input.notes?.trim() || undefined,
+      lines,
+    };
+    updated.status =
+      existing.status === "cancelled" ? "cancelled" : deriveStatus(updated);
+
+    const before = get().orders;
+    set((state) => ({
+      orders: state.orders.map((o) => (o.id === orderId ? updated : o)),
+    }));
+
+    db.updatePurchaseOrder(updated).catch((e) => {
+      set({ orders: before });
+      reportSaveFailure("ما تبدلش البون", updated.reference, e);
+    });
+    return { success: true };
+  },
+
+  deleteOrder: (orderId) => {
+    const existing = get().orders.find((o) => o.id === orderId);
+    if (!existing) return { success: false, error: "Commande introuvable." };
+
+    const before = get().orders;
+    set((state) => ({
+      orders: state.orders.filter((o) => o.id !== orderId),
+    }));
+
+    db.deletePurchaseOrder(orderId).catch((e) => {
+      set({ orders: before });
+      reportSaveFailure("ما تمسحش البون", existing.reference, e);
+    });
+    return { success: true };
+  },
+
+  resetPurchases: () => {
+    // من الباز، ماشي من الموك.
+    db.fetchPurchaseOrders()
+      .then((orders) => set({ orders }))
+      .catch((e) => reportSaveFailure("ما قدرناش نعاودو نجيبو البونات", "", e));
+  },
 }));

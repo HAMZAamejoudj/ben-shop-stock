@@ -14,6 +14,8 @@ import { useRepairsStore } from "@/stores/repairs-store";
 import { fetchRepairs } from "@/lib/data/repairs";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { fetchCustomers } from "@/lib/data/catalog";
+import { fetchPurchaseOrders } from "@/lib/data/purchases";
+import { usePurchasesStore } from "@/stores/purchases-store";
 
 /**
  * كيعمّر الستورات من Supabase مرة وحدة ملي كتحل الأبليكاسيون.
@@ -77,10 +79,11 @@ export function DataBoot({ children }: { children: React.ReactNode }) {
       // إلا ما وصلاتش شي ليستة، الكيس باقي كيبيع والأتولي باقي
       // خدامة — فكنجيبوهم ف نفس الوقت وكل وحدة كتطيح بوحدها.
       if (alive) {
-        const [sales, customers, repairs] = await Promise.all([
+        const [sales, customers, repairs, orders] = await Promise.all([
           fetchSales().catch(() => null),
           fetchCustomers().catch(() => null),
           fetchRepairs().catch(() => null),
+          fetchPurchaseOrders().catch(() => null),
         ]);
         if (!alive) return;
         if (sales || customers) {
@@ -90,6 +93,7 @@ export function DataBoot({ children }: { children: React.ReactNode }) {
           });
         }
         if (repairs) useRepairsStore.setState({ repairs });
+        if (orders) usePurchasesStore.setState({ orders });
       }
     })();
     return () => {
