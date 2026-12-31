@@ -4,6 +4,16 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "benallainfo.ma",
+        pathname: "/wp-content/uploads/**",
+      },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

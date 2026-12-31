@@ -5,8 +5,10 @@ import { Package, CheckCircle2, AlertTriangle, XCircle, Wallet } from "lucide-re
 import { Card, CardContent } from "@/components/ui/card";
 import { useProductsStore } from "@/stores/products-store";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
 
 export function ProductsStats() {
+  const { t } = useLocale();
   const { products } = useProductsStore();
 
   const totalProducts = products.length;
@@ -24,37 +26,40 @@ export function ProductsStats() {
 
   const kpis = [
     {
-      title: "مجموع السلعة",
+      title: t("Total des produits", "مجموع السلعة"),
       value: formatNumber(totalProducts),
-      badge: "كاع الكاطالوݣ",
+      badge: t("Catalogue actif", "كاع الكاطالوݣ"),
       icon: Package,
       iconColor: "bg-blue-50 text-[#155DFC] dark:bg-blue-950/60 dark:text-blue-400",
     },
     {
-      title: "كافياك مزيان",
+      title: t("Produits en stock", "كافياك مزيان"),
       value: formatNumber(inStockCount),
-      badge: `${Math.round((inStockCount / (totalProducts || 1)) * 100)}% من السلعة`,
+      badge: t(
+        `${Math.round((inStockCount / (totalProducts || 1)) * 100)}% du catalogue`,
+        `${Math.round((inStockCount / (totalProducts || 1)) * 100)}% من السلعة`
+      ),
       icon: CheckCircle2,
       iconColor: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
     },
     {
-      title: "قريبة تسالي",
+      title: t("Stock faible", "قريبة تسالي"),
       value: formatNumber(lowStockCount),
-      badge: "كومندي قبل ما تسالي",
+      badge: t("À réapprovisionner", "كومندي قبل ما تسالي"),
       icon: AlertTriangle,
       iconColor: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
     },
     {
-      title: "سالات من الستوك",
+      title: t("Rupture de stock", "سالات من الستوك"),
       value: formatNumber(outOfStockCount),
-      badge: outOfStockCount > 0 ? "دغيا كومندي" : "ما كاين والو",
+      badge: outOfStockCount > 0 ? t("Urgent", "دغيا كومندي") : t("Aucune", "ما كاين والو"),
       icon: XCircle,
       iconColor: "bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400",
     },
     {
-      title: "فلوسك ف السلعة",
+      title: t("Valeur du stock (HT)", "فلوسك ف السلعة"),
       value: formatCurrency(totalStockValueHT, { showDecimals: false }),
-      badge: "بثمن الشرا بلا ضريبة",
+      badge: t("Actifs valorisés", "بثمن الشرا بلا ضريبة"),
       icon: Wallet,
       iconColor: "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400",
     },

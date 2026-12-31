@@ -16,6 +16,7 @@ import { formatCurrency } from "@/lib/formatters";
 import type { RepairRecord } from "@/types/repairs";
 import { toast } from "sonner";
 import { MessageSquare, Copy, ExternalLink, Check } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 
 interface NotifyCustomerDialogProps {
   repair: RepairRecord | null;
@@ -28,6 +29,7 @@ export function NotifyCustomerDialog({
   open,
   onOpenChange,
 }: NotifyCustomerDialogProps) {
+  const { t } = useLocale();
   const [templateType, setTemplateType] = useState<
     "received" | "quote_ready" | "in_progress" | "ready" | "custom"
   >("ready");
@@ -37,14 +39,26 @@ export function NotifyCustomerDialog({
     if (!currentRepair) return "";
     switch (type) {
       case "received":
-        return `Bonjour M./Mme ${currentRepair.customer.name},\nVotre appareil ${currentRepair.device.brand} ${currentRepair.device.model} a bien été pris en charge à notre atelier Ben Alla Info (Dossier N° ${currentRepair.repairNumber}).\nNos techniciens procèdent actuellement au diagnostic technique.\nContact atelier : +212 722 542 765\nSite : https://benallainfo.ma`;
+        return t(
+          `Bonjour M./Mme ${currentRepair.customer.name},\nVotre appareil ${currentRepair.device.brand} ${currentRepair.device.model} a bien été pris en charge à notre atelier Ben Alla Info (Dossier N° ${currentRepair.repairNumber}).\nNos techniciens procèdent actuellement au diagnostic technique.\nContact atelier : +212 722 542 765\nSite : https://benallainfo.ma`,
+          `السلام عليكم ${currentRepair.customer.name}،\nالجهاز ديالك ${currentRepair.device.brand} ${currentRepair.device.model} وصل للمحل Ben Alla Info (الدوسي رقم ${currentRepair.repairNumber}).\nالتقنيين ديالنا غادي يشوفو فين المشكل دابا.\nالهاتف: +212 722 542 765\nالموقع: https://benallainfo.ma`
+        );
       case "quote_ready":
-        return `Bonjour M./Mme ${currentRepair.customer.name},\nLe diagnostic de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est terminé.\nMontant du devis estimé : ${formatCurrency(currentRepair.currentQuote.totalTTC)} TTC.\nMerci de nous contacter pour validation des travaux.\nAtelier Ben Alla Info : +212 722 542 765`;
+        return t(
+          `Bonjour M./Mme ${currentRepair.customer.name},\nLe diagnostic de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est terminé.\nMontant du devis estimé : ${formatCurrency(currentRepair.currentQuote.totalTTC)} TTC.\nMerci de nous contacter pour validation des travaux.\nAtelier Ben Alla Info : +212 722 542 765`,
+          `السلام عليكم ${currentRepair.customer.name}،\nسالينا الفحص ديال ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}).\nالثمن التقريبي: ${formatCurrency(currentRepair.currentQuote.totalTTC)}.\nعيّط لينا ولا صيفط لينا باش تأكّد لينا واش نبدأو الخدمة.\nBen Alla Info: +212 722 542 765`
+        );
       case "in_progress":
-        return `Bonjour M./Mme ${currentRepair.customer.name},\nLa réparation de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est actuellement en cours dans notre atelier.\nNous vous préviendrons dès que les tests de validation seront achevés.\nBen Alla Info : https://benallainfo.ma`;
+        return t(
+          `Bonjour M./Mme ${currentRepair.customer.name},\nLa réparation de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est actuellement en cours dans notre atelier.\nNous vous préviendrons dès que les tests de validation seront achevés.\nBen Alla Info : https://benallainfo.ma`,
+          `السلام عليكم ${currentRepair.customer.name}،\nالريباراسيون ديال ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}) خدامين عليها دابا ف المحل.\nغادي نعلموك غير يساليو التجارب.\nBen Alla Info: https://benallainfo.ma`
+        );
       case "ready":
       default:
-        return `Bonjour M./Mme ${currentRepair.customer.name},\nBonne nouvelle ! Votre appareil ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) a été réparé avec succès et a passé tous les tests de conformité.\nVous pouvez venir le récupérer en magasin.\nSolde à régler : ${formatCurrency(currentRepair.remainingBalance)}.\nAtelier Ben Alla Info : +212 722 542 765`;
+        return t(
+          `Bonjour M./Mme ${currentRepair.customer.name},\nBonne nouvelle ! Votre appareil ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) a été réparé avec succès et a passé tous les tests de conformité.\nVous pouvez venir le récupérer en magasin.\nSolde à régler : ${formatCurrency(currentRepair.remainingBalance)}.\nAtelier Ben Alla Info : +212 722 542 765`,
+          `السلام عليكم ${currentRepair.customer.name}،\nبشارة زوينة! الجهاز ديالك ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}) تصاوب وتجرّب مزيان.\nتقدر تجي تهزّو من المحل.\nالباقي للخلاص: ${formatCurrency(currentRepair.remainingBalance)}.\nBen Alla Info: +212 722 542 765`
+        );
     }
   };
 
@@ -69,7 +83,12 @@ export function NotifyCustomerDialog({
   const handleCopy = () => {
     navigator.clipboard.writeText(message);
     setCopied(true);
-    toast.success("الرسالة تنسخات — لصّقها فين بغيتي.");
+    toast.success(
+      t(
+        "Message copié dans le presse-papiers.",
+        "الرسالة تنسخات — لصّقها فين بغيتي."
+      )
+    );
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -77,20 +96,25 @@ export function NotifyCustomerDialog({
     const encoded = encodeURIComponent(message);
     const url = `https://wa.me/${cleanPhone}?text=${encoded}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    toast.info("واتساب تحلّ ف أونݣلي جديد.");
+    toast.info(
+      t(
+        "Ouverture de WhatsApp dans un nouvel onglet.",
+        "واتساب تحلّ ف أونݣلي جديد."
+      )
+    );
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <MessageSquare className="h-5 w-5 text-emerald-600" />
-            <span>عيّط للكليان —</span>
+            <span>{t("Notifier le client —", "عيّط للكليان —")}</span>
             <span className="font-mono text-blue-600">{repair.repairNumber}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Destinataire : {repair.customer.name} ({repair.customer.phone})
+            {t("Destinataire :", "الكليان:")} {repair.customer.name} ({repair.customer.phone})
           </DialogDescription>
         </DialogHeader>
 
@@ -98,7 +122,7 @@ export function NotifyCustomerDialog({
           {/* Template buttons */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              ختار الرسالة:
+              {t("Modèle de message :", "ختار الرسالة:")}
             </Label>
             <div className="grid grid-cols-2 gap-1.5">
               <Button
@@ -108,7 +132,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("received")}
                 className="text-[11px] h-8 justify-start"
               >
-                1. وصل الجهاز
+                {t("1. Appareil reçu", "1. وصل الجهاز")}
               </Button>
               <Button
                 type="button"
@@ -117,7 +141,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("quote_ready")}
                 className="text-[11px] h-8 justify-start"
               >
-                2. الثمن واجد
+                {t("2. Devis disponible", "2. الثمن واجد")}
               </Button>
               <Button
                 type="button"
@@ -126,7 +150,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("in_progress")}
                 className="text-[11px] h-8 justify-start"
               >
-                3. كيتصاوب دابا
+                {t("3. En cours", "3. كيتصاوب دابا")}
               </Button>
               <Button
                 type="button"
@@ -135,7 +159,7 @@ export function NotifyCustomerDialog({
                 onClick={() => handleSelectTemplate("ready")}
                 className="text-[11px] h-8 justify-start"
               >
-                4. الجهاز واجد، يجي يهزّو
+                {t("4. Prêt au retrait", "4. الجهاز واجد، يجي يهزّو")}
               </Button>
             </div>
           </div>
@@ -143,7 +167,7 @@ export function NotifyCustomerDialog({
           {/* Editable text */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              الرسالة:
+              {t("Contenu du message :", "الرسالة:")}
             </Label>
             <Textarea
               rows={6}
@@ -154,7 +178,10 @@ export function NotifyCustomerDialog({
           </div>
 
           <p className="text-[11px] text-slate-400 italic">
-            * نسخة تجريبية: الرسالة غير كتوجّد ليك لواتساب ولا SMS. حتى شي حاجة ما كتصيفط بوحدها.
+            {t(
+              "* Simulation locale : prépare votre message pour WhatsApp ou SMS. Aucun envoi automatique n'est effectué.",
+              "* نسخة تجريبية: الرسالة غير كتوجّد ليك لواتساب ولا SMS. حتى شي حاجة ما كتصيفط بوحدها."
+            )}
           </p>
         </div>
 
@@ -170,7 +197,7 @@ export function NotifyCustomerDialog({
             ) : (
               <Copy className="h-4 w-4" />
             )}
-            Copier le message
+            {t("Copier le message", "نسخ الرسالة")}
           </Button>
 
           <Button
@@ -179,7 +206,7 @@ export function NotifyCustomerDialog({
             className="text-xs h-9 bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
           >
             <ExternalLink className="h-4 w-4" />
-            حلّ واتساب
+            {t("Ouvrir dans WhatsApp", "حلّ واتساب")}
           </Button>
         </DialogFooter>
       </DialogContent>

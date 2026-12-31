@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function SuppliersPage() {
   return (
-    <PageContainer dir="rtl" className="space-y-6">
+    <PageContainer className="space-y-6">
       <SuppliersView />
     </PageContainer>
   );

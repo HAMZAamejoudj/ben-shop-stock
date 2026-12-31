@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { REPAIR_STATUS_CONFIG, type RepairStatus } from "@/types/repairs";
-import { STATUS_PRESENTATION } from "@/lib/repair-display";
+import { type RepairStatus } from "@/types/repairs";
+import { STATUS_PRESENTATION, getStatusLabel } from "@/lib/repair-display";
+import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** The happy path, in the order the shop walks it. */
@@ -23,6 +24,8 @@ const FLOW: RepairStatus[] = [
  * far the device has got and what is left.
  */
 export function RepairProgressSteps({ status }: { status: RepairStatus }) {
+  const { t, locale } = useLocale();
+
   if (status === "cancelled") {
     return (
       <div className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5">
@@ -30,9 +33,14 @@ export function RepairProgressSteps({ status }: { status: RepairStatus }) {
           <X className="h-5 w-5" />
         </span>
         <div>
-          <p className="text-base font-bold text-rose-900">الدوسي تلغا</p>
+          <p className="text-base font-bold text-rose-900">
+            {t("Dossier annulé", "الدوسي تلغا")}
+          </p>
           <p className="text-sm text-rose-700">
-            ما كاينة حتى خدمة على هاد الجهاز.
+            {t(
+              "Aucune intervention n'est prévue sur cet appareil.",
+              "ما كاينة حتى خدمة على هاد الجهاز."
+            )}
           </p>
         </div>
       </div>
@@ -97,7 +105,7 @@ export function RepairProgressSteps({ status }: { status: RepairStatus }) {
                   current ? "font-bold text-[#155DFC]" : done ? "font-medium text-slate-700" : "text-slate-400"
                 )}
               >
-                {REPAIR_STATUS_CONFIG[step].label}
+                {getStatusLabel(step, locale)}
               </span>
             </li>
           );

@@ -5,8 +5,8 @@ import { InventoryStats } from "@/components/inventory/inventory-stats";
 import { InventoryCategoryView } from "@/components/inventory/inventory-category-view";
 
 export const metadata = {
-  title: "الستوك | Ben Alla Info",
-  description: "كلشي اللي عندك ف المحل: السلعة الداخلة، الخارجة، وشحال باقي.",
+  title: "Gestion du stock | Ben Alla Info Management",
+  description: "Suivez les entrées, sorties et mouvements de marchandises de votre magasin.",
 };
 
 export default function InventoryPage() {
@@ -15,7 +15,7 @@ export default function InventoryPage() {
       {/* Sub-navigation tabs */}
       <InventoryNav />
 
-      <PageContainer dir="rtl" className="space-y-6 pt-6">
+      <PageContainer className="space-y-6 pt-6">
         {/* Header & primary actions */}
         <InventoryHeader />
 

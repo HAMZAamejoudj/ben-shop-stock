@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function NewRepairPage() {
   return (
-    <PageContainer dir="rtl" className="max-w-[1400px] py-6 space-y-6">
+    <PageContainer className="max-w-[1400px] py-6 space-y-6">
       <CreateRepairForm />
     </PageContainer>
   );

@@ -5,14 +5,9 @@ import {
   ShoppingBag,
   Plus,
   Truck,
-  Clock,
   Wallet,
   PackageCheck,
   AlertTriangle,
-  Ban,
-  FileText,
-  ChevronLeft,
-  Banknote,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -34,91 +29,32 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { formatCurrency } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { usePurchasesStore } from "@/stores/purchases-store";
 import { getPurchaseTotals } from "@/lib/purchase-totals";
-import {
-  PURCHASE_STATUS_LABEL,
-  PAYMENT_METHOD_LABEL,
-  type PurchaseOrder,
-  type PurchaseStatus,
-  type PurchasePayment,
-} from "@/types/purchases";
+import type { PurchaseOrder } from "@/types/purchases";
 import { NewOrderDialog } from "./new-order-dialog";
 import { ReceiveDeliveryDialog } from "./receive-delivery-dialog";
-
-const STATUS_STYLE: Record<
-  PurchaseStatus,
-  { chip: string; accent: string; icon: typeof Clock }
-> = {
-  draft: {
-    chip: "bg-slate-100 text-slate-700 border-slate-300",
-    accent: "bg-slate-400",
-    icon: FileText,
-  },
-  ordered: {
-    chip: "bg-blue-100 text-blue-800 border-blue-300",
-    accent: "bg-blue-500",
-    icon: Clock,
-  },
-  partial: {
-    chip: "bg-amber-100 text-amber-800 border-amber-300",
-    accent: "bg-amber-500",
-    icon: AlertTriangle,
-  },
-  received: {
-    chip: "bg-emerald-100 text-emerald-800 border-emerald-300",
-    accent: "bg-emerald-500",
-    icon: PackageCheck,
-  },
-  cancelled: {
-    chip: "bg-rose-100 text-rose-800 border-rose-300",
-    accent: "bg-rose-400",
-    icon: Ban,
-  },
-};
+import { OrderCard, daysLate } from "./purchase-order-card";
+import { PurchaseDetailDrawer } from "./purchase-detail-drawer";
+import { PaymentDialog } from "./purchase-payment-dialog";
 
 type Filter = "open" | "late" | "unpaid" | "all";
 
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "open", label: "كنتسناو السلعة" },
-  { id: "late", label: "متأخرين" },
-  { id: "unpaid", label: "باقي خاصنا نخلّصو" },
-  { id: "all", label: "كل الكوموندات" },
+const FILTERS: { id: Filter; fr: string; darija: string }[] = [
+  { id: "open", fr: "En attente de livraison", darija: "كنتسناو السلعة" },
+  { id: "late", fr: "En retard", darija: "متأخرين" },
+  { id: "unpaid", fr: "Reste à payer", darija: "باقي خاصنا نخلّصو" },
+  { id: "all", fr: "Toutes les commandes", darija: "كل الكوموندات" },
 ];
 
-function formatDate(iso?: string): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("ar-MA-u-nu-latn", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-/** Whole days late, counted from the promised date. */
-function daysLate(order: PurchaseOrder, todayISO: string): number {
-  if (!order.expectedDate) return 0;
-  if (order.status === "received" || order.status === "cancelled") return 0;
-
-  const expected = new Date(order.expectedDate).getTime();
-  const today = new Date(todayISO).getTime();
-  const diff = Math.floor((today - expected) / 86400000);
-  return diff > 0 ? diff : 0;
-}
-
 export function PurchasesView() {
+  const { t } = useLocale();
   const orders = usePurchasesStore((s) => s.orders);
   const cancelOrder = usePurchasesStore((s) => s.cancelOrder);
+  const deleteOrder = usePurchasesStore((s) => s.deleteOrder);
 
   // Read once, so the component stays pure across re-renders.
   const [today] = React.useState(() => new Date().toISOString());
@@ -128,9 +64,12 @@ export function PurchasesView() {
   const [supplierFilter, setSupplierFilter] = React.useState("all");
 
   const [newOpen, setNewOpen] = React.useState(false);
+  const [detailOrder, setDetailOrder] = React.useState<PurchaseOrder | null>(null);
+  const [editOrder, setEditOrder] = React.useState<PurchaseOrder | null>(null);
   const [receiveOrder, setReceiveOrder] = React.useState<PurchaseOrder | null>(null);
   const [payOrder, setPayOrder] = React.useState<PurchaseOrder | null>(null);
   const [cancelCandidate, setCancelCandidate] = React.useState<PurchaseOrder | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = React.useState<PurchaseOrder | null>(null);
 
   const suppliers = React.useMemo(
     () => Array.from(new Set(orders.map((o) => o.supplierName))).sort(),
@@ -201,7 +140,6 @@ export function PurchasesView() {
         return true;
       })
       .sort((a, b) => {
-        // Late first, then what is still coming, then by date.
         const aLate = daysLate(a, today);
         const bLate = daysLate(b, today);
         if (aLate !== bLate) return bLate - aLate;
@@ -213,24 +151,46 @@ export function PurchasesView() {
     if (!cancelCandidate) return;
     const result = cancelOrder(cancelCandidate.id);
     if (!result.success) {
-      toast.error(result.error ?? "ما قدرناش نلغيو الكوموند.");
+      toast.error(result.error ?? t("Annulation impossible.", "ما قدرناش نلغيو الكوموند."));
     } else {
-      toast.success(`الكوموند ${cancelCandidate.reference} تلغا.`);
+      toast.success(
+        t(
+          `Commande ${cancelCandidate.reference} annulée.`,
+          `الكوموند ${cancelCandidate.reference} تلغا.`
+        )
+      );
     }
     setCancelCandidate(null);
   };
 
+  const confirmDelete = () => {
+    if (!deleteCandidate) return;
+    const result = deleteOrder(deleteCandidate.id);
+    if (!result.success) {
+      toast.error(result.error ?? t("Suppression impossible.", "ما قدرناش نمسحو الكوموند."));
+    } else {
+      toast.success(
+        t(
+          `Commande ${deleteCandidate.reference} supprimée.`,
+          `الكوموند ${deleteCandidate.reference} تمسح.`
+        )
+      );
+    }
+    setDeleteCandidate(null);
+  };
+
   return (
     <div className="space-y-6">
-      {/* العنوان */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#111B35] dark:text-white">
-            الشريان
+            {t("Achats", "الشريان")}
           </h1>
           <p className="mt-1 text-base text-slate-600 dark:text-slate-400">
-            شنو كوماندّيتي عند الفورنيسورات، شنو وصل منو، وشحال باقي خاصك
-            تخلّص.
+            {t(
+              "Ce que vous avez commandé aux fournisseurs, ce qui est arrivé et ce qu'il reste à payer.",
+              "شنو كوماندّيتي عند الفورنيسورات، شنو وصل منو، وشحال باقي خاصك تخلّص."
+            )}
           </p>
         </div>
 
@@ -239,48 +199,49 @@ export function PurchasesView() {
           className="h-11 shrink-0 gap-2 rounded-xl bg-[#155DFC] text-base font-semibold text-white hover:bg-[#1150DC]"
         >
           <Plus className="h-4 w-4" />
-          كوموند جديد
+          {t("Nouvelle commande", "كوموند جديد")}
         </Button>
       </div>
 
-      {/* الأرقام */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           icon={Truck}
-          label="سلعة كنتسناوها"
+          label={t("Livraisons attendues", "سلعة كنتسناوها")}
           value={String(stats.awaiting)}
-          hint="كوموندات باقي ما كملوش"
+          hint={t("Commandes pas encore complètes", "كوموندات باقي ما كملوش")}
           tone="blue"
         />
         <KpiCard
           icon={AlertTriangle}
-          label="متأخرين"
+          label={t("En retard", "متأخرين")}
           value={String(stats.late)}
-          hint="التاريخ اللي قالو ليك دوز"
+          hint={t("La date annoncée est passée", "التاريخ اللي قالو ليك دوز")}
           tone={stats.late > 0 ? "rose" : "slate"}
         />
         <KpiCard
           icon={Wallet}
-          label="باقي خاصنا نخلّصو"
+          label={t("Reste à payer", "باقي خاصنا نخلّصو")}
           value={formatCurrency(stats.owed, { showDecimals: false })}
-          hint="اللي كنسالو للفورنيسورات"
+          hint={t("Dû aux fournisseurs", "اللي كنسالو للفورنيسورات")}
           tone={stats.owed > 0 ? "amber" : "slate"}
         />
         <KpiCard
           icon={PackageCheck}
-          label="اللي وصل هاد الشهر"
+          label={t("Reçu ce mois-ci", "اللي وصل هاد الشهر")}
           value={formatCurrency(stats.receivedThisMonth, { showDecimals: false })}
-          hint="سلعة دخلات للستوك"
+          hint={t("Marchandise entrée en stock", "سلعة دخلات للستوك")}
           tone="emerald"
         />
       </div>
 
-      {/* الفيلتر */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E8EEF5] bg-white p-4 shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="قلّب على كوموند، فورنيسور ولا سلعة…"
+          placeholder={t(
+            "Chercher une commande, un fournisseur, un article...",
+            "قلّب على كوموند، فورنيسور ولا سلعة…"
+          )}
           className="h-11 min-w-[240px] flex-1 basis-64 md:max-w-md"
         />
 
@@ -289,7 +250,9 @@ export function PurchasesView() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">كل الفورنيسورات</SelectItem>
+            <SelectItem value="all">
+              {t("Tous les fournisseurs", "كل الفورنيسورات")}
+            </SelectItem>
             {suppliers.map((name) => (
               <SelectItem key={name} value={name}>
                 {name}
@@ -312,38 +275,81 @@ export function PurchasesView() {
                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-[#1A2E54] dark:bg-[#0B1528]"
             )}
           >
-            {entry.label}
+            {t(entry.fr, entry.darija)}
           </button>
         ))}
       </div>
 
-      {/* الكوموندات */}
       {visible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-[#1A2E54] dark:bg-[#0B1528]">
           <ShoppingBag className="mx-auto h-9 w-9 text-slate-300" />
           <p className="mt-3 text-base font-semibold text-slate-700 dark:text-slate-200">
-            ما كاين حتى كوموند هنا
+            {t("Aucune commande ici", "ما كاين حتى كوموند هنا")}
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            بدّل الفيلتر، ولا دير كوموند جديد عند شي فورنيسور.
+            {t(
+              "Changez le filtre, ou créez une commande fournisseur.",
+              "بدّل الفيلتر، ولا دير كوموند جديد عند شي فورنيسور."
+            )}
           </p>
         </div>
       ) : (
-        <div className="space-y-3.5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((order) => (
             <OrderCard
               key={order.id}
               order={order}
               late={daysLate(order, today)}
+              onView={() => setDetailOrder(order)}
               onReceive={() => setReceiveOrder(order)}
               onPay={() => setPayOrder(order)}
+              onEdit={() => setEditOrder(order)}
               onCancel={() => setCancelCandidate(order)}
+              onDelete={() => setDeleteCandidate(order)}
             />
           ))}
         </div>
       )}
 
-      <NewOrderDialog open={newOpen} onOpenChange={setNewOpen} />
+      <PurchaseDetailDrawer
+        order={detailOrder}
+        late={detailOrder ? daysLate(detailOrder, today) : 0}
+        open={detailOrder !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailOrder(null);
+        }}
+        onReceive={(o) => {
+          setDetailOrder(null);
+          setReceiveOrder(o);
+        }}
+        onPay={(o) => {
+          setDetailOrder(null);
+          setPayOrder(o);
+        }}
+        onEdit={(o) => {
+          setDetailOrder(null);
+          setEditOrder(o);
+        }}
+        onCancel={(o) => {
+          setDetailOrder(null);
+          setCancelCandidate(o);
+        }}
+        onDelete={(o) => {
+          setDetailOrder(null);
+          setDeleteCandidate(o);
+        }}
+      />
+
+      <NewOrderDialog
+        open={newOpen || editOrder !== null}
+        order={editOrder}
+        onOpenChange={(open) => {
+          if (!open) {
+            setNewOpen(false);
+            setEditOrder(null);
+          }
+        }}
+      />
 
       <ReceiveDeliveryDialog
         order={receiveOrder}
@@ -361,23 +367,59 @@ export function PurchasesView() {
         open={cancelCandidate !== null}
         onOpenChange={(open) => !open && setCancelCandidate(null)}
       >
-        <AlertDialogContent dir="rtl">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              واش نلغيو الكوموند {cancelCandidate?.reference}؟
+              {t(
+                `Annuler la commande ${cancelCandidate?.reference} ?`,
+                `واش نلغيو الكوموند ${cancelCandidate?.reference}؟`
+              )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              الكوموند غادي يبقى ف التاريخ مكتوب عليه &ldquo;تلغا&rdquo;.
-              الستوك ما غاديش يتبدّل.
+              {t(
+                "La commande restera dans l'historique, marquée annulée. Le stock n'est pas touché.",
+                "الكوموند غادي يبقى ف التاريخ مكتوب عليه “تلغا”. الستوك ما غاديش يتبدّل."
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>رجع</AlertDialogCancel>
+            <AlertDialogCancel>{t("Retour", "رجع")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmCancel}
               className="bg-rose-600 hover:bg-rose-700"
             >
-              إيه، لغيه
+              {t("Annuler la commande", "إيه، لغيه")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={deleteCandidate !== null}
+        onOpenChange={(open) => !open && setDeleteCandidate(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t(
+                `Supprimer la commande ${deleteCandidate?.reference} ?`,
+                `واش نمسحو الكوموند ${deleteCandidate?.reference}؟`
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                "Cette commande sera retirée définitivement de la liste.",
+                "هاد الكوموند غادي يتمسح نهائيا من الليستة."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Annuler", "لغي")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-rose-600 hover:bg-rose-700"
+            >
+              {t("Supprimer", "مسح")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -422,372 +464,5 @@ function KpiCard({
       </p>
       <p className="mt-1 text-sm text-slate-500">{hint}</p>
     </div>
-  );
-}
-
-function OrderCard({
-  order,
-  late,
-  onReceive,
-  onPay,
-  onCancel,
-}: {
-  order: PurchaseOrder;
-  late: number;
-  onReceive: () => void;
-  onPay: () => void;
-  onCancel: () => void;
-}) {
-  const totals = getPurchaseTotals(order);
-  const style = STATUS_STYLE[order.status];
-  const StatusIcon = style.icon;
-
-  const canReceive =
-    order.status === "ordered" || order.status === "partial";
-  const canPay = order.status !== "cancelled" && totals.remaining > 0;
-  const canCancel = totals.quantityReceived === 0 && order.status !== "cancelled";
-
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-xs dark:border-[#1A2E54] dark:bg-[#0B1528]">
-      <span className={cn("absolute inset-y-0 start-0 w-1.5", style.accent)} />
-
-      <div className="p-4 ps-6 sm:p-5 sm:ps-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 dir="auto" className="text-lg font-bold text-[#111B35] dark:text-white">
-                {order.supplierName}
-              </h2>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-xs font-bold",
-                  style.chip
-                )}
-              >
-                <StatusIcon className="h-3.5 w-3.5" />
-                {PURCHASE_STATUS_LABEL[order.status]}
-              </span>
-              {late > 0 && (
-                <span className="rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
-                  متأخر بـ <span className="tabular-nums">{late}</span>{" "}
-                  {late > 1 ? "أيام" : "يوم"}
-                </span>
-              )}
-            </div>
-
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-sm text-slate-500">
-              <span dir="ltr">{order.reference}</span>
-              {order.invoiceNumber && (
-                <span className="font-sans">
-                  · الفاكتورة <span dir="ltr">{order.invoiceNumber}</span>
-                </span>
-              )}
-            </p>
-          </div>
-
-          <div className="text-end">
-            <p className="text-2xl font-extrabold tabular-nums whitespace-nowrap text-[#111B35] dark:text-white">
-              {formatCurrency(totals.totalTTC, { showDecimals: false })}
-            </p>
-            <p className="text-sm text-slate-500">بالضريبة</p>
-          </div>
-        </div>
-
-        {/* شحال وصل */}
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium text-slate-700 dark:text-slate-300">
-              وصلو <span className="tabular-nums">{totals.quantityReceived}</span>{" "}
-              من <span className="tabular-nums">{totals.quantityOrdered}</span>{" "}
-              {totals.quantityOrdered > 1 ? "حوايج" : "حاجة"}
-            </span>
-            <span className="tabular-nums text-slate-500">
-              {totals.receivedPercent} %
-            </span>
-          </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-            <div
-              className={cn(
-                "h-full rounded-full transition-all",
-                totals.receivedPercent >= 100 ? "bg-emerald-500" : "bg-blue-500"
-              )}
-              style={{ width: `${Math.min(100, totals.receivedPercent)}%` }}
-            />
-          </div>
-        </div>
-
-        {/* التفاصيل */}
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-sm lg:grid-cols-4 dark:border-slate-800">
-          <div>
-            <dt className="text-slate-500">كوماندّيتيه نهار</dt>
-            <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">
-              {formatDate(order.orderDate)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">
-              {order.receivedDate ? "وصل نهار" : "غادي يوصل نهار"}
-            </dt>
-            <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">
-              {formatDate(order.receivedDate ?? order.expectedDate)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">اللي خلّصتي</dt>
-            <dd className="mt-0.5 font-semibold tabular-nums text-slate-800 dark:text-slate-200">
-              {formatCurrency(totals.totalPaid, { showDecimals: false })}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">باقي خاصك تخلّص</dt>
-            <dd
-              className={cn(
-                "mt-0.5 font-bold tabular-nums",
-                totals.remaining > 0 ? "text-rose-700" : "text-emerald-700"
-              )}
-            >
-              {totals.remaining > 0
-                ? formatCurrency(totals.remaining, { showDecimals: false })
-                : "خلّصتي كلشي"}
-            </dd>
-          </div>
-        </dl>
-
-        {/* السلعة */}
-        <ul className="mt-4 space-y-1.5 border-t border-slate-100 pt-4 dark:border-slate-800">
-          {order.lines.map((line) => {
-            const remaining = line.quantityOrdered - line.quantityReceived;
-            return (
-              <li
-                key={line.id}
-                className="flex flex-wrap items-center justify-between gap-2 text-sm"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-slate-300" />
-                  <span dir="auto" className="truncate text-slate-700 dark:text-slate-300">
-                    {line.productName}
-                  </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-2 text-slate-500">
-                  <span className="tabular-nums whitespace-nowrap">
-                    {line.quantityReceived}/{line.quantityOrdered} ×{" "}
-                    {formatCurrency(line.unitCost, { showDecimals: false })}
-                  </span>
-                  {remaining > 0 && order.status !== "cancelled" && (
-                    <span className="font-semibold whitespace-nowrap text-amber-700">
-                      باقي <span className="tabular-nums">{remaining}</span>
-                    </span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-
-        {order.notes && (
-          <p
-            dir="auto"
-            className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900/40 dark:text-slate-400"
-          >
-            {order.notes}
-          </p>
-        )}
-
-        {/* الزرار */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {canReceive && (
-            <Button
-              onClick={onReceive}
-              className="h-11 gap-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
-            >
-              <PackageCheck className="h-4 w-4" />
-              السلعة وصلات
-            </Button>
-          )}
-          {canPay && (
-            <Button
-              variant="outline"
-              onClick={onPay}
-              className="h-11 gap-2 rounded-xl"
-            >
-              <Banknote className="h-4 w-4" />
-              سجّل خلاص
-            </Button>
-          )}
-          {canCancel && (
-            <Button
-              variant="ghost"
-              onClick={onCancel}
-              className="h-11 gap-2 rounded-xl text-slate-500 hover:text-rose-600"
-            >
-              <Ban className="h-4 w-4" />
-              لغي الكوموند
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PaymentDialog({
-  order,
-  open,
-  onOpenChange,
-}: {
-  order: PurchaseOrder | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-md">
-        {open && order && (
-          <PaymentBody order={order} onDone={() => onOpenChange(false)} />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function PaymentBody({
-  order,
-  onDone,
-}: {
-  order: PurchaseOrder;
-  onDone: () => void;
-}) {
-  const recordPayment = usePurchasesStore((s) => s.recordPayment);
-  const setInvoiceNumber = usePurchasesStore((s) => s.setInvoiceNumber);
-  const totals = getPurchaseTotals(order);
-
-  const [amount, setAmount] = React.useState(String(totals.remaining));
-  const [method, setMethod] =
-    React.useState<PurchasePayment["method"]>("virement");
-  const [reference, setReference] = React.useState("");
-  const [invoice, setInvoice] = React.useState(order.invoiceNumber ?? "");
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-
-    const result = recordPayment(order.id, {
-      amount: Number(amount) || 0,
-      method,
-      reference: reference.trim() || undefined,
-    });
-
-    if (!result.success) {
-      toast.error(result.error ?? "الخلاص ما تقبلش.");
-      return;
-    }
-
-    if (invoice.trim() !== (order.invoiceNumber ?? "")) {
-      setInvoiceNumber(order.id, invoice);
-    }
-
-    toast.success("الخلاص تسجّل.");
-    onDone();
-  };
-
-  return (
-    <form onSubmit={submit}>
-      <DialogHeader>
-        <DialogTitle>
-          خلاص — <span dir="auto">{order.supplierName}</span>
-        </DialogTitle>
-      </DialogHeader>
-
-      <div className="space-y-4 py-5">
-        <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-900/40">
-          <div className="flex justify-between">
-            <span className="text-slate-600">المجموع بالضريبة</span>
-            <span className="font-semibold tabular-nums">
-              {formatCurrency(totals.totalTTC)}
-            </span>
-          </div>
-          <div className="mt-1 flex justify-between">
-            <span className="text-slate-600">اللي خلّصتي من قبل</span>
-            <span className="font-semibold tabular-nums">
-              {formatCurrency(totals.totalPaid)}
-            </span>
-          </div>
-          <div className="mt-1 flex justify-between border-t border-slate-200 pt-1 font-bold text-rose-700">
-            <span>باقي خاصك تخلّص</span>
-            <span className="tabular-nums">{formatCurrency(totals.remaining)}</span>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="pay-amount">شحال غادي تخلّص دابا (DH)</Label>
-          <Input
-            id="pay-amount"
-            type="number"
-            min={0}
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            dir="ltr"
-            className="h-11 text-start text-lg font-bold tabular-nums"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="pay-method">كيفاش غادي تخلّص</Label>
-          <Select
-            value={method}
-            onValueChange={(v) => setMethod(v as PurchasePayment["method"])}
-          >
-            <SelectTrigger id="pay-method" className="h-11">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(
-                Object.keys(PAYMENT_METHOD_LABEL) as PurchasePayment["method"][]
-              ).map((key) => (
-                <SelectItem key={key} value={key}>
-                  {PAYMENT_METHOD_LABEL[key]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="pay-ref">الرقم ديال الشيك ولا الفيرمون</Label>
-          <Input
-            id="pay-ref"
-            value={reference}
-            onChange={(e) => setReference(e.target.value)}
-            dir="ltr"
-            className="h-11 text-start"
-            placeholder="CHQ-… ، VIR-…"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="pay-invoice">رقم الفاكتورة ديال الفورنيسور</Label>
-          <Input
-            id="pay-invoice"
-            value={invoice}
-            onChange={(e) => setInvoice(e.target.value)}
-            dir="ltr"
-            className="h-11 text-start"
-            placeholder="FA-…"
-          />
-        </div>
-      </div>
-
-      <DialogFooter>
-        <Button type="button" variant="outline" className="h-11" onClick={onDone}>
-          سمح
-        </Button>
-        <Button
-          type="submit"
-          className="h-11 bg-[#155DFC] text-white hover:bg-[#1150DC]"
-        >
-          سجّل الخلاص
-        </Button>
-      </DialogFooter>
-    </form>
   );
 }

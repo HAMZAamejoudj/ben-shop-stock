@@ -4,10 +4,7 @@ import { useState, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  Search,
   Download,
-  RotateCcw,
-  ChevronLeft,
   Inbox,
   TrendingDown,
   TrendingUp,
@@ -16,130 +13,28 @@ import {
 import { PageContainer } from "@/components/layout/page-container";
 import { InventoryNav } from "@/components/inventory/inventory-nav";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useInventoryStore } from "@/stores/inventory-store";
 import { useProductsStore } from "@/stores/products-store";
-import { formatCurrency } from "@/lib/formatters";
 import {
-  getMovementPresentation,
-  MOVEMENT_FILTER_GROUPS,
+  getMovementFilterGroups,
   formatDayGroup,
-  formatClock,
   dayKey,
 } from "@/lib/stock-display";
+import { useLocale } from "@/lib/i18n";
 import { MovementDetailDialog } from "@/components/inventory/movement-detail-dialog";
-import { cn } from "@/lib/utils";
+import { MovementRow } from "@/components/inventory/movement-row";
+import { MovementFilters } from "@/components/inventory/movement-filters";
 import { toast } from "sonner";
 import type { StockMovement } from "@/types/inventory";
 
-/* ------------------------------------------------------------------ */
-/*  One movement, rendered as a readable row — not a table cell.       */
-/* ------------------------------------------------------------------ */
-
-function MovementRow({
-  movement,
-  onInspect,
-}: {
-  movement: StockMovement;
-  onInspect: (m: StockMovement) => void;
-}) {
-  const presentation = getMovementPresentation(movement.type, movement.quantityDelta);
-  const Icon = presentation.icon;
-  const isEntry = movement.quantityDelta > 0;
-
-  return (
-    <button
-      type="button"
-      onClick={() => onInspect(movement)}
-      className="group w-full text-left rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-[#155DFC]/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#155DFC] sm:p-5"
-    >
-      <div className="flex items-start gap-4">
-        {/* Big unmistakable icon */}
-        <span
-          className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ring-1 sm:h-14 sm:w-14",
-            presentation.iconClass
-          )}
-        >
-          <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
-        </span>
-
-        <div className="min-w-0 flex-1">
-          {/* Line 1 — what happened + how many */}
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-            <div className="min-w-0">
-              <p className="text-base font-bold leading-tight text-[#111B35] sm:text-lg">
-                {presentation.label}
-              </p>
-              <p className="mt-0.5 text-sm text-slate-500">{presentation.hint}</p>
-            </div>
-
-            <span
-              className={cn(
-                "shrink-0 rounded-xl border-2 px-3 py-1 text-lg font-extrabold tabular-nums sm:text-xl",
-                presentation.pillClass
-              )}
-            >
-              {isEntry ? "+" : ""}
-              {movement.quantityDelta}
-            </span>
-          </div>
-
-          {/* Line 2 — which product */}
-          <p className="mt-2.5 truncate text-base font-semibold text-slate-800">
-            {movement.productName}
-          </p>
-
-          {/* Line 3 — stock before/after, clock, who */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
-              <span className="font-normal text-slate-500">كان</span>
-              <span className="tabular-nums text-slate-500">
-                {movement.previousQuantity}
-              </span>
-              <ChevronLeft className="h-4 w-4 text-slate-400" />
-              <span className="font-normal text-slate-500">ولا</span>
-              <span className="tabular-nums text-slate-900">
-                {movement.newQuantity}
-              </span>
-            </span>
-
-            <span className="text-slate-500">{formatClock(movement.createdAt)}</span>
-            <span className="text-slate-500">دارها {movement.user}</span>
-
-            {movement.totalCostDelta !== 0 && (
-              <span
-                className={cn(
-                  "font-semibold tabular-nums",
-                  movement.totalCostDelta > 0 ? "text-emerald-700" : "text-rose-700"
-                )}
-              >
-                {movement.totalCostDelta > 0 ? "+" : ""}
-                {formatCurrency(movement.totalCostDelta)}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-    </button>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
 function MovementsContent() {
+  const { t, locale } = useLocale();
   const searchParams = useSearchParams();
   const initialProductParam = searchParams.get("product") || "all";
 
   const movements = useInventoryStore((state) => state.movements);
   const products = useProductsStore((state) => state.products);
+  const filterGroups = useMemo(() => getMovementFilterGroups(locale), [locale]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [groupFilter, setGroupFilter] = useState<string>("all");
@@ -155,7 +50,7 @@ function MovementsContent() {
       groupFilter === "all"
         ? null
         : new Set(
-            MOVEMENT_FILTER_GROUPS.find((g) => g.id === groupFilter)?.types ?? []
+            filterGroups.find((g) => g.id === groupFilter)?.types ?? []
           );
 
     return movements.filter((mov) => {
@@ -186,7 +81,7 @@ function MovementsContent() {
 
       return true;
     });
-  }, [movements, searchQuery, groupFilter, productFilter, periodFilter, periodAnchor]);
+  }, [movements, searchQuery, groupFilter, productFilter, periodFilter, periodAnchor, filterGroups]);
 
   /** Totals for the summary strip — computed on what is actually shown. */
   const summary = useMemo(() => {
@@ -215,7 +110,7 @@ function MovementsContent() {
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([key, items]) => ({
         key,
-        label: formatDayGroup(items[0].createdAt),
+        label: formatDayGroup(items[0].createdAt, locale),
         items,
         unitsIn: items.reduce((s, m) => s + (m.quantityDelta > 0 ? m.quantityDelta : 0), 0),
         unitsOut: items.reduce(
@@ -223,7 +118,7 @@ function MovementsContent() {
           0
         ),
       }));
-  }, [filteredMovements, visibleCount]);
+  }, [filteredMovements, visibleCount, locale]);
 
   const hasActiveFilters =
     Boolean(searchQuery) ||
@@ -244,28 +139,37 @@ function MovementsContent() {
     <div>
       <InventoryNav />
 
-      <PageContainer dir="rtl" className="space-y-6 pt-6">
+      <PageContainer className="space-y-6 pt-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
               <History className="h-7 w-7 text-[#155DFC]" />
-              كلشي اللي وقع ف الستوك
+              {t("Historique du stock", "كلشي اللي وقع ف الستوك")}
             </h1>
             <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
-              كلشي اللي دخل وخرج من المحل، من الجديد للقديم. دوس على شي سطر
-              باش تشوف كاع التفاصيل: شكون دارها، إمتا، وعلاش.
+              {t(
+                "Tout ce qui est entré et sorti du magasin, du plus récent au plus ancien. Cliquez sur une ligne pour voir le détail complet.",
+                "كلشي اللي دخل وخرج من المحل، من الجديد للقديم. دوس على شي سطر باش تشوف كاع التفاصيل: شكون دارها، إمتا، وعلاش."
+              )}
             </p>
           </div>
 
           <Button
             type="button"
             variant="outline"
-            onClick={() => toast.info("الإكسبور غادي يكون مع صفحة الرابورات.")}
+            onClick={() =>
+              toast.info(
+                t(
+                  "L'export sera disponible avec le module Rapports.",
+                  "الإكسبور غادي يكون مع صفحة الرابورات."
+                )
+              )
+            }
             className="h-11 shrink-0 gap-2 rounded-xl"
           >
             <Download className="h-4 w-4" />
-            خرّج الليستة
+            {t("Exporter", "خرّج الليستة")}
           </Button>
         </div>
 
@@ -274,7 +178,7 @@ function MovementsContent() {
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
               <TrendingUp className="h-4 w-4" />
-              سلعة دخلات
+              {t("Articles entrés", "سلعة دخلات")}
             </div>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-emerald-900">
               +{summary.unitsIn}
@@ -284,7 +188,7 @@ function MovementsContent() {
           <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-rose-800">
               <TrendingDown className="h-4 w-4" />
-              سلعة خرجات
+              {t("Articles sortis", "سلعة خرجات")}
             </div>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-rose-900">
               −{summary.unitsOut}
@@ -294,7 +198,7 @@ function MovementsContent() {
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <History className="h-4 w-4" />
-              عمليات مبيّنة
+              {t("Opérations affichées", "عمليات مبيّنة")}
             </div>
             <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#111B35]">
               {summary.total}
@@ -303,109 +207,50 @@ function MovementsContent() {
         </div>
 
         {/* Filters */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setVisibleCount(25);
-                }}
-                placeholder="قلّب على سلعة، رقم، ولا كود بار…"
-                className="h-12 rounded-xl border-slate-200 pl-11 text-base"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:w-auto">
-              <Select
-                value={groupFilter}
-                onValueChange={(v) => {
-                  setGroupFilter(v);
-                  setVisibleCount(25);
-                }}
-              >
-                <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                  <SelectValue placeholder="النوع" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">كاع الحركات</SelectItem>
-                  {MOVEMENT_FILTER_GROUPS.map((g) => (
-                    <SelectItem key={g.id} value={g.id}>
-                      {g.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Select
-                value={periodFilter}
-                onValueChange={(v) => {
-                  setPeriodFilter(v);
-                  setPeriodAnchor(Date.now());
-                  setVisibleCount(25);
-                }}
-              >
-                <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-44">
-                  <SelectValue placeholder="الوقت" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">من البداية</SelectItem>
-                  <SelectItem value="today">اليوم</SelectItem>
-                  <SelectItem value="7d">آخر 7 أيام</SelectItem>
-                  <SelectItem value="30d">آخر 30 يوم</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select
-                value={productFilter}
-                onValueChange={(v) => {
-                  setProductFilter(v);
-                  setVisibleCount(25);
-                }}
-              >
-                <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                  <SelectValue placeholder="السلعة" />
-                </SelectTrigger>
-                <SelectContent className="max-h-72">
-                  <SelectItem value="all">كاع السلع</SelectItem>
-                  {products.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {hasActiveFilters && (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleResetFilters}
-                className="h-12 shrink-0 gap-2 rounded-xl text-sm text-slate-600 hover:text-slate-900"
-              >
-                <RotateCcw className="h-4 w-4" />
-                وري كلشي
-              </Button>
-            )}
-          </div>
-        </div>
+        <MovementFilters
+          searchQuery={searchQuery}
+          groupFilter={groupFilter}
+          periodFilter={periodFilter}
+          productFilter={productFilter}
+          filterGroups={filterGroups}
+          products={products}
+          hasActiveFilters={hasActiveFilters}
+          onSearchChange={(val) => {
+            setSearchQuery(val);
+            setVisibleCount(25);
+          }}
+          onGroupChange={(val) => {
+            setGroupFilter(val);
+            setVisibleCount(25);
+          }}
+          onPeriodChange={(val) => {
+            setPeriodFilter(val);
+            setPeriodAnchor(Date.now());
+            setVisibleCount(25);
+          }}
+          onProductChange={(val) => {
+            setProductFilter(val);
+            setVisibleCount(25);
+          }}
+          onReset={handleResetFilters}
+        />
 
         {/* Timeline */}
         {groupedByDay.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-20 text-center">
             <Inbox className="h-12 w-12 text-slate-300" />
             <p className="text-lg font-semibold text-slate-700">
-              ما كاينة حتى حركة
+              {t("Aucun mouvement à afficher", "ما كاينة حتى حركة")}
             </p>
             <p className="max-w-sm text-sm text-slate-500">
-              بدّل الفيلتر، ولا سجّل شي سلعة داخلة وغادي تبان هنا.
+              {t(
+                "Changez les filtres ou enregistrez une entrée de marchandise pour voir l'historique se remplir.",
+                "بدّل الفيلتر، ولا سجّل شي سلعة داخلة وغادي تبان هنا."
+              )}
             </p>
             {hasActiveFilters && (
               <Button variant="outline" onClick={handleResetFilters} className="mt-1 rounded-xl">
-                وري كلشي
+                {t("Tout afficher", "وري كلشي")}
               </Button>
             )}
           </div>
@@ -419,7 +264,10 @@ function MovementsContent() {
                     {day.label}
                   </h2>
                   <span className="text-sm text-slate-500">
-                    {day.items.length} عملية
+                    {t(
+                      `${day.items.length} opération${day.items.length > 1 ? "s" : ""}`,
+                      `${day.items.length} عملية`
+                    )}
                   </span>
                   {day.unitsIn > 0 && (
                     <span className="rounded-lg bg-emerald-100 px-2 py-0.5 text-sm font-bold tabular-nums text-emerald-800">
@@ -448,7 +296,10 @@ function MovementsContent() {
                   onClick={() => setVisibleCount((c) => c + 25)}
                   className="h-12 rounded-xl px-8 text-base"
                 >
-                  وري كثر ({filteredMovements.length - visibleCount} باقيين)
+                  {t(
+                    `Afficher plus (${filteredMovements.length - visibleCount} restants)`,
+                    `وري كثر (${filteredMovements.length - visibleCount} باقيين)`
+                  )}
                 </Button>
               </div>
             )}
@@ -457,9 +308,9 @@ function MovementsContent() {
 
         {/* Jump back to the catalogue */}
         <p className="pb-4 text-center text-sm text-slate-500">
-          بغيتي تصحح شي كمية؟{" "}
+          {t("Besoin de corriger une quantité ?", "بغيتي تصحح شي كمية؟")}{" "}
           <Link href="/inventory" className="font-semibold text-[#155DFC] hover:underline">
-            رجع للستوك
+            {t("Retour à la vue d'ensemble du stock", "رجع للستوك")}
           </Link>
         </p>
       </PageContainer>

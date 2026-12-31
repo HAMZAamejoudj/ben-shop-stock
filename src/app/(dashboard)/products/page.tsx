@@ -1,3 +1,4 @@
+import * as React from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductsHeader } from "@/components/products/products-header";
 import { ProductsStats } from "@/components/products/products-stats";
@@ -10,7 +11,7 @@ export const metadata = {
 
 export default function ProductsPage() {
   return (
-    <PageContainer dir="rtl" className="space-y-6">
+    <PageContainer className="space-y-6">
       {/* 1. Page Header with Title and Actions */}
       <ProductsHeader />
 
@@ -18,7 +19,9 @@ export default function ProductsPage() {
       <ProductsStats />
 
       {/* 3. Products Data Table with Filters, Sorting, Selection, Actions */}
-      <ProductsTable />
+      <React.Suspense fallback={<div className="p-8 text-center text-sm text-slate-400">...</div>}>
+        <ProductsTable />
+      </React.Suspense>
     </PageContainer>
   );
 }

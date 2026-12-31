@@ -7,6 +7,37 @@ export function roundCurrency(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
+export type CostUpdateStrategy = "cump" | "replace" | "keep";
+
+/**
+ * Weighted Average Cost (CUMP — Coût Unitaire Moyen Pondéré).
+ * Blends remaining stock at the old purchase price with the newly received batch.
+ */
+export function computeWeightedAverageCost(
+  oldQty: number,
+  oldUnitCost: number,
+  addedQty: number,
+  newUnitCost: number
+): number {
+  const safeOldQty = Math.max(0, oldQty);
+  const safeAddedQty = Math.max(0, addedQty);
+  const totalQty = safeOldQty + safeAddedQty;
+  if (totalQty <= 0) return roundCurrency(newUnitCost);
+  return roundCurrency((safeOldQty * oldUnitCost + safeAddedQty * newUnitCost) / totalQty);
+}
+
+export function resolveUpdatedPurchasePrice(
+  oldQty: number,
+  oldUnitCost: number,
+  addedQty: number,
+  newUnitCost: number,
+  strategy: CostUpdateStrategy = "cump"
+): number {
+  if (strategy === "keep") return roundCurrency(oldUnitCost);
+  if (strategy === "replace") return roundCurrency(newUnitCost);
+  return computeWeightedAverageCost(oldQty, oldUnitCost, addedQty, newUnitCost);
+}
+
 /**
  * Computes price HT from price TTC.
  * Example: 120 DH TTC with 20% VAT -> 100 DH HT

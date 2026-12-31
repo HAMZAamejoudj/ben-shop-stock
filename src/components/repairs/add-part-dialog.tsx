@@ -19,6 +19,7 @@ import { formatCurrency } from "@/lib/formatters";
 import type { RepairRecord } from "@/types/repairs";
 import { toast } from "sonner";
 import { Search, Package, Plus, Check } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 
 interface AddPartDialogProps {
   repair: RepairRecord | null;
@@ -31,6 +32,7 @@ export function AddPartDialog({
   open,
   onOpenChange,
 }: AddPartDialogProps) {
+  const { t } = useLocale();
   const products = useProductsStore((state) => state.products);
   const addPart = useRepairsStore((state) => state.addPart);
 
@@ -70,13 +72,21 @@ export function AddPartDialog({
     if (!repair || !selectedProduct) return;
 
     if (quantity <= 0) {
-      toast.error("العدد خاصو يكون أكبر من صفر.");
+      toast.error(
+        t(
+          "La quantité doit être supérieure à zéro.",
+          "العدد خاصو يكون أكبر من صفر."
+        )
+      );
       return;
     }
 
     if (quantity > selectedProduct.quantity) {
       toast.error(
-        `ما عندكش بزاف: غير ${selectedProduct.quantity} وحدة ف الستوك.`
+        t(
+          `Stock insuffisant : seulement ${selectedProduct.quantity} unité(s) disponibles.`,
+          `ما عندكش بزاف: غير ${selectedProduct.quantity} وحدة ف الستوك.`
+        )
       );
       return;
     }
@@ -90,14 +100,20 @@ export function AddPartDialog({
 
     if (result.success) {
       toast.success(
-        `القطعة تزادت ف الدوسي "${selectedProduct.name}" ajoutée au dossier (non déduite du stock pour l'instant).`
+        t(
+          `Pièce prévue "${selectedProduct.name}" ajoutée au dossier (non déduite du stock pour l'instant).`,
+          `القطعة "${selectedProduct.name}" تزادت ف الدوسي (ما غاديش تنقص من الستوك دابا).`
+        )
       );
       setSelectedProductId(null);
       setSearchQuery("");
       setQuantity(1);
       onOpenChange(false);
     } else {
-      toast.error(result.error || "Échec de l'ajout de la pièce.");
+      toast.error(
+        result.error ||
+          t("Échec de l'ajout de la pièce.", "ما قدرناش نزيدو القطعة.")
+      );
     }
   };
 
@@ -105,14 +121,22 @@ export function AddPartDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Package className="h-5 w-5 text-blue-600" />
-            <span>زيد قطعة من الكاطالوݣ</span>
+            <span>
+              {t(
+                "Ajouter une pièce détachée du catalogue",
+                "زيد قطعة من الكاطالوݣ"
+              )}
+            </span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Sélectionnez un composant en stock pour le dossier {repair.repairNumber}. La pièce sera marquée &quot;prévue&quot; sans déduction immédiate de stock.
+            {t(
+              `Sélectionnez un composant en stock pour le dossier ${repair.repairNumber}. La pièce sera marquée "prévue" sans déduction immédiate de stock.`,
+              `ختار قطعة من الستوك للدوسي ${repair.repairNumber}. غادي تسجّل كـ "مخطط ليها" بلا ما تنقص من الستوك دابا.`
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -121,7 +145,10 @@ export function AddPartDialog({
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="قلّب على قطعة: SSD، إيكران، كابل، الكود…"
+              placeholder={t(
+                "Rechercher composant, SSD, écran, câble, SKU...",
+                "قلّب على قطعة: SSD، إيكران، كابل، الكود…"
+              )}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-xs border-slate-200"
@@ -132,7 +159,10 @@ export function AddPartDialog({
           <div className="border border-slate-200 rounded-xl overflow-hidden max-h-52 overflow-y-auto divide-y divide-slate-100 bg-white">
             {filteredProducts.length === 0 ? (
               <div className="py-8 text-center text-slate-400">
-                ما لقينا حتى قطعة ف الكاطالوݣ.
+                {t(
+                  "Aucun produit trouvé dans le catalogue.",
+                  "ما لقينا حتى قطعة ف الكاطالوݣ."
+                )}
               </div>
             ) : (
               filteredProducts.map((p) => {
@@ -197,16 +227,21 @@ export function AddPartDialog({
                     {selectedProduct.name}
                   </span>
                   <span className="text-[11px] text-slate-500 font-mono">
-                    Stock magasin disponible : {selectedProduct.quantity} unité(s)
+                    {t(
+                      `Stock magasin disponible : ${selectedProduct.quantity} unité(s)`,
+                      `الستوك المتوفر ف المحل: ${selectedProduct.quantity} وحدة`
+                    )}
                   </span>
                 </div>
-                <Badge className="bg-blue-600 text-white text-[10px]">مختارة</Badge>
+                <Badge className="bg-blue-600 text-white text-[10px]">
+                  {t("Sélectionné", "مختارة")}
+                </Badge>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-200">
                 <div>
                   <Label className="text-[11px] text-slate-600 font-semibold">
-                    شحال من وحدة:
+                    {t("Quantité à affecter :", "شحال من وحدة:")}
                   </Label>
                   <Input
                     type="number"
@@ -220,7 +255,10 @@ export function AddPartDialog({
 
                 <div>
                   <Label className="text-[11px] text-slate-600 font-semibold">
-                    بشحال غادي تبيعها ليه (DH):
+                    {t(
+                      "Prix facturé au client (TTC en DH) :",
+                      "بشحال غادي تبيعها ليه (DH):"
+                    )}
                   </Label>
                   <Input
                     type="number"
@@ -242,7 +280,7 @@ export function AddPartDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            خرج
+            {t("Annuler", "خرج")}
           </Button>
           <Button
             type="button"
@@ -251,7 +289,7 @@ export function AddPartDialog({
             className="text-xs h-9 bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
           >
             <Plus className="h-4 w-4" />
-            زيدها ف الدوسي
+            {t("Ajouter au dossier (Pièce prévue)", "زيدها ف الدوسي")}
           </Button>
         </DialogFooter>
       </DialogContent>

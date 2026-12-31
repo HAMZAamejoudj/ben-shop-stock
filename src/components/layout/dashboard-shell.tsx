@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { APP_CONFIG } from "@/lib/constants";
 import { useUIStore } from "@/stores/ui-store";
+import { useLocale } from "@/lib/i18n";
 import { AppSidebar } from "./app-sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
 import { AppHeader } from "./app-header";
@@ -14,7 +16,19 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
-  const { sidebarCollapsed } = useUIStore();
+  const { sidebarCollapsed, setLocale } = useUIStore();
+  const { t } = useLocale();
+
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem(APP_CONFIG.storageKeys.locale);
+      if (saved === "fr" || saved === "darija") {
+        setLocale(saved);
+      }
+    } catch {
+      // ignore
+    }
+  }, [setLocale]);
 
   return (
     <div className="min-h-screen bg-[#F6F8FC] dark:bg-[#070D19] flex">
@@ -42,7 +56,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           <React.Suspense
             fallback={
               <div className="p-8 text-center text-sm text-slate-400">
-                Chargement...
+                {t("Chargement...", "جاري التحميل...")}
               </div>
             }
           >

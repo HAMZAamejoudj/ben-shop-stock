@@ -5,53 +5,57 @@ import { Wrench, AlertTriangle, CheckCircle2, Coins } from "lucide-react";
 import { useRepairsStore } from "@/stores/repairs-store";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { getDeadlineInfo, todayISO } from "@/lib/repair-display";
+import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function RepairsStats() {
+  const { t, locale } = useLocale();
   const repairs = useRepairsStore((state) => state.repairs);
   const [today] = useState(todayISO);
 
   const open = repairs.filter((r) => r.status !== "delivered" && r.status !== "cancelled");
-  const late = open.filter((r) => getDeadlineInfo(r, today).tone === "overdue");
+  const late = open.filter((r) => getDeadlineInfo(r, today, locale).tone === "overdue");
   const ready = repairs.filter((r) => r.status === "ready");
   const owed = open.reduce((sum, r) => sum + r.remainingBalance, 0);
+
+  const urgentCount = open.filter((r) => r.priority === "urgent").length;
 
   const cards = [
     {
       id: "open",
-      title: "أجهزة ف المحل",
+      title: t("Appareils dans l'atelier", "أجهزة ف المحل"),
       value: formatNumber(open.length),
-      unit: "جهاز",
+      unit: t(open.length > 1 ? "appareils" : "appareil", "جهاز"),
       hint:
-        open.filter((r) => r.priority === "urgent").length > 0
-          ? `منهم ${open.filter((r) => r.priority === "urgent").length} مستعجلين`
-          : "ما كاين حتى مستعجل",
+        urgentCount > 0
+          ? t(`dont ${urgentCount} en urgence`, `منهم ${urgentCount} مستعجلين`)
+          : t("aucune urgence", "ما كاين حتى مستعجل"),
       icon: Wrench,
       tone: "neutral" as const,
     },
     {
       id: "late",
-      title: "فاتهم الوقت",
+      title: t("En retard", "فاتهم الوقت"),
       value: formatNumber(late.length),
-      unit: "دوسي",
-      hint: "دوزتي النهار اللي وعدتي فيه الكليان",
+      unit: t(late.length > 1 ? "dossiers" : "dossier", "دوسي"),
+      hint: t("La date promise est dépassée", "دوزتي النهار اللي وعدتي فيه الكليان"),
       icon: AlertTriangle,
       tone: late.length > 0 ? ("danger" as const) : ("neutral" as const),
     },
     {
       id: "ready",
-      title: "واجدين",
+      title: t("Prêts à rendre", "واجدين"),
       value: formatNumber(ready.length),
-      unit: "جهاز",
-      hint: "عيّط للكليان يجي يهزّهم",
+      unit: t(ready.length > 1 ? "appareils" : "appareil", "جهاز"),
+      hint: t("Le client peut venir les chercher", "عيّط للكليان يجي يهزّهم"),
       icon: CheckCircle2,
       tone: ready.length > 0 ? ("success" as const) : ("neutral" as const),
     },
     {
       id: "owed",
-      title: "باقي ما خلّصوش",
+      title: t("Reste à encaisser", "باقي ما خلّصوش"),
       value: formatCurrency(owed, { showDecimals: false }),
-      hint: "ف الدوسيات اللي مازال محلولين",
+      hint: t("Sur les dossiers encore ouverts", "ف الدوسيات اللي مازال محلولين"),
       icon: Coins,
       tone: owed > 0 ? ("warn" as const) : ("neutral" as const),
       wide: true,

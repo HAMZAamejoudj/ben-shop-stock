@@ -1,8 +1,10 @@
 "use client";
 
 import { ScanLine } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 
 export function PosShortcutsBar() {
+  const { t } = useLocale();
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-600">
@@ -12,7 +14,11 @@ export function PosShortcutsBar() {
             <ScanLine className="h-3.5 w-3.5" />
           </span>
           <span className="text-[11px]">
-            <strong className="text-slate-800">نصيحة:</strong> حط الكورسور ف الخانة (F4) ولا سكاني نيشان بالدوشيت ديال USB.
+            <strong className="text-slate-800">{t("Astuce scanner :", "نصيحة:")}</strong>{" "}
+            {t(
+              "Placez le curseur dans le champ (F4) ou scannez directement avec votre lecteur optique USB.",
+              "حط الكورسور ف الخانة (F4) ولا سكاني نيشان بالدوشيت ديال USB."
+            )}
           </span>
         </div>
 
@@ -22,28 +28,28 @@ export function PosShortcutsBar() {
             <kbd className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
               F3
             </kbd>
-            <span>قلّب</span>
+            <span>{t("Rechercher", "قلّب")}</span>
           </div>
 
           <div className="flex items-center gap-1">
             <kbd className="rounded bg-blue-100 border border-blue-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-blue-800">
               F4
             </kbd>
-            <span>سكاني</span>
+            <span>{t("Scanner", "سكاني")}</span>
           </div>
 
           <div className="flex items-center gap-1">
             <kbd className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
               F7
             </kbd>
-            <span>التشيكي</span>
+            <span>{t("Ticket", "التشيكي")}</span>
           </div>
 
           <div className="flex items-center gap-1">
             <kbd className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
               F12
             </kbd>
-            <span>سالي</span>
+            <span>{t("Finaliser", "سالي")}</span>
           </div>
         </div>
       </div>

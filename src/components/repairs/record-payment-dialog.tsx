@@ -17,6 +17,7 @@ import { formatCurrency } from "@/lib/formatters";
 import type { RepairRecord } from "@/types/repairs";
 import { toast } from "sonner";
 import { Banknote, CreditCard, Building, Coins } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 
 interface RecordPaymentDialogProps {
   repair: RepairRecord | null;
@@ -29,6 +30,7 @@ export function RecordPaymentDialog({
   open,
   onOpenChange,
 }: RecordPaymentDialogProps) {
+  const { t } = useLocale();
   const recordPayment = useRepairsStore((state) => state.recordPayment);
 
   const [amount, setAmount] = useState<string>("");
@@ -48,13 +50,21 @@ export function RecordPaymentDialog({
   const handleConfirm = () => {
     const numAmount = parseFloat(amount);
     if (isNaN(numAmount) || numAmount <= 0) {
-      toast.error("كتب مبلغ صحيح أكبر من 0 DH.");
+      toast.error(
+        t(
+          "Veuillez saisir un montant valide supérieur à 0 DH.",
+          "كتب مبلغ صحيح أكبر من 0 DH."
+        )
+      );
       return;
     }
 
     if (numAmount > remaining) {
       toast.error(
-        `المبلغ (${numAmount} DH) كبر من اللي باقي عليه (${remaining} DH).`
+        t(
+          `Le montant (${numAmount} DH) dépasse le solde restant (${remaining} DH).`,
+          `المبلغ (${numAmount} DH) كبر من اللي باقي عليه (${remaining} DH).`
+        )
       );
       return;
     }
@@ -70,27 +80,34 @@ export function RecordPaymentDialog({
 
     if (result.success) {
       toast.success(
-        `خلاص ديال ${formatCurrency(numAmount)} تسجّل ف الدوسي ${repair.repairNumber}.`
+        t(
+          `Règlement de ${formatCurrency(numAmount)} enregistré pour ${repair.repairNumber}.`,
+          `خلاص ديال ${formatCurrency(numAmount)} تسجّل ف الدوسي ${repair.repairNumber}.`
+        )
       );
       setAmount("");
       setReference("");
       onOpenChange(false);
     } else {
-      toast.error(result.error || "Échec de l'enregistrement.");
+      toast.error(
+        result.error || t("Échec de l'enregistrement.", "ما تسجّلش الخلاص.")
+      );
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Coins className="h-5 w-5 text-emerald-600" />
-            <span>سجّل خلاص —</span>
+            <span>{t("Encaisser un règlement —", "سجّل خلاص —")}</span>
             <span className="font-mono text-blue-600">{repair.repairNumber}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Client : {repair.customer.name} • Total devis : {formatCurrency(repair.currentQuote.totalTTC)}
+            {t("Client :", "الكليان:")} {repair.customer.name} •{" "}
+            {t("Total devis :", "الثمن كامل:")}{" "}
+            {formatCurrency(repair.currentQuote.totalTTC)}
           </DialogDescription>
         </DialogHeader>
 
@@ -98,7 +115,9 @@ export function RecordPaymentDialog({
           {/* Status of balance */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
             <div>
-              <span className="text-slate-500 block">باقي عليه:</span>
+              <span className="text-slate-500 block">
+                {t("Reste à régler :", "باقي عليه:")}
+              </span>
               <span className="font-bold text-base text-rose-600 font-mono">
                 {formatCurrency(remaining)}
               </span>
@@ -111,7 +130,7 @@ export function RecordPaymentDialog({
                 onClick={handleFillFull}
                 className="text-xs h-7 border-slate-300"
               >
-                خلّص كلشي
+                {t("Tout solder", "خلّص كلشي")}
               </Button>
             )}
           </div>
@@ -119,14 +138,14 @@ export function RecordPaymentDialog({
           {/* Amount Input */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              شحال غادي تاخد (DH):
+              {t("Montant encaissé (DH) :", "شحال غادي تاخد (DH):")}
             </Label>
             <Input
               type="number"
               min={1}
               max={remaining}
               step={10}
-              placeholder="Ex: 200"
+              placeholder={t("Ex: 200", "مثلا: 200")}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="h-9 text-sm font-bold font-mono border-slate-200"
@@ -136,7 +155,7 @@ export function RecordPaymentDialog({
           {/* Payment Method Selector */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              كيفاش خلّص:
+              {t("Mode de paiement :", "كيفاش خلّص:")}
             </Label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -149,7 +168,7 @@ export function RecordPaymentDialog({
                 }`}
               >
                 <Banknote className="h-4 w-4 mb-1" />
-                <span>كاش</span>
+                <span>{t("Espèces", "كاش")}</span>
               </button>
 
               <button
@@ -162,7 +181,7 @@ export function RecordPaymentDialog({
                 }`}
               >
                 <CreditCard className="h-4 w-4 mb-1" />
-                <span>كارط (CMI)</span>
+                <span>{t("Carte (CMI)", "كارط (CMI)")}</span>
               </button>
 
               <button
@@ -175,7 +194,7 @@ export function RecordPaymentDialog({
                 }`}
               >
                 <Building className="h-4 w-4 mb-1" />
-                <span>فيرمون</span>
+                <span>{t("Virement", "فيرمون")}</span>
               </button>
             </div>
           </div>
@@ -183,10 +202,16 @@ export function RecordPaymentDialog({
           {/* Reference */}
           <div className="space-y-1.5">
             <Label className="text-xs text-slate-600">
-              رقم العملية ولا الروسو (ماشي إجباري):
+              {t(
+                "Référence transaction / reçu (optionnel) :",
+                "رقم العملية ولا الروسو (ماشي إجباري):"
+              )}
             </Label>
             <Input
-              placeholder="مثلا: AUTH-892014، VIR-BP-998…"
+              placeholder={t(
+                "Ex: AUTH-892014, VIR-BP-998...",
+                "مثلا: AUTH-892014، VIR-BP-998…"
+              )}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
               className="h-8 text-xs border-slate-200"
@@ -195,7 +220,9 @@ export function RecordPaymentDialog({
 
           {/* Operator */}
           <div className="flex items-center justify-between pt-1">
-            <Label className="text-xs text-slate-500">شكون خدا الفلوس:</Label>
+            <Label className="text-xs text-slate-500">
+              {t("Encaissé par :", "شكون خدا الفلوس:")}
+            </Label>
             <Input
               value={actor}
               onChange={(e) => setActor(e.target.value)}
@@ -211,7 +238,7 @@ export function RecordPaymentDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            خرج
+            {t("Annuler", "خرج")}
           </Button>
           <Button
             type="button"
@@ -219,7 +246,7 @@ export function RecordPaymentDialog({
             disabled={!amount || parseFloat(amount) <= 0 || isSubmitting}
             className="text-xs h-9 bg-emerald-600 hover:bg-emerald-700 text-white"
           >
-            سجّل الخلاص
+            {t("Enregistrer l'encaissement", "سجّل الخلاص")}
           </Button>
         </DialogFooter>
       </DialogContent>

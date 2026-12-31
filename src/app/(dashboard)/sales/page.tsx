@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function SalesPage() {
   return (
-    <PageContainer dir="rtl" className="space-y-6">
+    <PageContainer className="space-y-6">
       {/* 1. العنوان والزرار */}
       <SalesHeader />
 

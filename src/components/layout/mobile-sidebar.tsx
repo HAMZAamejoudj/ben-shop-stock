@@ -4,11 +4,13 @@ import * as React from "react";
 import Link from "next/link";
 import { X, Store } from "lucide-react";
 import { useUIStore } from "@/stores/ui-store";
+import { useLocale } from "@/lib/i18n";
 import { SidebarNavigation } from "./sidebar-navigation";
 import { BrandLogo } from "./brand-logo";
 
 export function MobileSidebar() {
   const { mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
+  const { t } = useLocale();
 
   // Close on Escape
   React.useEffect(() => {
@@ -79,7 +81,7 @@ export function MobileSidebar() {
                 Ben Alla Info
               </span>
               <span className="text-[11px] text-slate-400 truncate">
-                Magasin Ouvert • Témara
+                {t("Magasin Ouvert • Témara", "المحل محلول • تمارة")}
               </span>
             </div>
           </div>

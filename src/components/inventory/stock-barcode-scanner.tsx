@@ -1,22 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import {
-  ScanLine,
-  Search,
-  PlusCircle,
-  MinusCircle,
-  SlidersHorizontal,
-  ExternalLink,
-  PackageX,
-  Camera,
-  RotateCcw,
-  Tag,
-  MapPin,
-  Clock,
-} from "lucide-react";
+import { ScanLine, Search, Camera } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -26,16 +11,21 @@ import {
 import { Button } from "@/components/ui/button";
 import { CameraScannerDialog } from "@/components/shared/camera-scanner-dialog";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { useProductsStore } from "@/stores/products-store";
 import { useInventoryStore } from "@/stores/inventory-store";
 import { QuickEntryModal } from "./quick-entry-modal";
 import { QuickExitModal } from "./quick-exit-modal";
 import { StockAdjustmentModal } from "./stock-adjustment-modal";
-import { formatCurrency } from "@/lib/formatters";
+import {
+  ScannerMatchedProductCard,
+  ScannerNotFoundCard,
+  ScannerRecentScans,
+} from "./scanner-result-views";
+import { useLocale } from "@/lib/i18n";
 import type { Product } from "@/types/product";
 
 export function StockBarcodeScanner() {
+  const { t } = useLocale();
   const { scannerOpen, setScannerOpen } = useInventoryStore();
   const products = useProductsStore((state) => state.products);
 
@@ -126,7 +116,7 @@ export function StockBarcodeScanner() {
   return (
     <>
       <Dialog open={scannerOpen} onOpenChange={handleOpenChange}>
-        <DialogContent dir="rtl" className="max-w-xl p-0 overflow-hidden">
+        <DialogContent className="max-w-xl p-0 overflow-hidden">
           {/* Header */}
           <div className="bg-slate-900 text-white p-5">
             <div className="flex items-center gap-2.5">
@@ -135,10 +125,13 @@ export function StockBarcodeScanner() {
               </span>
               <div>
                 <DialogTitle className="text-lg font-bold text-white">
-                  سكاني الكود بار
+                  {t("Scanner de code-barres magasin", "سكاني الكود بار")}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-slate-400">
-                  سكاني بالدوشيت، بالكاميرا، ولا كتب الكود بيدك.
+                  {t(
+                    "Émulation lecteur optique USB ou saisie manuelle (EAN-13, Code 128, SKU).",
+                    "سكاني بالدوشيت، بالكاميرا، ولا كتب الكود بيدك."
+                  )}
                 </DialogDescription>
               </div>
             </div>
@@ -158,7 +151,10 @@ export function StockBarcodeScanner() {
                   }
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="سكاني ولا كتب الكود بار / الكود (مثلا: 194552593742)..."
+                placeholder={t(
+                  "Scannez ou saisissez un code-barres / SKU (ex: 194552593742)...",
+                  "سكاني ولا كتب الكود بار / الكود (مثلا: 194552593742)..."
+                )}
                 className="h-11 bg-slate-800/90 border-slate-700 pl-9 pr-24 text-white placeholder:text-slate-500 font-mono focus-visible:ring-blue-500"
               />
               <div className="absolute inset-y-0 right-1.5 flex items-center gap-1">
@@ -170,7 +166,7 @@ export function StockBarcodeScanner() {
                     onClick={handleReset}
                     className="h-8 px-2 text-xs text-slate-400 hover:text-white hover:bg-slate-700"
                   >
-                    مسح
+                    {t("Effacer", "مسح")}
                   </Button>
                 )}
                 <Button
@@ -179,8 +175,8 @@ export function StockBarcodeScanner() {
                   variant="ghost"
                   onClick={() => setCameraOpen(true)}
                   className="h-8 w-8 text-slate-300 hover:bg-slate-700 hover:text-white"
-                  aria-label="سكاني بالكاميرا"
-                  title="سكاني بالكاميرا"
+                  aria-label={t("Scanner avec la caméra", "سكاني بالكاميرا")}
+                  title={t("Scanner avec la caméra", "سكاني بالكاميرا")}
                 >
                   <Camera className="h-4 w-4" />
                 </Button>
@@ -190,7 +186,7 @@ export function StockBarcodeScanner() {
                   onClick={() => handleScan(scanQuery)}
                   className="h-8 px-3 text-xs bg-[#155DFC] hover:bg-[#155DFC]/90 text-white"
                 >
-                  سكاني
+                  {t("Scanner", "سكاني")}
                 </Button>
               </div>
             </div>
@@ -202,222 +198,57 @@ export function StockBarcodeScanner() {
                 setScanQuery(code);
                 handleScan(code);
               }}
-              title="سكاني سلعة من الستوك"
-              description="وجّه الكاميرا للكود بار اللي على السلعة ولا على الكارطونة."
+              title={t("Scanner un article du stock", "سكاني سلعة من الستوك")}
+              description={t(
+                "Visez le code-barres sur l'article ou sur son carton.",
+                "وجّه الكاميرا للكود بار اللي على السلعة ولا على الكارطونة."
+              )}
             />
           </div>
 
           <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-            {/* MATCH FOUND */}
             {matchedProduct && (
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-start gap-4">
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-1">
-                    <Image
-                      src={matchedProduct.images[0] || "/images/products/placeholder.svg"}
-                      alt={matchedProduct.name}
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs bg-slate-50 font-normal">
-                        {matchedProduct.category}
-                      </Badge>
-                      <Badge
-                        className={`text-xs ${
-                          matchedProduct.quantity === 0
-                            ? "bg-rose-100 text-rose-800 border-rose-200"
-                            : matchedProduct.quantity <= matchedProduct.alertThreshold
-                            ? "bg-amber-100 text-amber-800 border-amber-200"
-                            : "bg-emerald-100 text-emerald-800 border-emerald-200"
-                        }`}
-                      >
-                        {matchedProduct.quantity === 0
-                          ? "سالات من الستوك"
-                          : matchedProduct.quantity <= matchedProduct.alertThreshold
-                          ? `قريبة تسالي (${matchedProduct.quantity})`
-                          : `كاين ${matchedProduct.quantity}`}
-                      </Badge>
-                    </div>
-
-                    <h4 className="mt-1 font-semibold text-slate-900 leading-snug">
-                      {matchedProduct.name}
-                    </h4>
-
-                    <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-600">
-                      <div className="flex items-center gap-1.5 font-mono">
-                        <Tag className="h-3 w-3 text-slate-400" />
-                        <span>SKU: {matchedProduct.sku}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 font-mono">
-                        <span>الكود: {matchedProduct.barcode}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="h-3 w-3 text-slate-400" />
-                        <span className="truncate">{matchedProduct.location}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 font-medium text-slate-900">
-                        <span>ثمن البيع: {formatCurrency(matchedProduct.salePrice)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Quick actions for this product */}
-                <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setEntryModalOpen(true)}
-                    className="h-9 gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
-                  >
-                    <PlusCircle className="h-3.5 w-3.5" />
-                    زيد (+)
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setExitModalOpen(true)}
-                    disabled={matchedProduct.quantity <= 0}
-                    className="h-9 gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
-                  >
-                    <MinusCircle className="h-3.5 w-3.5" />
-                    حيّد (-)
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setAdjustModalOpen(true)}
-                    className="h-9 gap-1.5 border-indigo-200 text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800"
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5" />
-                    صحّح (=)
-                  </Button>
-
-                  <Button
-                    asChild
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="h-9 gap-1.5 text-slate-600 hover:text-slate-900"
-                  >
-                    <Link
-                      href={`/products/${matchedProduct.id}`}
-                      onClick={() => setScannerOpen(false)}
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      شوف السلعة
-                    </Link>
-                  </Button>
-                </div>
-              </div>
+              <ScannerMatchedProductCard
+                product={matchedProduct}
+                onEntry={() => setEntryModalOpen(true)}
+                onExit={() => setExitModalOpen(true)}
+                onAdjust={() => setAdjustModalOpen(true)}
+                onCloseScanner={() => setScannerOpen(false)}
+              />
             )}
 
-            {/* NOT FOUND ALERT */}
             {hasSearched && !matchedProduct && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 text-center">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-rose-600 mb-2">
-                  <PackageX className="h-5 w-5" />
-                </div>
-                <h4 className="font-semibold text-rose-900 text-sm">
-                  ما لقينا حتى سلعة بـ &quot;{scanQuery}&quot;
-                </h4>
-                <p className="mt-1 text-xs text-rose-700 max-w-sm mx-auto">
-                  شوف الكود واش صحيح، ولا صاوب سلعة جديدة بهاد الكود.
-                </p>
-                <div className="mt-3 flex items-center justify-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleReset}
-                    className="h-8 gap-1.5 text-xs bg-white"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    عاود جرّب
-                  </Button>
-                  <Button
-                    asChild
-                    size="sm"
-                    className="h-8 gap-1.5 text-xs bg-[#155DFC] hover:bg-blue-700 text-white"
-                  >
-                    <Link
-                      href={`/products/new?barcode=${encodeURIComponent(scanQuery.trim())}`}
-                      onClick={() => setScannerOpen(false)}
-                    >
-                      صاوب سلعة بهاد الكود
-                    </Link>
-                  </Button>
-                </div>
-              </div>
+              <ScannerNotFoundCard
+                scanQuery={scanQuery}
+                onReset={handleReset}
+                onCloseScanner={() => setScannerOpen(false)}
+              />
             )}
 
-            {/* RECENT SCANS LIST */}
             {recentScans.length > 0 && (
-              <div className="space-y-2 pt-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5" /> اللي سكانيتي قبيلة
-                  </span>
-                  <span>{recentScans.length} ديال السلع</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {recentScans.map((prod) => (
-                    <button
-                      key={prod.id}
-                      type="button"
-                      onClick={() => handleQuickSelectRecent(prod)}
-                      className={`flex items-center gap-2.5 rounded-lg border p-2 text-left transition-colors ${
-                        matchedProduct?.id === prod.id
-                          ? "border-blue-500 bg-blue-50/50"
-                          : "border-slate-200 bg-slate-50/50 hover:bg-slate-100/70"
-                      }`}
-                    >
-                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded border border-slate-200 bg-white">
-                        <Image
-                          src={prod.images[0] || "/images/products/placeholder.svg"}
-                          alt={prod.name}
-                          fill
-                          className="object-contain p-0.5"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium text-slate-900">
-                          {prod.name}
-                        </p>
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                          <span className="font-mono">{prod.sku}</span>
-                          <span>•</span>
-                          <span className="font-semibold text-slate-700">
-                            باقي: {prod.quantity}
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <ScannerRecentScans
+                recentScans={recentScans}
+                matchedProductId={matchedProduct?.id}
+                onSelect={handleQuickSelectRecent}
+              />
             )}
           </div>
 
           {/* Footer */}
           <div className="bg-slate-50 border-t border-slate-200 p-3.5 flex items-center justify-between text-xs text-slate-500">
-            <span>نصيحة: دوس Entrée، ولا سكاني نيشان بالدوشيت USB.</span>
+            <span>
+              {t(
+                "Astuce : appuyez sur 'Entrée' ou scannez directement au lecteur USB.",
+                "نصيحة: دوس Entrée، ولا سكاني نيشان بالدوشيت USB."
+              )}
+            </span>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => handleOpenChange(false)}
             >
-              سدّ
+              {t("Fermer", "سدّ")}
             </Button>
           </div>
         </DialogContent>

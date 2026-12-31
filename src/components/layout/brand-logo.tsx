@@ -42,7 +42,7 @@ export function BrandLogo({
       alt="Ben Alla Info"
       width={width}
       height={height}
-      className="object-contain"
+      className="h-auto max-w-full object-contain"
       priority={priority}
     />
   );

@@ -8,11 +8,8 @@ import {
   Search,
   RotateCcw,
   Kanban,
-  ArrowRightLeft,
-  Phone,
-  AlertTriangle,
-  Truck,
 } from "lucide-react";
+import { toast } from "sonner";
 import { PageContainer } from "@/components/layout/page-container";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,161 +20,81 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useRepairsStore } from "@/stores/repairs-store";
-import { formatCurrency } from "@/lib/formatters";
-import { REPAIR_STATUS_CONFIG, type RepairRecord } from "@/types/repairs";
+import { type RepairRecord, type RepairStatus } from "@/types/repairs";
 import {
   STATUS_PRESENTATION,
   BOARD_STATUSES,
-  DEVICE_ICON,
   getDeadlineInfo,
+  getStatusLabel,
+  getStatusNextAction,
+  getPriorityLabel,
   todayISO,
 } from "@/lib/repair-display";
+import { useLocale } from "@/lib/i18n";
 import { ChangeStatusDialog } from "./change-status-dialog";
 import { DeliverRepairDialog } from "./deliver-repair-dialog";
-import { cn } from "@/lib/utils";
-
-/* ------------------------------------------------------------------ */
-/*  A card on the board — compact, but every word readable.           */
-/* ------------------------------------------------------------------ */
-
-function BoardCard({
-  repair,
-  today,
-  onChangeStatus,
-  onDeliver,
-}: {
-  repair: RepairRecord;
-  today: string;
-  onChangeStatus: (r: RepairRecord) => void;
-  onDeliver: (r: RepairRecord) => void;
-}) {
-  const presentation = STATUS_PRESENTATION[repair.status];
-  const DeviceIcon = DEVICE_ICON[repair.device.type] ?? DEVICE_ICON.other;
-  const deadline = getDeadlineInfo(repair, today);
-  const isUrgent = repair.priority === "urgent";
-
-  return (
-    <article className="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-[#155DFC]/50 hover:shadow-md">
-      <span
-        aria-hidden="true"
-        className={cn("absolute inset-y-0 left-0 w-1", presentation.accentClass)}
-      />
-
-      <div className="space-y-2.5 p-3.5 pl-4">
-        {/* Ticket + flags */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Link
-            href={`/repairs/${repair.id}`}
-            className="font-mono text-sm font-bold text-[#155DFC] hover:underline"
-          >
-            {repair.repairNumber}
-          </Link>
-          {isUrgent && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold text-rose-700">
-              <AlertTriangle className="h-3 w-3" />
-              مستعجل
-            </span>
-          )}
-          {deadline.tone === "overdue" && (
-            <span className="rounded-md border border-rose-300 bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold text-rose-800">
-              فاتو الوقت
-            </span>
-          )}
-        </div>
-
-        {/* Device */}
-        <div className="flex items-start gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-            <DeviceIcon className="h-[18px] w-[18px]" />
-          </span>
-          <div className="min-w-0">
-            <Link
-              href={`/repairs/${repair.id}`}
-              className="block text-sm font-bold leading-snug text-[#111B35] hover:text-[#155DFC]"
-            >
-              {repair.device.brand} {repair.device.model}
-            </Link>
-            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-500">
-              {repair.issue.reportedIssue}
-            </p>
-          </div>
-        </div>
-
-        {/* Customer */}
-        <div className="space-y-0.5 border-t border-slate-100 pt-2.5">
-          <p className="truncate text-sm font-semibold text-slate-800">
-            {repair.customer.name}
-          </p>
-          <a
-            href={`tel:${repair.customer.phone.replace(/\s/g, "")}`}
-            className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#155DFC]"
-          >
-            <Phone className="h-3 w-3" />
-            {repair.customer.phone}
-          </a>
-        </div>
-
-        {/* Money + deadline */}
-        <div className="flex items-end justify-between gap-2 border-t border-slate-100 pt-2.5">
-          <span className={cn("text-xs", deadline.className)}>{deadline.label}</span>
-          <span
-            className={cn(
-              "shrink-0 text-sm font-bold tabular-nums",
-              repair.remainingBalance > 0 ? "text-rose-700" : "text-emerald-700"
-            )}
-          >
-            {repair.remainingBalance > 0
-              ? formatCurrency(repair.remainingBalance, { showDecimals: false })
-              : "خلّص"}
-          </span>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-1.5 pt-0.5">
-          {repair.status === "ready" ? (
-            <Button
-              type="button"
-              onClick={() => onDeliver(repair)}
-              className="h-9 flex-1 gap-1.5 rounded-lg bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700"
-            >
-              <Truck className="h-3.5 w-3.5" />
-              عطيه ليه
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onChangeStatus(repair)}
-              className="h-9 flex-1 gap-1.5 rounded-lg text-xs font-semibold"
-            >
-              <ArrowRightLeft className="h-3.5 w-3.5" />
-              المرحلة الجاية
-            </Button>
-          )}
-          <Button asChild variant="outline" className="h-9 rounded-lg px-2.5 text-xs font-semibold">
-            <Link href={`/repairs/${repair.id}`}>حلّو</Link>
-          </Button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/* ------------------------------------------------------------------ */
+import { KanbanBoardColumns } from "./kanban-board-columns";
 
 export function RepairsKanbanBoard() {
+  const { t, locale } = useLocale();
   const repairs = useRepairsStore((state) => state.repairs);
   const technicians = useRepairsStore((state) => state.technicians);
+  const changeStatus = useRepairsStore((state) => state.changeStatus);
+  const deleteRepair = useRepairsStore((state) => state.deleteRepair);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [techFilter, setTechFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
 
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<RepairStatus | null>(null);
+
   const [statusDialogRepair, setStatusDialogRepair] = useState<RepairRecord | null>(null);
   const [deliverDialogRepair, setDeliverDialogRepair] = useState<RepairRecord | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = useState<RepairRecord | null>(null);
 
   const [today] = useState(todayISO);
+
+  const handleCardDragStart = (e: React.DragEvent<HTMLElement>, repairId: string) => {
+    e.dataTransfer.setData("text/plain", repairId);
+    e.dataTransfer.effectAllowed = "move";
+    setDraggedId(repairId);
+  };
+
+  const handleCardDragEnd = () => {
+    setDraggedId(null);
+    setDragOverStatus(null);
+  };
+
+  const handleColumnDrop = (e: React.DragEvent<HTMLElement>, targetStatus: RepairStatus) => {
+    e.preventDefault();
+    const repairId = e.dataTransfer.getData("text/plain") || draggedId;
+    setDragOverStatus(null);
+    setDraggedId(null);
+    if (!repairId) return;
+
+    const repair = repairs.find((r) => r.id === repairId);
+    if (!repair || repair.status === targetStatus) return;
+
+    const result = changeStatus(repair.id, targetStatus, undefined, undefined, true);
+    if (result.success) {
+      const targetLabel = getStatusLabel(targetStatus, locale);
+      toast.success(`${repair.repairNumber} → ${targetLabel}`);
+    } else if (result.error) {
+      toast.error(result.error);
+    }
+  };
 
   const filteredRepairs = useMemo(() => {
     return repairs.filter((r) => {
@@ -207,21 +124,22 @@ export function RepairsKanbanBoard() {
       const items = filteredRepairs
         .filter((r) => r.status === status)
         .sort((a, b) => {
-          const aLate = getDeadlineInfo(a, today).tone === "overdue" ? 1 : 0;
-          const bLate = getDeadlineInfo(b, today).tone === "overdue" ? 1 : 0;
+          const aLate = getDeadlineInfo(a, today, locale).tone === "overdue" ? 1 : 0;
+          const bLate = getDeadlineInfo(b, today, locale).tone === "overdue" ? 1 : 0;
           if (aLate !== bLate) return bLate - aLate;
           return a.receptionDate.localeCompare(b.receptionDate);
         });
 
       return {
         status,
-        label: REPAIR_STATUS_CONFIG[status].label,
+        label: getStatusLabel(status, locale),
+        nextAction: getStatusNextAction(status, locale),
         presentation: STATUS_PRESENTATION[status],
         items,
-        lateCount: items.filter((r) => getDeadlineInfo(r, today).tone === "overdue").length,
+        lateCount: items.filter((r) => getDeadlineInfo(r, today, locale).tone === "overdue").length,
       };
     });
-  }, [filteredRepairs, today]);
+  }, [filteredRepairs, today, locale]);
 
   const hasActiveFilters =
     Boolean(searchQuery) || techFilter !== "all" || priorityFilter !== "all";
@@ -229,16 +147,19 @@ export function RepairsKanbanBoard() {
   const totalOnBoard = columns.reduce((sum, c) => sum + c.items.length, 0);
 
   return (
-    <PageContainer dir="rtl" className="max-w-[1700px] space-y-5">
+    <PageContainer className="max-w-[1700px] space-y-5">
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#111B35] sm:text-3xl">
             <Kanban className="h-7 w-7 text-[#155DFC]" />
-            لوحة لاتولي
+            {t("Tableau de l'atelier", "لوحة لاتولي")}
           </h1>
           <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
-            كل جهاز فين واصل، من اللي دخل للمحل حتى يهزّو الكليان. كل عمود هو مرحلة.
+            {t(
+              "Où en est chaque appareil, de son dépôt jusqu'à sa remise au client.",
+              "كل جهاز فين واصل، من اللي دخل للمحل حتى يهزّو الكليان. كل عمود هو مرحلة."
+            )}
           </p>
         </div>
 
@@ -248,9 +169,9 @@ export function RepairsKanbanBoard() {
             variant="outline"
             className="h-12 gap-2 rounded-xl text-sm font-semibold"
           >
-            <Link href="/repairs">
+            <Link href="/repairs/list">
               <TableIcon className="h-5 w-5" />
-              وريهم ف ليستة
+              {t("Vue liste", "وريهم ف ليستة")}
             </Link>
           </Button>
           <Button
@@ -259,7 +180,7 @@ export function RepairsKanbanBoard() {
           >
             <Link href="/repairs/new">
               <Plus className="h-5 w-5" />
-              دوسي جديد
+              {t("Nouveau dossier", "دوسي جديد")}
             </Link>
           </Button>
         </div>
@@ -273,7 +194,10 @@ export function RepairsKanbanBoard() {
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="قلّب بسمية الكليان، رقم الدوسي ولا الجهاز…"
+              placeholder={t(
+                "Nom du client, N° de dossier, appareil…",
+                "قلّب بسمية الكليان، رقم الدوسي ولا الجهاز…"
+              )}
               className="h-12 rounded-xl border-slate-200 ps-11 text-base"
             />
           </div>
@@ -281,13 +205,15 @@ export function RepairsKanbanBoard() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-auto">
             <Select value={techFilter} onValueChange={setTechFilter}>
               <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-52">
-                <SelectValue placeholder="شكون كيصاوبو" />
+                <SelectValue placeholder={t("Réparateur", "شكون كيصاوبو")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">كاملين</SelectItem>
-                {technicians.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {t}
+                <SelectItem value="all">
+                  {t("Tous les réparateurs", "كاملين")}
+                </SelectItem>
+                {technicians.map((tech) => (
+                  <SelectItem key={tech} value={tech}>
+                    {tech}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -295,13 +221,13 @@ export function RepairsKanbanBoard() {
 
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
               <SelectTrigger className="h-12 rounded-xl border-slate-200 text-sm lg:w-44">
-                <SelectValue placeholder="مستعجل ولا لا" />
+                <SelectValue placeholder={t("Priorité", "مستعجل ولا لا")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">كلشي</SelectItem>
-                <SelectItem value="urgent">مستعجل</SelectItem>
-                <SelectItem value="normal">عادي</SelectItem>
-                <SelectItem value="low">ما مستعجلش</SelectItem>
+                <SelectItem value="all">{t("Toutes priorités", "كلشي")}</SelectItem>
+                <SelectItem value="urgent">{getPriorityLabel("urgent", locale)}</SelectItem>
+                <SelectItem value="normal">{getPriorityLabel("normal", locale)}</SelectItem>
+                <SelectItem value="low">{getPriorityLabel("low", locale)}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -318,140 +244,35 @@ export function RepairsKanbanBoard() {
               className="h-12 shrink-0 gap-2 rounded-xl text-sm text-slate-600 hover:text-slate-900"
             >
               <RotateCcw className="h-4 w-4" />
-              رجّع كلشي
+              {t("Réinitialiser", "رجّع كلشي")}
             </Button>
           )}
         </div>
 
         <p className="mt-3 text-sm text-slate-500">
-          <span className="font-semibold text-slate-700">{totalOnBoard}</span> ديال الأجهزة ف
-          لاتولي
+          <span className="font-semibold text-slate-700">{totalOnBoard}</span>{" "}
+          {t(
+            `appareil${totalOnBoard > 1 ? "s" : ""} dans l'atelier`,
+            "ديال الأجهزة ف لاتولي"
+          )}
         </p>
       </div>
 
-      {/*
-        Below xl the board stacks into sections: 6 columns side by side on a
-        phone means reading nothing. From xl it is a real board that scrolls
-        sideways.
-      */}
-      <div className="space-y-4 xl:hidden">
-        {columns.map((column) => {
-          const Icon = column.presentation.icon;
-          if (column.items.length === 0) return null;
-
-          return (
-            <section
-              key={column.status}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-            >
-              <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50/80 p-4">
-                <span
-                  className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1",
-                    column.presentation.iconClass
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-bold text-[#111B35]">{column.label}</h2>
-                  <p className="text-sm text-slate-500">
-                    {column.presentation.nextAction}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-lg bg-slate-200 px-2.5 py-1 text-sm font-bold tabular-nums text-slate-800">
-                  {column.items.length}
-                </span>
-              </div>
-
-              <div className="space-y-3 p-3">
-                {column.items.map((repair) => (
-                  <BoardCard
-                    key={repair.id}
-                    repair={repair}
-                    today={today}
-                    onChangeStatus={setStatusDialogRepair}
-                    onDeliver={setDeliverDialogRepair}
-                  />
-                ))}
-              </div>
-            </section>
-          );
-        })}
-
-        {totalOnBoard === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
-            <p className="text-lg font-semibold text-slate-700">
-              ما كاين حتى جهاز ف لاتولي
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* The real board */}
-      <div className="hidden xl:block">
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {columns.map((column) => {
-            const Icon = column.presentation.icon;
-
-            return (
-              <div
-                key={column.status}
-                className="flex max-h-[calc(100vh-19rem)] min-h-80 w-[290px] shrink-0 flex-col rounded-2xl border border-slate-200 bg-slate-50/70"
-              >
-                {/* Column header — stays put while the column scrolls */}
-                <div className="shrink-0 rounded-t-2xl border-b border-slate-200 bg-white p-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1",
-                        column.presentation.iconClass
-                      )}
-                    >
-                      <Icon className="h-[18px] w-[18px]" />
-                    </span>
-                    <h2 className="min-w-0 flex-1 truncate text-sm font-bold text-[#111B35]">
-                      {column.label}
-                    </h2>
-                    <span className="shrink-0 rounded-lg bg-slate-200 px-2 py-0.5 text-sm font-bold tabular-nums text-slate-800">
-                      {column.items.length}
-                    </span>
-                  </div>
-
-                  <p className="mt-1.5 truncate text-xs text-slate-500">
-                    {column.presentation.nextAction}
-                  </p>
-
-                  {column.lateCount > 0 && (
-                    <p className="mt-1.5 inline-block rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">
-                      {column.lateCount} فاتهم الوقت
-                    </p>
-                  )}
-                </div>
-
-                {/* Cards — each column scrolls on its own */}
-                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-                  {column.items.length === 0 ? (
-                    <p className="py-10 text-center text-sm text-slate-400">
-                      ما كاين والو هنا
-                    </p>
-                  ) : (
-                    column.items.map((repair) => (
-                      <BoardCard
-                        key={repair.id}
-                        repair={repair}
-                        today={today}
-                        onChangeStatus={setStatusDialogRepair}
-                        onDeliver={setDeliverDialogRepair}
-                      />
-                    ))
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <KanbanBoardColumns
+        columns={columns}
+        today={today}
+        draggedId={draggedId}
+        dragOverStatus={dragOverStatus}
+        totalOnBoard={totalOnBoard}
+        onDragOverColumn={setDragOverStatus}
+        onDragLeaveColumn={() => setDragOverStatus(null)}
+        onDropColumn={handleColumnDrop}
+        onCardDragStart={handleCardDragStart}
+        onCardDragEnd={handleCardDragEnd}
+        onChangeStatus={setStatusDialogRepair}
+        onDeliver={setDeliverDialogRepair}
+        onDelete={setDeleteCandidate}
+      />
 
       <ChangeStatusDialog
         repair={statusDialogRepair}
@@ -471,6 +292,51 @@ export function RepairsKanbanBoard() {
           if (!open) setDeliverDialogRepair(null);
         }}
       />
+
+      <AlertDialog
+        open={deleteCandidate !== null}
+        onOpenChange={(open) => !open && setDeleteCandidate(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t(
+                `Supprimer la réparation ${deleteCandidate?.repairNumber} ?`,
+                `واش نمسحو الدوسي ${deleteCandidate?.repairNumber}؟`
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t(
+                "Ce dossier SAV sera retiré définitivement du tableau.",
+                "هاد الدوسي ديال الريباراسيون غادي يتمسح نهائيا."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Annuler", "لغي")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!deleteCandidate) return;
+                const res = deleteRepair(deleteCandidate.id);
+                if (res.success) {
+                  toast.success(
+                    t(
+                      `Dossier ${deleteCandidate.repairNumber} supprimé.`,
+                      `الدوسي ${deleteCandidate.repairNumber} تمسح.`
+                    )
+                  );
+                } else {
+                  toast.error(res.error ?? t("Suppression impossible.", "ما قدرناش نمسحو الدوسي."));
+                }
+                setDeleteCandidate(null);
+              }}
+              className="bg-rose-600 hover:bg-rose-700"
+            >
+              {t("Supprimer", "مسح")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageContainer>
   );
 }

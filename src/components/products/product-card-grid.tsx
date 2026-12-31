@@ -22,14 +22,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { formatCurrency } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getStockLevel } from "@/lib/stock-display";
 import type { Product } from "@/types/product";
+import { thumbOf } from "@/lib/data/product-images";
 
 interface ProductCardGridProps {
   products: Product[];
   selectedIds: string[];
   onToggleSelect: (id: string) => void;
+  onView?: (product: Product) => void;
   onPrintLabel: (product: Product) => void;
   onDuplicate: (product: Product) => void;
   onDelete: (product: Product) => void;
@@ -48,19 +51,21 @@ export function ProductCardGrid({
   products,
   selectedIds,
   onToggleSelect,
+  onView,
   onPrintLabel,
   onDuplicate,
   onDelete,
 }: ProductCardGridProps) {
+  const { t } = useLocale();
   if (products.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-[#1A2E54] dark:bg-[#0B1528]">
         <PackageX className="mx-auto h-9 w-9 text-slate-300" />
         <p className="mt-3 text-base font-semibold text-slate-700 dark:text-slate-200">
-          ما لقينا حتى سلعة
+          {t("Aucun produit ne correspond", "ما لقينا حتى سلعة")}
         </p>
         <p className="mt-1 text-sm text-slate-500">
-          بدّل اللي كتقلّب عليه، ولا مسح الفيلتر.
+          {t("Changez la recherche ou les filtres.", "بدّل اللي كتقلّب عليه، ولا مسح الفيلتر.")}
         </p>
       </div>
     );
@@ -74,6 +79,7 @@ export function ProductCardGrid({
           product={product}
           selected={selectedIds.includes(product.id)}
           onToggleSelect={onToggleSelect}
+          onView={onView}
           onPrintLabel={onPrintLabel}
           onDuplicate={onDuplicate}
           onDelete={onDelete}
@@ -87,6 +93,7 @@ function ProductCard({
   product,
   selected,
   onToggleSelect,
+  onView,
   onPrintLabel,
   onDuplicate,
   onDelete,
@@ -94,10 +101,12 @@ function ProductCard({
   product: Product;
   selected: boolean;
   onToggleSelect: (id: string) => void;
+  onView?: (product: Product) => void;
   onPrintLabel: (product: Product) => void;
   onDuplicate: (product: Product) => void;
   onDelete: (product: Product) => void;
 }) {
+  const { t } = useLocale();
   const level = getStockLevel(product);
   const hasPromo =
     typeof product.promotionalPrice === "number" &&
@@ -110,8 +119,10 @@ function ProductCard({
 
   return (
     <div
+      onClick={() => onView?.(product)}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition-shadow hover:shadow-md dark:bg-[#0B1528]",
+        "group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition-all hover:shadow-md dark:bg-[#0B1528]",
+        onView && "cursor-pointer hover:border-[#155DFC]/50",
         selected
           ? "border-[#155DFC] ring-1 ring-[#155DFC]"
           : "border-[#E8EEF5] dark:border-[#1A2E54]"
@@ -121,30 +132,33 @@ function ProductCard({
       <div className="relative aspect-4/3 w-full overflow-hidden bg-slate-50 dark:bg-slate-900/40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={product.images[product.mainImageIndex] || product.images[0] || "/images/products/placeholder.svg"}
+          src={thumbOf(product.images[product.mainImageIndex] || product.images[0] || "") || "/images/products/placeholder.svg"}
           alt={product.name}
           className="h-full w-full object-contain p-3"
           loading="lazy"
         />
 
-        <div className="absolute left-2.5 top-2.5">
+        <div
+          className="absolute left-2.5 top-2.5"
+          onClick={(e) => e.stopPropagation()}
+        >
           <Checkbox
             checked={selected}
             onCheckedChange={() => onToggleSelect(product.id)}
-            aria-label={`ختار ${product.name}`}
+            aria-label={t(`Sélectionner ${product.name}`, `ختار ${product.name}`)}
             className="border-slate-300 bg-white shadow-xs data-[state=checked]:border-[#155DFC] data-[state=checked]:bg-[#155DFC]"
           />
         </div>
 
         {hasPromo && (
           <span className="absolute right-2.5 top-2.5 rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-bold text-white shadow-xs">
-            بروومو
+            {t("Promo", "بروومو")}
           </span>
         )}
 
         {product.status !== "active" && (
           <span className="absolute bottom-2.5 left-2.5 rounded-lg bg-slate-800/85 px-2 py-0.5 text-xs font-semibold text-white">
-            محبوسة
+            {t("Inactif", "محبوسة")}
           </span>
         )}
       </div>
@@ -160,13 +174,27 @@ function ProductCard({
           </span>
         </div>
 
-        <Link
-          href={`/products/${product.id}`}
-          className="mt-2 line-clamp-2 text-base font-bold leading-snug text-[#111B35] hover:text-[#155DFC] hover:underline dark:text-slate-100"
-          title={product.name}
-        >
-          {product.name}
-        </Link>
+        {onView ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onView(product);
+            }}
+            className="mt-2 line-clamp-2 text-left text-base font-bold leading-snug text-[#111B35] hover:text-[#155DFC] hover:underline dark:text-slate-100"
+            title={product.name}
+          >
+            {product.name}
+          </button>
+        ) : (
+          <Link
+            href={`/products/${product.id}`}
+            className="mt-2 line-clamp-2 text-base font-bold leading-snug text-[#111B35] hover:text-[#155DFC] hover:underline dark:text-slate-100"
+            title={product.name}
+          >
+            {product.name}
+          </Link>
+        )}
 
         <p className="mt-1 flex items-center gap-1.5 font-mono text-xs text-slate-500">
           <Barcode className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -187,7 +215,7 @@ function ProductCard({
           </div>
 
           <div className="shrink-0 text-right">
-            <p className="text-xs text-slate-500">شريتيها ب</p>
+            <p className="text-xs text-slate-500">{t("Achat", "شريتيها ب")}</p>
             <p className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-300">
               {formatCurrency(product.purchasePrice, { showDecimals: false })}
             </p>
@@ -203,11 +231,11 @@ function ProductCard({
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", level.dotClass)} />
-            باقي {product.quantity}
+            {t(`${product.quantity} en stock`, `باقي ${product.quantity}`)}
           </span>
 
           <span className="text-xs text-slate-500">
-            الربح{" "}
+            {t("Marge", "الربح")}{" "}
             <strong
               className={cn(
                 "tabular-nums",
@@ -225,24 +253,39 @@ function ProductCard({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-2 border-t border-slate-100 p-3 dark:border-slate-800">
-        <Button
-          asChild
-          variant="outline"
-          className="h-10 flex-1 gap-1.5 rounded-xl text-sm font-semibold"
-        >
-          <Link href={`/products/${product.id}`}>
+      <div
+        className="flex items-center gap-2 border-t border-slate-100 p-3 dark:border-slate-800"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {onView ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onView(product)}
+            className="h-10 flex-1 gap-1.5 rounded-xl text-sm font-semibold"
+          >
             <Eye className="h-4 w-4" />
-            حلّها
-          </Link>
-        </Button>
+            {t("Ouvrir", "حلّها")}
+          </Button>
+        ) : (
+          <Button
+            asChild
+            variant="outline"
+            className="h-10 flex-1 gap-1.5 rounded-xl text-sm font-semibold"
+          >
+            <Link href={`/products/${product.id}`}>
+              <Eye className="h-4 w-4" />
+              {t("Ouvrir", "حلّها")}
+            </Link>
+          </Button>
+        )}
 
         <Button
           asChild
           variant="outline"
           size="icon"
           className="h-10 w-10 shrink-0 rounded-xl"
-          aria-label={`بدّل ف ${product.name}`}
+          aria-label={t(`Modifier ${product.name}`, `بدّل ف ${product.name}`)}
         >
           <Link href={`/products/${product.id}/edit`}>
             <Edit2 className="h-4 w-4 text-slate-600" />
@@ -255,7 +298,7 @@ function ProductCard({
               variant="outline"
               size="icon"
               className="h-10 w-10 shrink-0 rounded-xl"
-              aria-label={`خدمات أخرى ف ${product.name}`}
+              aria-label={t(`Autres actions pour ${product.name}`, `خدمات أخرى ف ${product.name}`)}
             >
               <MoreVertical className="h-4 w-4 text-slate-600" />
             </Button>
@@ -263,11 +306,11 @@ function ProductCard({
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onPrintLabel(product)}>
               <Printer className="mr-2 h-4 w-4" />
-              طبع ليتيكيت
+              {t("Imprimer l'étiquette", "طبع ليتيكيت")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onDuplicate(product)}>
               <Copy className="mr-2 h-4 w-4" />
-              دير نسخة منها
+              {t("Dupliquer", "دير نسخة منها")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -275,7 +318,7 @@ function ProductCard({
               className="text-rose-600 focus:text-rose-600"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              مسحها
+              {t("Supprimer", "مسحها")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

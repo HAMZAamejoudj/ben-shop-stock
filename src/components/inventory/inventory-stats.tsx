@@ -5,9 +5,11 @@ import { Boxes, Coins, AlertTriangle, PackageX, ArrowRight } from "lucide-react"
 import { useProductsStore } from "@/stores/products-store";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { getStockLevel } from "@/lib/stock-display";
+import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function InventoryStats() {
+  const { t, locale } = useLocale();
   const products = useProductsStore((state) => state.products);
 
   const totalUnits = products.reduce((sum, p) => sum + (p.quantity || 0), 0);
@@ -19,7 +21,7 @@ export function InventoryStats() {
   let toReorder = 0;
   let outOfStock = 0;
   for (const p of products) {
-    const level = getStockLevel(p).id;
+    const level = getStockLevel(p, locale).id;
     if (level === "out") outOfStock += 1;
     else if (level === "low" || level === "critical") toReorder += 1;
   }
@@ -27,29 +29,35 @@ export function InventoryStats() {
   const cards = [
     {
       id: "units",
-      title: "سلعة ف المحل",
+      title: t("Articles en magasin", "سلعة ف المحل"),
       value: formatNumber(totalUnits),
-      unit: "وحدة",
-      hint: `${products.length} ديال السلع المختلفة`,
+      unit: t("unités", "وحدة"),
+      hint: t(
+        `${products.length} références différentes`,
+        `${products.length} ديال السلع المختلفة`
+      ),
       icon: Boxes,
       tone: "neutral" as const,
       wide: false,
     },
     {
       id: "value",
-      title: "فلوسك ف الستوك",
+      title: t("Valeur de votre stock", "فلوسك ف الستوك"),
       value: formatCurrency(totalValueHT, { showDecimals: false }),
-      hint: "شحال خسّرتي على السلعة اللي عندك",
+      hint: t(
+        "Ce que la marchandise vous a coûté",
+        "شحال خسّرتي على السلعة اللي عندك"
+      ),
       icon: Coins,
       tone: "neutral" as const,
       wide: true,
     },
     {
       id: "reorder",
-      title: "خاصك تكومندي",
+      title: t("À recommander bientôt", "خاصك تكومندي"),
       value: formatNumber(toReorder),
-      unit: "سلعة",
-      hint: "قريبة تسالي من الرايون",
+      unit: t(toReorder > 1 ? "articles" : "article", "سلعة"),
+      hint: t("Il n'en reste presque plus", "قريبة تسالي من الرايون"),
       icon: AlertTriangle,
       tone: toReorder > 0 ? ("warn" as const) : ("neutral" as const),
       wide: false,
@@ -57,10 +65,10 @@ export function InventoryStats() {
     },
     {
       id: "out",
-      title: "سالاو",
+      title: t("Épuisés", "سالاو"),
       value: formatNumber(outOfStock),
-      unit: "سلعة",
-      hint: "ما بقا منهم والو ف المحل",
+      unit: t(outOfStock > 1 ? "articles" : "article", "سلعة"),
+      hint: t("Plus rien en rayon", "ما بقا منهم والو ف المحل"),
       icon: PackageX,
       tone: outOfStock > 0 ? ("danger" as const) : ("neutral" as const),
       wide: false,

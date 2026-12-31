@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAVIGATION_ITEMS } from "@/lib/navigation";
+import { useLocale } from "@/lib/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -21,6 +22,7 @@ export function SidebarNavigation({
   onItemClick,
 }: SidebarNavigationProps) {
   const pathname = usePathname();
+  const { isDarija } = useLocale();
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -30,6 +32,9 @@ export function SidebarNavigation({
             ? pathname === item.href
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
+          const label = isDarija && item.titleDarija ? item.titleDarija : item.title;
+          const badgeText =
+            isDarija && item.badgeDarija !== undefined ? item.badgeDarija : item.badge;
 
           const linkContent = (
             <Link
@@ -51,10 +56,10 @@ export function SidebarNavigation({
               />
 
               {!collapsed && (
-                <span className="truncate flex-1 text-left">{item.title}</span>
+                <span className="truncate flex-1 text-left">{label}</span>
               )}
 
-              {!collapsed && item.badge && (
+              {!collapsed && badgeText && (
                 <span
                   className={cn(
                     "ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0",
@@ -65,7 +70,7 @@ export function SidebarNavigation({
                       : "bg-[#155DFC]/20 text-blue-300 border border-blue-400/20"
                   )}
                 >
-                  {item.badge}
+                  {badgeText}
                 </span>
               )}
             </Link>
@@ -76,10 +81,10 @@ export function SidebarNavigation({
               <Tooltip key={item.id}>
                 <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
                 <TooltipContent side="right" className="flex items-center gap-2">
-                  <span>{item.title}</span>
-                  {item.badge && (
+                  <span>{label}</span>
+                  {badgeText && (
                     <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/20">
-                      {item.badge}
+                      {badgeText}
                     </span>
                   )}
                 </TooltipContent>

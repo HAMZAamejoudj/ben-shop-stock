@@ -6,41 +6,43 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRepairsStore } from "@/stores/repairs-store";
 import { toast } from "sonner";
-import { REPAIR_STATUS_CONFIG } from "@/types/repairs";
+import { getStatusLabel, getDeviceTypeLabel } from "@/lib/repair-display";
+import { useLocale } from "@/lib/i18n";
 
 export function RepairsHeader() {
+  const { t, locale } = useLocale();
   const repairs = useRepairsStore((state) => state.repairs);
 
   const handleExportCSV = () => {
     if (repairs.length === 0) {
-      toast.error("ما كاين حتى ريباراسيون باش تحمّل.");
+      toast.error(t("Aucune réparation à exporter.", "ما كاين حتى ريباراسيون باش تحمّل."));
       return;
     }
 
     const headers = [
-      "رقم الريباراسيون",
-      "الكليان",
-      "التيليفون",
-      "الجهاز",
-      "الماركة",
-      "الموديل",
-      "رقم السيري / IMEI",
-      "شنو المشكل",
-      "إمتا وصل",
-      "إمتا وعدتيه",
-      "الريباراتور",
-      "فين واصل",
-      "مستعجل ولا لا",
-      "الثمن كامل (DH)",
-      "خلّص (DH)",
-      "باقي عليه (DH)",
+      t("N° Réparation", "رقم الريباراسيون"),
+      t("Client", "الكليان"),
+      t("Téléphone", "التيليفون"),
+      t("Appareil", "الجهاز"),
+      t("Marque", "الماركة"),
+      t("Modèle", "الموديل"),
+      t("N° Série / IMEI", "رقم السيري / IMEI"),
+      t("Panne déclarée", "شنو المشكل"),
+      t("Date de dépôt", "إمتا وصل"),
+      t("Date livraison prévue", "إمتا وعدتيه"),
+      t("Technicien", "الريباراتور"),
+      t("Statut", "فين واصل"),
+      t("Priorité", "مستعجل ولا لا"),
+      t("Total Devis TTC (DH)", "الثمن كامل (DH)"),
+      t("Acompte payé (DH)", "خلّص (DH)"),
+      t("Reste dû (DH)", "باقي عليه (DH)"),
     ];
 
     const rows = repairs.map((r) => [
       r.repairNumber,
       `"${r.customer.name.replace(/"/g, '""')}"`,
       r.customer.phone,
-      r.device.typeLabel,
+      getDeviceTypeLabel(r.device.type, locale),
       r.device.brand,
       `"${r.device.model.replace(/"/g, '""')}"`,
       r.device.serialNumber || r.device.imei || "-",
@@ -48,7 +50,7 @@ export function RepairsHeader() {
       r.receptionDate,
       r.estimatedDeliveryDate || "-",
       `"${r.technician}"`,
-      `"${REPAIR_STATUS_CONFIG[r.status].label}"`,
+      `"${getStatusLabel(r.status, locale)}"`,
       r.priority,
       r.currentQuote.totalTTC.toFixed(2),
       r.totalPaid.toFixed(2),
@@ -70,7 +72,12 @@ export function RepairsHeader() {
     link.click();
     document.body.removeChild(link);
 
-    toast.success(`${repairs.length} ديال الدوسيات تحمّلو ف فايل Excel.`);
+    toast.success(
+      t(
+        `${repairs.length} dossier(s) de réparation exporté(s) en CSV.`,
+        `${repairs.length} ديال الدوسيات تحمّلو ف فايل Excel.`
+      )
+    );
   };
 
   return (
@@ -81,18 +88,21 @@ export function RepairsHeader() {
             <Wrench className="h-5 w-5" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            الريباراسيون
+            {t("Gestion des réparations", "الريباراسيون")}
           </h1>
           <Badge
             variant="outline"
             className="border-blue-200 bg-blue-50/50 text-blue-700 text-xs py-0.5 gap-1 font-semibold"
           >
             <ShieldAlert className="h-3 w-3 text-blue-500" />
-            نسخة تجريبية
+            {t("Mode démo", "نسخة تجريبية")}
           </Badge>
         </div>
         <p className="text-sm text-slate-500 mt-1">
-          كل جهاز خلّاه عندك شي كليان: شوف فين واصل، شحال غادي يكلّف، وإمتا غادي يهزّو.
+          {t(
+            "Gérez les appareils déposés, les diagnostics, les interventions et les livraisons.",
+            "كل جهاز خلّاه عندك شي كليان: شوف فين واصل، شحال غادي يكلّف، وإمتا غادي يهزّو."
+          )}
         </p>
       </div>
 
@@ -103,7 +113,7 @@ export function RepairsHeader() {
           className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium h-9 gap-1.5 shadow-2xs"
         >
           <Download className="h-3.5 w-3.5 text-slate-500" />
-          حمّل الليستة
+          {t("Exporter CSV", "حمّل الليستة")}
         </Button>
 
         <Button
@@ -111,9 +121,9 @@ export function RepairsHeader() {
           variant="outline"
           className="border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium h-9 gap-1.5 shadow-2xs"
         >
-          <Link href="/repairs/board">
+          <Link href="/repairs">
             <Kanban className="h-3.5 w-3.5 text-indigo-600" />
-            وريهم ف لوحة
+            {t("Vue Kanban", "وريهم ف لوحة")}
           </Link>
         </Button>
 
@@ -123,7 +133,7 @@ export function RepairsHeader() {
         >
           <Link href="/repairs/new">
             <Plus className="h-4 w-4" />
-            دوسي جديد
+            {t("Nouvelle réparation", "دوسي جديد")}
           </Link>
         </Button>
       </div>

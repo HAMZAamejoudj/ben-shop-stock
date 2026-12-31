@@ -1,82 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  MinusCircle,
-  Tag,
-  MapPin,
-  FileText,
-  Loader2,
-  ArrowLeft,
-  ShieldAlert,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
 import { InventoryNav } from "@/components/inventory/inventory-nav";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  OutputProductSelector,
+  OutputDetailsSection,
+} from "@/components/inventory/output-form-sections";
+import {
+  OutputSummarySidebar,
+  OutputConfirmDialog,
+} from "@/components/inventory/output-summary-sidebar";
 import { useProductsStore } from "@/stores/products-store";
 import { useInventoryStore } from "@/stores/inventory-store";
-import { formatCurrency } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
 import { toast } from "sonner";
-import { EXIT_REASON_LABEL, type ExitReason } from "@/types/inventory";
-
-const EXIT_REASONS: { value: ExitReason; label: string; desc: string }[] = [
-  {
-    value: "Produit endommagé",
-    label: "سلعة تهرسات",
-    desc: "تهرسات، ولا خسرات، ولا لقيتيها خايبة ف الرايون",
-  },
-  {
-    value: "Usage interne magasin",
-    label: "استعملناها ف المحل",
-    desc: "خديتيها للمحل راسو: الكيس، البيرو، ولا الخدمة",
-  },
-  {
-    value: "Transfert / retrait manuel",
-    label: "مشات لمحل آخر",
-    desc: "صيفطيتيها لمحل آخر ولا للديبو",
-  },
-  {
-    value: "Perte / vol",
-    label: "ضاعت ولا تسرقات",
-    desc: "ملي حسبتي لقيتيها ناقصة وما عرفتيش فين مشات",
-  },
-  {
-    value: "Retour fournisseur",
-    label: "رجعناها للفورنيسور",
-    desc: "رجعتيها للفورنيسور باش يبدلها ولا يرجع ليك الفلوس",
-  },
-  {
-    value: "Autre",
-    label: "سبب آخر",
-    desc: "شي سبب آخر — خاصك تشرحو",
-  },
-];
+import type { ExitReason } from "@/types/inventory";
 
 export default function NewStockOutputPage() {
+  const { t } = useLocale();
   const router = useRouter();
   const products = useProductsStore((state) => state.products);
   const recordManualExit = useInventoryStore((state) => state.recordManualExit);
@@ -88,7 +35,7 @@ export default function NewStockOutputPage() {
   const [quantity, setQuantity] = useState<number>(1);
   const [reason, setReason] = useState<ExitReason>("Transfert / retrait manuel");
   const [reference, setReference] = useState(() => "SRT-2025-0042");
-  const [location, setLocation] = useState("المحل الكبير");
+  const [location, setLocation] = useState(t("Magasin Principal", "المحل الكبير"));
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -107,12 +54,14 @@ export default function NewStockOutputPage() {
     e.preventDefault();
 
     if (!selectedProduct) {
-      toast.error("ختار شي سلعة.");
+      toast.error(t("Veuillez sélectionner un article.", "ختار شي سلعة."));
       return;
     }
 
     if (isInvalidQuantity) {
-      toast.error("الكمية خاصها تكون كثر من صفر.");
+      toast.error(
+        t("La quantité sortie doit être supérieure à zéro.", "الكمية خاصها تكون كثر من صفر.")
+      );
       return;
     }
 
@@ -151,7 +100,12 @@ export default function NewStockOutputPage() {
     if (result.success) {
       toast.success(
         `Sortie de -${numQuantity} unité(s) validée pour ${selectedProduct.name}. Nouveau stock: ${remainingStock}.`,
-        { description: "تسجلات ف كلشي اللي وقع." }
+        {
+          description: t(
+            "Mouvement enregistré dans le journal d'audit.",
+            "تسجلات ف كلشي اللي وقع."
+          ),
+        }
       );
       router.push("/inventory");
     } else {
@@ -163,7 +117,7 @@ export default function NewStockOutputPage() {
     <div>
       <InventoryNav />
 
-      <PageContainer dir="rtl" className="space-y-6 pt-6">
+      <PageContainer className="space-y-6 pt-6">
         {/* Breadcrumb & Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -175,14 +129,17 @@ export default function NewStockOutputPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                  سلعة خارجة
+                  {t("Sortie manuelle de stock", "سلعة خارجة")}
                 </h1>
                 <Badge className="bg-rose-100 text-rose-800 border-rose-200">
-                  تحييد من الستوك
+                  {t("Déstockage / Transfert", "تحييد من الستوك")}
                 </Badge>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                حيّد سلعة من الستوك. خاصك تقول علاش، والتطبيق ما يخليكش تحيّد كثر من اللي عندك.
+                {t(
+                  "Retirez des marchandises du stock magasin avec justification obligatoire et contrôle de disponibilité.",
+                  "حيّد سلعة من الستوك. خاصك تقول علاش، والتطبيق ما يخليكش تحيّد كثر من اللي عندك."
+                )}
               </p>
             </div>
           </div>
@@ -190,337 +147,60 @@ export default function NewStockOutputPage() {
 
         {/* 2-Column Responsive Layout */}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Area: Section A & B (2 cols) */}
           <div className="lg:col-span-2 space-y-6">
-            {/* SECTION A: Choix du produit */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <Tag className="h-4 w-4 text-blue-600" />
-                <h3 className="font-semibold text-slate-900 text-sm">
-                  1. أشمن سلعة غادي تحيّد
-                </h3>
-              </div>
+            <OutputProductSelector
+              products={products}
+              selectedProductId={selectedProductId}
+              selectedProduct={selectedProduct}
+              currentStock={currentStock}
+              unitCost={unitCost}
+              onSelectProduct={(val) => {
+                setSelectedProductId(val);
+                setQuantity(1);
+              }}
+            />
 
-              <div className="space-y-2">
-                <Label htmlFor="exit-product" className="text-xs font-semibold">
-                  ختار السلعة من الكاطالوݣ ⭐
-                </Label>
-                <Select
-                  value={selectedProductId}
-                  onValueChange={(val) => {
-                    setSelectedProductId(val);
-                    setQuantity(1);
-                  }}
-                >
-                  <SelectTrigger id="exit-product" className="h-11">
-                    <SelectValue placeholder="ختار سلعة..." />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-64">
-                    {products.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name} — Stock disponible: {p.quantity} (SKU: {p.sku})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Product Card Preview */}
-              {selectedProduct && (
-                <div className="flex items-start gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1">
-                    <Image
-                      src={selectedProduct.images[0] || "/images/products/placeholder.svg"}
-                      alt={selectedProduct.name}
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-500 font-medium">
-                        {selectedProduct.category}
-                      </span>
-                      <Badge
-                        className={
-                          currentStock === 0
-                            ? "bg-rose-100 text-rose-800 border-rose-200"
-                            : currentStock <= selectedProduct.alertThreshold
-                            ? "bg-amber-100 text-amber-800 border-amber-200"
-                            : "bg-emerald-100 text-emerald-800 border-emerald-200"
-                        }
-                      >
-                        {currentStock === 0
-                          ? "سالات"
-                          : currentStock <= selectedProduct.alertThreshold
-                          ? `قريبة تسالي (${currentStock})`
-                          : `كاين ${currentStock}`}
-                      </Badge>
-                    </div>
-
-                    <h4 dir="auto" className="mt-1 font-semibold text-slate-900 text-sm line-clamp-1">
-                      {selectedProduct.name}
-                    </h4>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600 font-mono">
-                      <span>SKU: {selectedProduct.sku}</span>
-                      <span>•</span>
-                      <span>الكود بار: {selectedProduct.barcode}</span>
-                      <span>•</span>
-                      <span>ثمن الوحدة: {formatCurrency(unitCost)}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* SECTION B: the operation itself */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <MinusCircle className="h-4 w-4 text-rose-600" />
-                <h3 className="font-semibold text-slate-900 text-sm">
-                  2. شحال وعلاش
-                </h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="exit-qty" className="text-xs font-semibold">
-                    شحال باغي تحيّد ⭐
-                  </Label>
-                  <Input
-                    id="exit-qty"
-                    type="number"
-                    min="1"
-                    max={currentStock > 0 ? currentStock : 1}
-                    value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value) || 0)}
-                    className="h-10 text-base font-bold"
-                    required
-                  />
-                  <p className="text-[11px] text-slate-500">
-                    ما تقدرش تحيّد كثر من {currentStock}
-                  </p>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="exit-ref-field" className="text-xs font-semibold">
-                    رقم البون ⭐
-                  </Label>
-                  <Input
-                    id="exit-ref-field"
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                    placeholder="مثلا: SRT-2025-0042"
-                    className="h-10 font-mono"
-                    required
-                  />
-                </div>
-
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="exit-reason-select" className="text-xs font-semibold">
-                    علاش كتحيّدها ⭐
-                  </Label>
-                  <Select
-                    value={reason}
-                    onValueChange={(val) => setReason(val as ExitReason)}
-                  >
-                    <SelectTrigger id="exit-reason-select" className="h-10">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EXIT_REASONS.map((r) => (
-                        <SelectItem key={r.value} value={r.value}>
-                          <div className="flex flex-col text-left py-0.5">
-                            <span className="font-medium text-slate-900">{r.label}</span>
-                            <span className="text-[11px] text-slate-500">{r.desc}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="exit-loc" className="text-xs font-semibold">
-                    منين كتحيّدها
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="exit-loc"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      placeholder="مثلا: المحل الكبير — رايون PC-02"
-                      className="h-10"
-                    />
-                    <MapPin className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="exit-justification" className="text-xs font-semibold">
-                    الشرح الكامل
-                  </Label>
-                  <Textarea
-                    id="exit-justification"
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="شرح بالضبط شنو وقع، رقم التشيكي ديال الريباراسيون، ولا أي معلومة أخرى..."
-                    rows={3}
-                    className="resize-none text-xs"
-                  />
-                </div>
-              </div>
-            </div>
+            <OutputDetailsSection
+              quantity={quantity}
+              currentStock={currentStock}
+              reference={reference}
+              reason={reason}
+              location={location}
+              notes={notes}
+              onQuantityChange={setQuantity}
+              onReferenceChange={setReference}
+              onReasonChange={setReason}
+              onLocationChange={setLocation}
+              onNotesChange={setNotes}
+            />
           </div>
 
-          {/* Right Sidebar: SECTION C & D (Preview & Validation) */}
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-5 sticky top-20">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <FileText className="h-4 w-4 text-rose-600" />
-                <h3 className="font-semibold text-slate-900 text-sm">
-                  الملخص
-                </h3>
-              </div>
-
-              {/* 3-Box Calculation Preview */}
-              <div
-                className={`rounded-xl border p-3 text-center transition-colors ${
-                  isStockInsufficient
-                    ? "bg-rose-50 border-rose-300"
-                    : "bg-slate-50 border-slate-200"
-                }`}
-              >
-                <div className="grid grid-cols-3 items-center gap-2">
-                  <div>
-                    <span className="text-[11px] text-slate-500 font-medium">دابا</span>
-                    <p className="text-lg font-bold text-slate-800">{currentStock}</p>
-                  </div>
-                  <div>
-                    <span className="text-[11px] text-rose-600 font-medium">غادي يحيّد</span>
-                    <p className="text-lg font-bold text-rose-600">-{numQuantity}</p>
-                  </div>
-                  <div>
-                    <span className="text-[11px] text-slate-500 font-medium">غادي يبقى</span>
-                    <p
-                      className={`text-lg font-bold ${
-                        isStockInsufficient
-                          ? "text-rose-600 underline"
-                          : remainingStock === 0
-                          ? "text-amber-600"
-                          : "text-slate-900"
-                      }`}
-                    >
-                      {remainingStock}
-                    </p>
-                  </div>
-                </div>
-
-                {financialCost > 0 && (
-                  <div className="mt-3 border-t border-slate-200/80 pt-2 flex items-center justify-between text-xs">
-                    <span className="text-slate-500">شحال ديال الفلوس خارجة:</span>
-                    <span className="font-bold text-slate-900">
-                      {formatCurrency(financialCost)}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Negative Stock Warning Banner */}
-              {isStockInsufficient && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                  <ShieldAlert className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
-                  <div>
-                    <p className="font-bold">ما كافيش ف الستوك</p>
-                    <p className="mt-0.5 text-rose-700">
-                      بغيتي تحيّد {numQuantity} وما عندك غير {currentStock}. التطبيقstème interdit tout stock négatif.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Operation details */}
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">شكون دارها:</span>
-                  <span className="font-semibold text-slate-800">Yassine B.</span>
-                </div>
-
-                <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">علاش:</span>
-                  <span className="font-semibold text-slate-800 text-right truncate max-w-[170px]">
-                    {EXIT_REASON_LABEL[reason]}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">رقم البون:</span>
-                  <span className="font-mono font-medium text-slate-800">
-                    {reference}
-                  </span>
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  disabled={
-                    isSubmitting ||
-                    !selectedProduct ||
-                    isStockInsufficient ||
-                    isInvalidQuantity ||
-                    currentStock === 0
-                  }
-                  className="w-full h-11 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-900/10 cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      كنخدمو...
-                    </>
-                  ) : (
-                    "حيّدها من الستوك"
-                  )}
-                </Button>
-              </div>
-            </div>
-          </div>
+          <OutputSummarySidebar
+            currentStock={currentStock}
+            numQuantity={numQuantity}
+            remainingStock={remainingStock}
+            financialCost={financialCost}
+            isStockInsufficient={isStockInsufficient}
+            isInvalidQuantity={isInvalidQuantity}
+            isSubmitting={isSubmitting}
+            hasProduct={Boolean(selectedProduct)}
+            reason={reason}
+            reference={reference}
+          />
         </form>
       </PageContainer>
 
-      {/* Confirmation Dialog */}
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <div className="flex items-center gap-2 text-rose-600">
-              <MinusCircle className="h-5 w-5" />
-              <AlertDialogTitle>واش بصح بغيتي تحيّدها؟</AlertDialogTitle>
-            </div>
-            <AlertDialogDescription className="space-y-2 text-xs text-slate-600">
-              <p>
-                غادي تحيّد <strong>{numQuantity} وحدة</strong> من{" "}
-                <strong>{selectedProduct?.name}</strong> — السبب: &quot;{EXIT_REASON_LABEL[reason]}&quot;.
-              </p>
-              <p>
-                الستوك غادي ينقص من <strong>{currentStock}</strong> ل{" "}
-                <strong>{remainingStock}</strong> وحدة. وهاد العملية غادي تتسجل ف كلشي اللي وقع.
-              </p>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>بلاتي</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmExit}
-              disabled={isSubmitting}
-              className="bg-rose-600 hover:bg-rose-700 text-white"
-            >
-              إيه، حيّدها
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <OutputConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        selectedProduct={selectedProduct}
+        numQuantity={numQuantity}
+        reason={reason}
+        currentStock={currentStock}
+        remainingStock={remainingStock}
+        isSubmitting={isSubmitting}
+        onConfirm={handleConfirmExit}
+      />
     </div>
   );
 }

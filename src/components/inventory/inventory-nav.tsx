@@ -13,8 +13,10 @@ import {
 import { cn } from "@/lib/utils";
 import { useProductsStore } from "@/stores/products-store";
 import { useInventoryStore } from "@/stores/inventory-store";
+import { useLocale } from "@/lib/i18n";
 
 export function InventoryNav() {
+  const { t } = useLocale();
   const pathname = usePathname();
   const products = useProductsStore((state) => state.products);
   const countSessions = useInventoryStore((state) => state.countSessions);
@@ -29,35 +31,35 @@ export function InventoryNav() {
 
   const tabs = [
     {
-      title: "الستوك ديالي",
+      title: t("Mon stock", "الستوك ديالي"),
       href: "/inventory",
       icon: Boxes,
       exact: true,
     },
     {
-      title: "سلعة داخلة",
+      title: t("Entrée de marchandise", "سلعة داخلة"),
       href: "/inventory/receipts/new",
       icon: ArrowDownToLine,
     },
     {
-      title: "سلعة خارجة",
+      title: t("Sortie de marchandise", "سلعة خارجة"),
       href: "/inventory/outputs/new",
       icon: ArrowUpFromLine,
     },
     {
-      title: "كلشي اللي وقع",
+      title: t("Historique", "كلشي اللي وقع"),
       href: "/inventory/movements",
       icon: History,
     },
     {
-      title: "حسبان المحل",
+      title: t("Comptage en magasin", "حسبان المحل"),
       href: "/inventory/counts",
       icon: ClipboardCheck,
       badge: activeSessionsCount > 0 ? activeSessionsCount : undefined,
       badgeVariant: "blue",
     },
     {
-      title: "خاصك تكومندي",
+      title: t("À recommander", "خاصك تكومندي"),
       href: "/inventory/alerts",
       icon: AlertTriangle,
       badge: lowStockCount > 0 ? lowStockCount : undefined,
@@ -66,7 +68,7 @@ export function InventoryNav() {
   ];
 
   return (
-    <div dir="rtl" className="border-b border-slate-200 bg-white">
+    <div className="border-b border-slate-200 bg-white">
       <div className="flex items-center gap-1 overflow-x-auto px-4 py-2 scrollbar-none sm:px-6">
         {tabs.map((tab) => {
           const isActive = tab.exact

@@ -19,6 +19,7 @@ import { formatCurrency } from "@/lib/formatters";
 import type { RepairRecord } from "@/types/repairs";
 import { toast } from "sonner";
 import { CheckCircle2, ShieldCheck, Banknote, CreditCard, Building } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 
 interface DeliverRepairDialogProps {
   repair: RepairRecord | null;
@@ -31,6 +32,7 @@ export function DeliverRepairDialog({
   open,
   onOpenChange,
 }: DeliverRepairDialogProps) {
+  const { t } = useLocale();
   const confirmDelivery = useRepairsStore((state) => state.confirmDelivery);
   const recordPayment = useRepairsStore((state) => state.recordPayment);
 
@@ -48,7 +50,12 @@ export function DeliverRepairDialog({
 
   const handleConfirmDelivery = () => {
     if (!signatureAcknowledged) {
-      toast.error("عمّر الخانة ديال بلي الكليان جرّب الجهاز.");
+      toast.error(
+        t(
+          "Veuillez confirmer la validation et l'émargement du client.",
+          "عمّر الخانة ديال بلي الكليان جرّب الجهاز."
+        )
+      );
       return;
     }
 
@@ -64,7 +71,10 @@ export function DeliverRepairDialog({
       });
 
       if (!payResult.success) {
-        toast.error(payResult.error || "Échec de l'enregistrement du règlement.");
+        toast.error(
+          payResult.error ||
+            t("Échec de l'enregistrement du règlement.", "ما تسجّلش الخلاص.")
+        );
         setIsSubmitting(false);
         return;
       }
@@ -80,24 +90,35 @@ export function DeliverRepairDialog({
     setIsSubmitting(false);
 
     if (delivResult.success) {
-      toast.success(`الجهاز ديال الدوسي ${repair.repairNumber} تسجّل بلي هزّو الكليان.`);
+      toast.success(
+        t(
+          `Appareil du dossier ${repair.repairNumber} marqué comme livré.`,
+          `الجهاز ديال الدوسي ${repair.repairNumber} تسجّل بلي هزّو الكليان.`
+        )
+      );
       onOpenChange(false);
     } else {
-      toast.error(delivResult.error || "Échec de la validation de livraison.");
+      toast.error(
+        delivResult.error ||
+          t("Échec de la validation de livraison.", "ما قدرناش نسجّلو التسليم.")
+      );
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <CheckCircle2 className="h-5 w-5 text-teal-600" />
-            <span>عطي الجهاز للكليان</span>
+            <span>{t("Remise au client", "عطي الجهاز للكليان")}</span>
             <span className="font-mono text-blue-600 font-semibold">({repair.repairNumber})</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Finalisez la restitution du matériel à {repair.customer.name}.
+            {t(
+              `Finalisez la restitution du matériel à ${repair.customer.name}.`,
+              `كمّل تسليم الجهاز لـ ${repair.customer.name}.`
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -105,29 +126,35 @@ export function DeliverRepairDialog({
           {/* Summary Box */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div className="flex justify-between items-center">
-              <span className="font-semibold text-slate-700">الجهاز:</span>
+              <span className="font-semibold text-slate-700">
+                {t("Appareil :", "الجهاز:")}
+              </span>
               <span className="font-bold text-slate-900">
                 {repair.device.brand} {repair.device.model}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-slate-600">الكليان:</span>
+              <span className="text-slate-600">{t("Client :", "الكليان:")}</span>
               <span className="text-slate-800">{repair.customer.name} ({repair.customer.phone})</span>
             </div>
             <div className="flex justify-between items-center pt-1 border-t border-slate-200">
-              <span className="text-slate-600">الثمن كامل:</span>
+              <span className="text-slate-600">
+                {t("Montant total du devis :", "الثمن كامل:")}
+              </span>
               <span className="font-bold font-mono text-slate-900">
                 {formatCurrency(repair.currentQuote.totalTTC)}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-slate-600">خلّص:</span>
+              <span className="text-slate-600">{t("Déjà réglé :", "خلّص:")}</span>
               <span className="font-medium font-mono text-emerald-600">
                 {formatCurrency(repair.totalPaid)}
               </span>
             </div>
             <div className="flex justify-between items-center pt-1 border-t border-slate-200">
-              <span className="font-bold text-slate-800">باقي عليه دابا:</span>
+              <span className="font-bold text-slate-800">
+                {t("Reste à régler au comptoir :", "باقي عليه دابا:")}
+              </span>
               <span
                 className={`font-mono font-extrabold text-sm ${
                   remaining > 0 ? "text-rose-600" : "text-emerald-600"
@@ -150,11 +177,16 @@ export function DeliverRepairDialog({
                   />
                   <Label htmlFor="pay-now" className="font-bold text-amber-900 flex items-center gap-1.5 cursor-pointer text-xs">
                     <Banknote className="h-3.5 w-3.5 text-amber-700" />
-                    Encaisser le solde restant ({formatCurrency(remaining)})
+                    {t(
+                      `Encaisser le solde restant (${formatCurrency(remaining)})`,
+                      `شدّ منو الباقي (${formatCurrency(remaining)})`
+                    )}
                   </Label>
                 </div>
                 <Badge variant="outline" className="bg-white border-amber-300 text-amber-800 text-[10px]">
-                  {payRemainingNow ? "À encaisser" : "Paiement différé"}
+                  {payRemainingNow
+                    ? t("À encaisser", "غادي يخلّص")
+                    : t("Paiement différé", "تأجيل الخلاص")}
                 </Badge>
               </div>
 
@@ -169,7 +201,7 @@ export function DeliverRepairDialog({
                   }`}
                 >
                   <Banknote className="h-3.5 w-3.5" />
-                  <span>كاش</span>
+                  <span>{t("Espèces", "كاش")}</span>
                 </button>
                 <button
                   type="button"
@@ -181,7 +213,7 @@ export function DeliverRepairDialog({
                   }`}
                 >
                   <CreditCard className="h-3.5 w-3.5" />
-                  <span>كارط CMI</span>
+                  <span>{t("Carte CMI", "كارط CMI")}</span>
                 </button>
                 <button
                   type="button"
@@ -193,7 +225,7 @@ export function DeliverRepairDialog({
                   }`}
                 >
                   <Building className="h-3.5 w-3.5" />
-                  <span>فيرمون</span>
+                  <span>{t("Virement", "فيرمون")}</span>
                 </button>
               </div>
             </div>
@@ -212,11 +244,16 @@ export function DeliverRepairDialog({
                 htmlFor="acc-returned"
                 className="text-xs font-medium text-slate-800 leading-snug cursor-pointer"
               >
-                <span>رجّعتي ليه كل الحوايج اللي خلّا معاه: </span>
+                <span>
+                  {t(
+                    "Restitution complète des accessoires laissés au dépôt : ",
+                    "رجّعتي ليه كل الحوايج اللي خلّا معاه: "
+                  )}
+                </span>
                 <span className="font-semibold text-slate-900">
                   {repair.accessories.items.length > 0
                     ? repair.accessories.items.join(", ")
-                    : "Aucun accessoire déposé"}
+                    : t("Aucun accessoire déposé", "ما خلّا حتى حاجة مع الجهاز")}
                 </span>
               </Label>
             </div>
@@ -235,9 +272,14 @@ export function DeliverRepairDialog({
                 htmlFor="sig-ack"
                 className="text-xs font-medium text-blue-950 leading-snug cursor-pointer"
               >
-                <span>توقيع الكليان: </span>
+                <span>
+                  {t("Émargement et conformité client : ", "توقيع الكليان: ")}
+                </span>
                 <span className="font-normal text-blue-900 block mt-0.5">
-                  الكليان جرّب الجهاز قدامك، قال بلي خدام مزيان، وهزّو بيدو.
+                  {t(
+                    "Le client certifie avoir testé le bon fonctionnement de l'appareil remis en état et atteste de sa restitution en main propre.",
+                    "الكليان جرّب الجهاز قدامك، قال بلي خدام مزيان، وهزّو بيدو."
+                  )}
                 </span>
               </Label>
             </div>
@@ -245,18 +287,25 @@ export function DeliverRepairDialog({
 
           {/* Remarques de livraison */}
           <div className="space-y-1">
-            <Label className="text-xs text-slate-600">ملاحظات على التسليم:</Label>
+            <Label className="text-xs text-slate-600">
+              {t("Notes / observations de restitution :", "ملاحظات على التسليم:")}
+            </Label>
             <Input
               value={deliveryNotes}
               onChange={(e) => setDeliveryNotes(e.target.value)}
-              placeholder="مثلا: جرّبناه معاه ف المحل وعجبو"
+              placeholder={t(
+                "Ex: Restitué au client après démonstration concluante",
+                "مثلا: جرّبناه معاه ف المحل وعجبو"
+              )}
               className="h-8 text-xs bg-slate-50"
             />
           </div>
 
           {/* Operator */}
           <div className="flex items-center justify-between">
-            <Label className="text-xs text-slate-600">شكون عطاه ليه:</Label>
+            <Label className="text-xs text-slate-600">
+              {t("Restitué par :", "شكون عطاه ليه:")}
+            </Label>
             <Input
               value={deliverActor}
               onChange={(e) => setDeliverActor(e.target.value)}
@@ -272,7 +321,7 @@ export function DeliverRepairDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            خرج
+            {t("Annuler", "خرج")}
           </Button>
           <Button
             type="button"
@@ -281,7 +330,7 @@ export function DeliverRepairDialog({
             className="text-xs h-9 bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
           >
             <ShieldCheck className="h-4 w-4" />
-            صافي، عطيتو ليه
+            {t("Valider la remise au client", "صافي، عطيتو ليه")}
           </Button>
         </DialogFooter>
       </DialogContent>

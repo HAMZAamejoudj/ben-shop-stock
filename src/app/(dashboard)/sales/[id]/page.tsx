@@ -27,14 +27,14 @@ export default async function SaleDetailPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer dir="rtl">
+        <PageContainer>
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
             كنحلّو البيعة…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer dir="rtl">
+      <PageContainer>
         <SaleDetailView saleId={resolved.id} />
       </PageContainer>
     </Suspense>

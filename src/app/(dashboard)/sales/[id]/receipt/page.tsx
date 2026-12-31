@@ -27,14 +27,14 @@ export default async function ReceiptPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer dir="rtl">
+        <PageContainer>
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
             كنوجّدو التشيكي…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer dir="rtl" className="max-w-4xl py-6">
+      <PageContainer className="max-w-4xl py-6">
         <ThermalReceipt saleId={resolved.id} />
       </PageContainer>
     </Suspense>

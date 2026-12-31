@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { StockMovementType } from "@/types/inventory";
 import type { Product } from "@/types/product";
+import { pickLocale, type AppLocale } from "@/lib/i18n";
 
 /* -------------------------------------------------------------------------- */
 /*  Movement presentation                                                      */
@@ -43,7 +44,90 @@ const IN_PILL = "bg-emerald-50 text-emerald-700 border-emerald-300";
 const OUT_PILL = "bg-rose-50 text-rose-700 border-rose-300";
 const NEUTRAL_PILL = "bg-indigo-50 text-indigo-700 border-indigo-300";
 
-const MOVEMENT_PRESENTATION: Record<StockMovementType, MovementPresentation> = {
+const MOVEMENT_PRESENTATION_FR: Record<StockMovementType, MovementPresentation> = {
+  INITIAL_STOCK: {
+    label: "Stock de départ",
+    hint: "Quantité enregistrée à la création de l'article",
+    direction: "in",
+    icon: Boxes,
+    iconClass: IN_ICON,
+    pillClass: IN_PILL,
+  },
+  PURCHASE_RECEIPT: {
+    label: "Marchandise reçue",
+    hint: "Livraison d'un fournisseur ajoutée au stock",
+    direction: "in",
+    icon: ArrowDownToLine,
+    iconClass: IN_ICON,
+    pillClass: IN_PILL,
+  },
+  MANUAL_IN: {
+    label: "Ajout manuel",
+    hint: "Articles ajoutés à la main au stock",
+    direction: "in",
+    icon: PackageOpen,
+    iconClass: IN_ICON,
+    pillClass: IN_PILL,
+  },
+  RETURN_IN: {
+    label: "Retour en stock",
+    hint: "Article remis en rayon après un retour ou une annulation",
+    direction: "in",
+    icon: Undo2,
+    iconClass: IN_ICON,
+    pillClass: IN_PILL,
+  },
+  SALE_POS: {
+    label: "Vendu en caisse",
+    hint: "Article encaissé au comptoir, retiré du stock",
+    direction: "out",
+    icon: ShoppingCart,
+    iconClass: OUT_ICON,
+    pillClass: OUT_PILL,
+  },
+  REPAIR_PART: {
+    label: "Pièce montée en réparation",
+    hint: "Pièce prise du stock et installée sur un appareil client",
+    direction: "out",
+    icon: Wrench,
+    iconClass: OUT_ICON,
+    pillClass: OUT_PILL,
+  },
+  REPAIR_PART_OUT: {
+    label: "Pièce montée en réparation",
+    hint: "Pièce prise du stock et installée sur un appareil client",
+    direction: "out",
+    icon: Wrench,
+    iconClass: OUT_ICON,
+    pillClass: OUT_PILL,
+  },
+  MANUAL_OUT: {
+    label: "Retrait manuel",
+    hint: "Articles sortis du stock à la main",
+    direction: "out",
+    icon: ArrowUpFromLine,
+    iconClass: OUT_ICON,
+    pillClass: OUT_PILL,
+  },
+  DAMAGE_OUT: {
+    label: "Cassé, perdu ou volé",
+    hint: "Article retiré du stock car inutilisable",
+    direction: "out",
+    icon: ShieldAlert,
+    iconClass: OUT_ICON,
+    pillClass: OUT_PILL,
+  },
+  ADJUSTMENT: {
+    label: "Correction du stock",
+    hint: "Quantité corrigée après un comptage en magasin",
+    direction: "neutral",
+    icon: Scale,
+    iconClass: NEUTRAL_ICON,
+    pillClass: NEUTRAL_PILL,
+  },
+};
+
+const MOVEMENT_PRESENTATION_DARIJA: Record<StockMovementType, MovementPresentation> = {
   INITIAL_STOCK: {
     label: "ستوك البداية",
     hint: "الكمية اللي كتبتي ملي زدتي السلعة لوّل مرة",
@@ -128,9 +212,11 @@ const MOVEMENT_PRESENTATION: Record<StockMovementType, MovementPresentation> = {
 
 export function getMovementPresentation(
   type: StockMovementType,
-  quantityDelta?: number
+  quantityDelta?: number,
+  locale: AppLocale = "fr"
 ): MovementPresentation {
-  const base = MOVEMENT_PRESENTATION[type] ?? MOVEMENT_PRESENTATION.MANUAL_IN;
+  const map = pickLocale(locale, MOVEMENT_PRESENTATION_FR, MOVEMENT_PRESENTATION_DARIJA);
+  const base = map[type] ?? map.MANUAL_IN;
 
   // A correction can go either way — colour it by the actual sign.
   if (base.direction === "neutral" && typeof quantityDelta === "number") {
@@ -146,29 +232,37 @@ export function getMovementPresentation(
 }
 
 /** Groups the 10 movement types into the 3 buckets a shop owner cares about. */
-export const MOVEMENT_FILTER_GROUPS: {
+export function getMovementFilterGroups(locale: AppLocale = "fr"): {
   id: string;
   label: string;
   types: StockMovementType[];
-}[] = [
-  {
-    id: "in",
-    label: "سلعة دخلات",
-    types: ["INITIAL_STOCK", "PURCHASE_RECEIPT", "MANUAL_IN", "RETURN_IN"],
-  },
-  {
-    id: "out",
-    label: "سلعة خرجات",
-    types: [
-      "SALE_POS",
-      "REPAIR_PART",
-      "REPAIR_PART_OUT",
-      "MANUAL_OUT",
-      "DAMAGE_OUT",
-    ],
-  },
-  { id: "fix", label: "تصحيحات", types: ["ADJUSTMENT"] },
-];
+}[] {
+  return [
+    {
+      id: "in",
+      label: pickLocale(locale, "Entrées de marchandise", "سلعة دخلات"),
+      types: ["INITIAL_STOCK", "PURCHASE_RECEIPT", "MANUAL_IN", "RETURN_IN"],
+    },
+    {
+      id: "out",
+      label: pickLocale(locale, "Sorties de marchandise", "سلعة خرجات"),
+      types: [
+        "SALE_POS",
+        "REPAIR_PART",
+        "REPAIR_PART_OUT",
+        "MANUAL_OUT",
+        "DAMAGE_OUT",
+      ],
+    },
+    {
+      id: "fix",
+      label: pickLocale(locale, "Corrections de stock", "تصحيحات"),
+      types: ["ADJUSTMENT"],
+    },
+  ];
+}
+
+export const MOVEMENT_FILTER_GROUPS = getMovementFilterGroups("fr");
 
 /* -------------------------------------------------------------------------- */
 /*  Stock level                                                                */
@@ -187,14 +281,17 @@ export interface StockLevel {
   dotClass: string;
 }
 
-export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshold">): StockLevel {
+export function getStockLevel(
+  product: Pick<Product, "quantity" | "alertThreshold">,
+  locale: AppLocale = "fr"
+): StockLevel {
   const { quantity, alertThreshold } = product;
 
   if (quantity <= 0) {
     return {
       id: "out",
-      label: "سالات",
-      action: "كومندي دغيا",
+      label: pickLocale(locale, "Épuisé", "سالات"),
+      action: pickLocale(locale, "À commander d'urgence", "كومندي دغيا"),
       badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
       barClass: "bg-rose-500",
       dotClass: "bg-rose-500",
@@ -204,8 +301,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
   if (quantity <= Math.max(1, Math.floor(alertThreshold / 2))) {
     return {
       id: "critical",
-      label: "قريبة تسالي",
-      action: "كومندي دابا",
+      label: pickLocale(locale, "Presque fini", "قريبة تسالي"),
+      action: pickLocale(locale, "À commander maintenant", "كومندي دابا"),
       badgeClass: "bg-orange-100 text-orange-800 border-orange-300",
       barClass: "bg-orange-500",
       dotClass: "bg-orange-500",
@@ -215,8 +312,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
   if (quantity <= alertThreshold) {
     return {
       id: "low",
-      label: "الستوك ناقص",
-      action: "ردّ البال",
+      label: pickLocale(locale, "Stock bas", "الستوك ناقص"),
+      action: pickLocale(locale, "À surveiller", "ردّ البال"),
       badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
       barClass: "bg-amber-500",
       dotClass: "bg-amber-500",
@@ -225,8 +322,8 @@ export function getStockLevel(product: Pick<Product, "quantity" | "alertThreshol
 
   return {
     id: "ok",
-    label: "كافياك",
-    action: "ما خاصك تدير والو",
+    label: pickLocale(locale, "Stock suffisant", "كافياك"),
+    action: pickLocale(locale, "Rien à faire", "ما خاصك تدير والو"),
     badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300",
     barClass: "bg-emerald-500",
     dotClass: "bg-emerald-500",
@@ -245,71 +342,10 @@ export function getStockBarPercent(
   return Math.max(0, Math.min(100, Math.round((product.quantity / target) * 100)));
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Dates in plain language                                                    */
-/* -------------------------------------------------------------------------- */
-
-const DAY_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
-
-const TIME_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-/** "اليوم" / "البارح" / "الاثنين، 22 دجنبر". */
-export function formatDayGroup(iso: string): string {
-  const date = new Date(iso);
-  const today = new Date();
-
-  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const diffDays = Math.round((startOf(today) - startOf(date)) / 86_400_000);
-
-  if (diffDays === 0) return "اليوم";
-  if (diffDays === 1) return "البارح";
-  return DAY_LABEL.format(date);
-}
-
-/** "14:32" */
-export function formatClock(iso: string): string {
-  return TIME_LABEL.format(new Date(iso));
-}
-
-/** Stable key used to bucket movements per calendar day. */
-export function dayKey(iso: string): string {
-  return new Date(iso).toISOString().slice(0, 10);
-}
-
-const DATE_TIME_LABEL = new Intl.DateTimeFormat("ar-MA-u-nu-latn", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-/**
- * "20 يناير 2025، 18:30"
- *
- * The app-wide formatDateTime still writes French, because most pages are
- * still in French; this one serves the pages already in Darija and goes
- * away once that is everywhere.
- */
-export function formatDateTimeAr(iso: string): string {
-  return DATE_TIME_LABEL.format(new Date(iso));
-}
-
-/**
- * Warranty is stored the way the product form writes it — "12 mois",
- * "24 mois constructeur" — because the Select's values are what gets saved
- * and changing them would orphan every product already entered. The counter
- * reads "12 شهر" and "24 شهر ديال الشركة".
- */
-export function formatWarrantyAr(warranty: string): string {
-  return warranty
-    .replace("constructeur", "ديال الشركة")
-    .replace("mois", "شهر");
-}
+export {
+  formatDayGroup,
+  formatClock,
+  dayKey,
+  formatDateTimeAr,
+  formatWarrantyAr,
+} from "./stock-formatters";

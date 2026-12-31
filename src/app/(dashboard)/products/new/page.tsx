@@ -18,7 +18,7 @@ export default async function NewProductPage({
   const { barcode } = await searchParams;
 
   return (
-    <PageContainer dir="rtl">
+    <PageContainer>
       <ProductForm scannedBarcode={barcode} />
     </PageContainer>
   );

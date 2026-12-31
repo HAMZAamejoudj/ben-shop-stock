@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useInventoryStore } from "@/stores/inventory-store";
+import { useLocale } from "@/lib/i18n";
 import { toast } from "sonner";
 
 interface SerialNumbersDialogProps {
@@ -47,6 +48,7 @@ function SerialNumbersForm({
   onSave,
   onCancel,
 }: SerialNumbersFormProps) {
+  const { t } = useLocale();
   const existingUnits = useInventoryStore((state) => state.serialUnits);
 
   const [serials, setSerials] = useState<string[]>(initialSerials || []);
@@ -133,7 +135,12 @@ function SerialNumbersForm({
     }
 
     if (hasDuplicatesInBatch) {
-      toast.error("كاين شي رقم مكرر — كل وحدة خاصها رقم ديالها.");
+      toast.error(
+        t(
+          "Des doublons existent dans les numéros de série saisis.",
+          "كاين شي رقم مكرر — كل وحدة خاصها رقم ديالها."
+        )
+      );
       return;
     }
 
@@ -184,14 +191,14 @@ function SerialNumbersForm({
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            لصق ليستة كاملة
+            {t("Coller une liste en lot", "لصق ليستة كاملة")}
           </button>
         </div>
 
         {mode === "single" ? (
           <div className="flex items-center gap-2">
             <Input
-              placeholder="سكاني ولا كتب رقم السيري / IMEI..."
+              placeholder={t("Scanner ou saisir un S/N ou IMEI...", "سكاني ولا كتب رقم السيري / IMEI...")}
               value={currentInput}
               onChange={(e) => setCurrentInput(e.target.value)}
               onKeyDown={(e) => {
@@ -209,13 +216,16 @@ function SerialNumbersForm({
               className="h-10 bg-[#155DFC] hover:bg-blue-700 text-white gap-1.5"
             >
               <Plus className="h-4 w-4" />
-              زيد
+              {t("Ajouter", "زيد")}
             </Button>
           </div>
         ) : (
           <div className="space-y-2">
             <Textarea
-              placeholder="لصق بزاف ديال الرقام، كل واحد ف سطر ولا مفصولين بفاصلة..."
+              placeholder={t(
+                "Collez plusieurs numéros séparés par des sauts de ligne ou virgules...",
+                "لصق بزاف ديال الرقام، كل واحد ف سطر ولا مفصولين بفاصلة..."
+              )}
               value={batchInput}
               onChange={(e) => setBatchInput(e.target.value)}
               rows={4}
@@ -228,7 +238,7 @@ function SerialNumbersForm({
               disabled={!batchInput.trim()}
               className="bg-[#155DFC] hover:bg-blue-700 text-white text-xs"
             >
-              سجّل الرقام
+              {t("Intégrer les numéros", "سجّل الرقام")}
             </Button>
           </div>
         )}
@@ -249,7 +259,7 @@ function SerialNumbersForm({
             )}
             <span>
               {countMatches
-                ? "كمّلتي كاع الرقام"
+                ? t("Quantité complète et vérifiée", "كمّلتي كاع الرقام")
                 : `Manque encore ${expectedQuantity - serials.length} numéro(s)`}
             </span>
           </div>
@@ -306,7 +316,7 @@ function SerialNumbersForm({
           variant="outline"
           onClick={onCancel}
         >
-          بلاتي
+          {t("Annuler", "بلاتي")}
         </Button>
         <Button
           type="button"
@@ -329,9 +339,10 @@ export function SerialNumbersDialog({
   initialSerials,
   onSave,
 }: SerialNumbersDialogProps) {
+  const { t } = useLocale();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-lg">
+      <DialogContent className="max-w-lg">
         {open && (
           <SerialNumbersForm
             key={`${productName}-${expectedQuantity}-${initialSerials.length}`}
@@ -341,7 +352,7 @@ export function SerialNumbersDialog({
             onSave={(serials) => {
               onSave(serials);
               onOpenChange(false);
-              toast.success("تسجلو الرقام ديال هاد السلعة.");
+              toast.success(t("Numéros de série validés pour cet article.", "تسجلو الرقام ديال هاد السلعة."));
             }}
             onCancel={() => onOpenChange(false)}
           />

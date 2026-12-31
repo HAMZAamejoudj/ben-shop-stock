@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useInventoryStore } from "@/stores/inventory-store";
 import { formatCurrency } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
 import type { Product } from "@/types/product";
 
 interface StockAdjustmentModalProps {
@@ -40,9 +41,10 @@ export function StockAdjustmentModal({
   onOpenChange,
   onSuccess,
 }: StockAdjustmentModalProps) {
+  const { t } = useLocale();
   const recordAdjustment = useInventoryStore((state) => state.recordAdjustment);
   const [newStock, setNewStock] = useState(product?.quantity ?? 0);
-  const [reason, setReason] = useState("حسبتها ف المحل");
+  const [reason, setReason] = useState("Inventaire physique / Régularisation");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,12 +61,19 @@ export function StockAdjustmentModal({
     e.preventDefault();
 
     if (targetStock < 0) {
-      toast.error("الستوك ما يقدرش يكون ناقص على صفر.");
+      toast.error(
+        t("Le stock ajusté ne peut pas être inférieur à zéro.", "الستوك ما يقدرش يكون ناقص على صفر.")
+      );
       return;
     }
 
     if (delta === 0) {
-      toast.info("نفس الرقم اللي كاين — ما خاص حتى تصحيح.");
+      toast.info(
+        t(
+          "Le stock renseigné est identique au stock actuel. Aucun ajustement nécessaire.",
+          "نفس الرقم اللي كاين — ما خاص حتى تصحيح."
+        )
+      );
       onOpenChange(false);
       return;
     }
@@ -95,12 +104,12 @@ export function StockAdjustmentModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-lg">
+      <DialogContent className="max-w-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-indigo-600">
               <SlidersHorizontal className="h-5 w-5" />
-              <DialogTitle className="text-xl">صحّح الستوك</DialogTitle>
+              <DialogTitle className="text-xl">{t("Ajuster le stock", "صحّح الستوك")}</DialogTitle>
             </div>
             <DialogDescription>
               Alignez le stock informatique sur la réalité constatée en magasin.
@@ -125,7 +134,12 @@ export function StockAdjustmentModal({
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <span>SKU: {product.sku}</span>
                   <span>•</span>
-                  <span>ثمن الشرا: {formatCurrency(unitCost)}</span>
+                  <span>
+                    {t(
+                      `Coût d'achat: ${formatCurrency(unitCost)} HT`,
+                      `ثمن الشرا: ${formatCurrency(unitCost)}`
+                    )}
+                  </span>
                 </div>
               </div>
             </div>
@@ -139,7 +153,7 @@ export function StockAdjustmentModal({
                 </div>
                 <div className="flex flex-col items-center">
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
-                    التصحيح
+                    {t("Ajustement", "التصحيح")}
                   </span>
                   <div className="flex items-center gap-1 font-bold text-base text-indigo-700">
                     <ArrowRight className="h-4 w-4" />
@@ -173,7 +187,7 @@ export function StockAdjustmentModal({
 
             {/* Form Fields */}
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="adjust-quantity" className="text-xs font-semibold">
                     Nouveau stock réel en magasin *
@@ -190,7 +204,7 @@ export function StockAdjustmentModal({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="adjust-ref" className="text-xs font-semibold">
-                    رقم الوثيقة (اختياري)
+                    {t("Référence document", "رقم الوثيقة (اختياري)")}
                   </Label>
                   <Input
                     id="adjust-ref"
@@ -212,32 +226,39 @@ export function StockAdjustmentModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Inventaire physique / Régularisation">
-                      حسبتها ف المحل
+                      {t("Inventaire physique / Régularisation", "حسبتها ف المحل")}
                     </SelectItem>
                     <SelectItem value="Erreur de saisie précédente">
-                      غلطة ف الكتابة من قبل
+                      {t("Erreur de saisie précédente", "غلطة ف الكتابة من قبل")}
                     </SelectItem>
                     <SelectItem value="Casse / Dégradation constatée">
-                      تهرسات ولا تخسرات
+                      {t("Casse / Dégradation constatée", "تهرسات ولا تخسرات")}
                     </SelectItem>
-                    <SelectItem value="Retrouvé en rayon">لقيتها ف الرايون</SelectItem>
+                    <SelectItem value="Retrouvé en rayon">
+                      {t("Retrouvé en rayon", "لقيتها ف الرايون")}
+                    </SelectItem>
                     <SelectItem value="Déstockage / Mise au rebut">
-                      رميتها، ما بقاتش صالحة
+                      {t("Déstockage / Mise au rebut", "رميتها، ما بقاتش صالحة")}
                     </SelectItem>
-                    <SelectItem value="Autre justification">سبب آخر</SelectItem>
+                    <SelectItem value="Autre justification">
+                      {t("Autre justification", "سبب آخر")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="adjust-notes" className="text-xs font-semibold">
-                  الشرح
+                  {t("Notes explicatives", "الشرح")}
                 </Label>
                 <Textarea
                   id="adjust-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="شرح علاش الرقم ماشي هو هذاك..."
+                  placeholder={t(
+                    "Expliquez la cause de cet écart de stock...",
+                    "شرح علاش الرقم ماشي هو هذاك..."
+                  )}
                   rows={2}
                   className="resize-none text-sm"
                 />
@@ -252,7 +273,7 @@ export function StockAdjustmentModal({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              بلاتي
+              {t("Annuler", "بلاتي")}
             </Button>
             <Button
               type="submit"

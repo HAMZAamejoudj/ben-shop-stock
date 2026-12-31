@@ -24,6 +24,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useInventoryStore } from "@/stores/inventory-store";
+import { useLocale } from "@/lib/i18n";
 import type { Product } from "@/types/product";
 import { EXIT_REASON_LABEL, type ExitReason } from "@/types/inventory";
 
@@ -49,10 +50,11 @@ export function QuickExitModal({
   onOpenChange,
   onSuccess,
 }: QuickExitModalProps) {
+  const { t } = useLocale();
   const recordManualExit = useInventoryStore((state) => state.recordManualExit);
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState<ExitReason>("Transfert / retrait manuel");
-  const [location, setLocation] = useState(product?.location || "المحل الكبير");
+  const [location, setLocation] = useState(product?.location || t("Magasin Principal", "المحل الكبير"));
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,13 +71,18 @@ export function QuickExitModal({
     e.preventDefault();
 
     if (isInvalidQuantity) {
-      toast.error("الكمية خاصها تكون كثر من صفر.");
+      toast.error(
+        t("La quantité à sortir doit être supérieure à zéro.", "الكمية خاصها تكون كثر من صفر.")
+      );
       return;
     }
 
     if (isStockInsufficient) {
       toast.error(
-        `ما يمكنش: عندك غير ${currentStock} ف الستوك، وبغيتي تحيّد ${numQuantity}. الستوك ما يقدرش ينقص على صفر.`
+        t(
+          `Stock insuffisant : seulement ${currentStock} disponible(s), vous demandez ${numQuantity}.`,
+          `ما يمكنش: عندك غير ${currentStock} ف الستوك، وبغيتي تحيّد ${numQuantity}. الستوك ما يقدرش ينقص على صفر.`
+        )
       );
       return;
     }
@@ -95,8 +102,16 @@ export function QuickExitModal({
 
     if (result.success) {
       toast.success(
-        `حيدنا ${numQuantity} من "${product.name}". باقي ${remainingStock}.`,
-        { description: "تسجلات ف كلشي اللي وقع. ⚠ باقي بلا باز دوني." }
+        t(
+          `Sortie de -${numQuantity} unité(s) enregistrée pour ${product.name}. Nouveau stock: ${remainingStock}.`,
+          `حيدنا ${numQuantity} من "${product.name}". باقي ${remainingStock}.`
+        ),
+        {
+          description: t(
+            "Mouvement consigné dans l'historique (mode démo).",
+            "تسجلات ف الستوك وف جورنال الحركات."
+          ),
+        }
       );
       onOpenChange(false);
       setQuantity(1);
@@ -104,21 +119,26 @@ export function QuickExitModal({
       setReference("");
       onSuccess?.();
     } else {
-      toast.error(result.error || "Une erreur est survenue.");
+      toast.error(result.error || t("Une erreur est survenue.", "وقع شي مشكل."));
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-lg">
+      <DialogContent className="max-w-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-rose-600">
               <MinusCircle className="h-5 w-5" />
-              <DialogTitle className="text-xl">حيّد سلعة من الستوك</DialogTitle>
+              <DialogTitle className="text-xl">
+                {t("Sortie manuelle de stock", "حيّد سلعة من الستوك")}
+              </DialogTitle>
             </div>
             <DialogDescription>
-              حيّد وحدات من الستوك. خاصك تقول علاش، والتطبيق ما يخليكش تحيّد كثر من اللي عندك.
+              {t(
+                "Déduisez des articles du stock avec motif obligatoire et contrôle de disponibilité.",
+                "حيّد وحدات من الستوك. خاصك تقول علاش، والتطبيق ما يخليكش تحيّد كثر من اللي عندك."
+              )}
             </DialogDescription>
           </DialogHeader>
 
@@ -140,7 +160,7 @@ export function QuickExitModal({
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <span>SKU: {product.sku}</span>
                   <span>•</span>
-                  <span>الكود بار: {product.barcode}</span>
+                  <span>{t("Code-barres", "الكود بار")}: {product.barcode}</span>
                 </div>
               </div>
             </div>
@@ -154,15 +174,15 @@ export function QuickExitModal({
               }`}
             >
               <div>
-                <p className="text-xs text-slate-500">Stock actuel</p>
+                <p className="text-xs text-slate-500">{t("Stock actuel", "الستوك الحالي")}</p>
                 <p className="text-lg font-bold text-slate-800">{currentStock}</p>
               </div>
               <div>
-                <p className="text-xs text-rose-600 font-medium">Déduction</p>
+                <p className="text-xs text-rose-600 font-medium">{t("Déduction", "الناقص")}</p>
                 <p className="text-lg font-bold text-rose-600">-{numQuantity}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">Stock restant</p>
+                <p className="text-xs text-slate-500">{t("Stock restant", "اللي بقا")}</p>
                 <p
                   className={`text-lg font-bold ${
                     isStockInsufficient
@@ -182,9 +202,12 @@ export function QuickExitModal({
               <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800 text-xs">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
                 <div>
-                  <p className="font-semibold">Stock insuffisant</p>
+                  <p className="font-semibold">{t("Stock insuffisant", "الستوك ما كافيش")}</p>
                   <p className="text-rose-700">
-                    Vous ne pouvez pas sortir plus d&apos;articles que le stock disponible ({currentStock} en magasin). Le stock négatif est strictement interdit.
+                    {t(
+                      `Vous ne pouvez pas sortir plus d'articles que le stock disponible (${currentStock} en magasin). Le stock négatif est strictement interdit.`,
+                      `ما تقدرش تحيّد كثر من اللي عندك (${currentStock} ف المحل).`
+                    )}
                   </p>
                 </div>
               </div>
@@ -192,10 +215,10 @@ export function QuickExitModal({
 
             {/* Form Fields */}
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="exit-quantity" className="text-xs font-semibold">
-                    شحال باغي تحيّد ⭐
+                    {t("Quantité à déduire *", "شحال باغي تحيّد ⭐")}
                   </Label>
                   <Input
                     id="exit-quantity"
@@ -210,11 +233,11 @@ export function QuickExitModal({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="exit-ref" className="text-xs font-semibold">
-                    رقم البون (اختياري)
+                    {t("Référence bon de sortie", "رقم البون (اختياري)")}
                   </Label>
                   <Input
                     id="exit-ref"
-                    placeholder="Ex: SRT-2025-0042"
+                    placeholder={t("Ex: SRT-2025-0042", "مثلا: SRT-2025-0042")}
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
                     className="h-10"
@@ -224,7 +247,7 @@ export function QuickExitModal({
 
               <div className="space-y-1.5">
                 <Label htmlFor="exit-reason" className="text-xs font-semibold">
-                  علاش كتحيّدها ⭐
+                  {t("Motif de la sortie *", "علاش كتحيّدها ⭐")}
                 </Label>
                 <Select
                   value={reason}
@@ -236,7 +259,7 @@ export function QuickExitModal({
                   <SelectContent>
                     {EXIT_REASONS.map((r) => (
                       <SelectItem key={r} value={r}>
-                        {EXIT_REASON_LABEL[r]}
+                        {t(r, EXIT_REASON_LABEL[r])}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -245,26 +268,26 @@ export function QuickExitModal({
 
               <div className="space-y-1.5">
                 <Label htmlFor="exit-location" className="text-xs font-semibold">
-                  منين كتحيّدها
+                  {t("Emplacement d'origine", "منين كتحيّدها")}
                 </Label>
                 <Input
                   id="exit-location"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="مثلا: المحل الكبير"
+                  placeholder={t("Ex: Magasin Principal", "مثلا: المحل الكبير")}
                   className="h-10"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="exit-notes" className="text-xs font-semibold">
-                  الشرح ⭐
+                  {t("Justification détaillée", "الشرح ⭐")}
                 </Label>
                 <Textarea
                   id="exit-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="شرح علاش كتحيّدها..."
+                  placeholder={t("Détaillez la raison de cette sortie manuelle...", "شرح علاش كتحيّدها...")}
                   rows={2}
                   className="resize-none text-sm"
                 />
@@ -279,7 +302,7 @@ export function QuickExitModal({
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              بلاتي
+              {t("Annuler", "بلاتي")}
             </Button>
             <Button
               type="submit"
@@ -289,10 +312,10 @@ export function QuickExitModal({
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Traitement...
+                  {t("Traitement...", "كيتسجل...")}
                 </>
               ) : (
-                "حيّدها من الستوك"
+                t("Confirmer la sortie", "حيّدها من الستوك")
               )}
             </Button>
           </DialogFooter>

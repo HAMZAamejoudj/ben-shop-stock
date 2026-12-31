@@ -20,6 +20,7 @@ export const APP_CONFIG = {
     sidebarCollapsed: "bai_sidebar_collapsed",
     selectedStoreId: "bai_selected_store",
     theme: "bai_theme",
+    locale: "bai_locale",
   },
   currentStore: {
     id: "store-main-temara",

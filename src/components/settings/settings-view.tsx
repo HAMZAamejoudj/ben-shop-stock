@@ -3,11 +3,9 @@
 import * as React from "react";
 import {
   Building2,
-  Database,
   LogOut,
   Printer,
   RotateCcw,
-  Scale,
   Users,
   Wallet,
 } from "lucide-react";
@@ -19,7 +17,8 @@ import {
   type ShopSettings,
 } from "@/stores/shop-settings-store";
 import { createClient } from "@/lib/supabase/client";
-import { Field, Grid, ReadOnlyRow, Section, Toggle } from "./settings-pieces";
+import { PROFILE_STORAGE_KEY } from "@/components/shared/user-nav";
+import { Field, Grid, Section, Toggle } from "./settings-pieces";
 import { ReceiptPreview } from "./receipt-preview";
 
 interface StaffRow {
@@ -55,6 +54,10 @@ export function SettingsView() {
   const [staff, setStaff] = React.useState<StaffRow[] | null>(null);
   const [staffError, setStaffError] = React.useState<string | null>(null);
   const [me, setMe] = React.useState<string | null>(null);
+  const [myId, setMyId] = React.useState<string | null>(null);
+  const [myFullName, setMyFullName] = React.useState("");
+  const [myShortName, setMyShortName] = React.useState("");
+  const [savingProfile, setSavingProfile] = React.useState(false);
 
   React.useEffect(() => {
     let alive = true;
@@ -67,9 +70,20 @@ export function SettingsView() {
           .select("id, full_name, short_name, role, is_active")
           .order("created_at", { ascending: true });
         if (!alive) return;
+        const userId = auth.user?.id ?? null;
         setMe(auth.user?.email ?? null);
-        if (error) setStaffError(error.message);
-        else setStaff(data as StaffRow[]);
+        setMyId(userId);
+        if (error) {
+          setStaffError(error.message);
+        } else {
+          const rows = data as StaffRow[];
+          setStaff(rows);
+          const mine = rows.find((r) => r.id === userId);
+          if (mine) {
+            setMyFullName(mine.full_name ?? "");
+            setMyShortName(mine.short_name ?? "");
+          }
+        }
       } catch (e) {
         if (alive) setStaffError(e instanceof Error ? e.message : String(e));
       }
@@ -78,6 +92,58 @@ export function SettingsView() {
       alive = false;
     };
   }, []);
+
+  const saveMyProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const fullName = myFullName.trim();
+    const shortName = myShortName.trim();
+    if (!fullName && !shortName) {
+      toast.error(t("Saisissez votre nom.", "كتب السمية ديالك."));
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      try {
+        localStorage.setItem(
+          PROFILE_STORAGE_KEY,
+          JSON.stringify({ fullName, shortName })
+        );
+      } catch {
+        // ignore storage errors
+      }
+      if (myId) {
+        const supabase = createClient();
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            full_name: fullName || null,
+            short_name: shortName || null,
+          })
+          .eq("id", myId);
+        if (error) throw error;
+        setStaff((prev) =>
+          prev
+            ? prev.map((row) =>
+                row.id === myId
+                  ? { ...row, full_name: fullName || null, short_name: shortName || null }
+                  : row
+              )
+            : prev
+        );
+      }
+      window.dispatchEvent(new Event("benalla:profile-updated"));
+      toast.success(t("Nom mis à jour.", "السمية تبدّلات ف الهيدر."));
+    } catch (err) {
+      window.dispatchEvent(new Event("benalla:profile-updated"));
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : t("Erreur lors de la sauvegarde.", "وقع شي مشكل ف الحفظ.")
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const roleLabel = (role: string | null) =>
     ({
@@ -193,60 +259,6 @@ export function SettingsView() {
             onChange={set("website")}
             numeric
             wide
-          />
-        </Grid>
-      </Section>
-
-      {/* ========== الأرقام القانونية ========== */}
-      <Section
-        id="legal"
-        icon={Scale}
-        title={t("Identifiants légaux", "الأرقام القانونية")}
-        explain={t(
-          "Obligatoires sur une facture au Maroc. Demandez-les à votre comptable si vous ne les avez pas sous la main.",
-          "هادو إجباريين ف الفاتورة ف المغرب. إلا ما عندكش فين كتبو، سولهم عند المحاسب ديالك — ما تخترعهومش."
-        )}
-      >
-        <Grid>
-          <Field
-            label="ICE"
-            hint={t(
-              "Identifiant Commun de l'Entreprise — 15 chiffres.",
-              "الرقم الموحد ديال المقاولة — 15 رقم."
-            )}
-            value={settings.ice}
-            onChange={set("ice")}
-            numeric
-          />
-          <Field
-            label={t("IF (Identifiant Fiscal)", "IF — الرقم الضريبي")}
-            value={settings.taxId}
-            onChange={set("taxId")}
-            numeric
-          />
-          <Field
-            label={t("RC (Registre du Commerce)", "RC — السجل التجاري")}
-            value={settings.rc}
-            onChange={set("rc")}
-            numeric
-          />
-          <Field
-            label={t("Patente", "الباتينتا")}
-            value={settings.patente}
-            onChange={set("patente")}
-            placeholder={t("Facultatif", "اختياري")}
-            numeric
-          />
-          <Field
-            label="CNSS"
-            hint={t(
-              "Si vous avez des employés déclarés.",
-              "إلا كان عندك خدامة مصرّح بيهم."
-            )}
-            value={settings.cnss}
-            onChange={set("cnss")}
-            placeholder={t("Facultatif", "اختياري")}
-            numeric
           />
         </Grid>
       </Section>
@@ -380,12 +392,37 @@ export function SettingsView() {
         )}
       >
         {me && (
-          <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
-            {t("Vous êtes connecté en tant que ", "نتا داخل بـ ")}
-            <span dir="ltr" className="font-semibold">
-              {me}
-            </span>
-          </p>
+          <div className="space-y-4 rounded-xl bg-blue-50/70 p-4 text-sm text-blue-950">
+            <p>
+              {t("Vous êtes connecté en tant que ", "نتا داخل بـ ")}
+              <span dir="ltr" className="font-semibold">
+                {me}
+              </span>
+            </p>
+            <form onSubmit={saveMyProfile} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+              <Field
+                label={t("Votre nom (affiché en haut)", "السمية ديالك (كتبان ف الهيدر)")}
+                value={myFullName}
+                onChange={setMyFullName}
+                placeholder={t("Ex: Hamza Ben Alla", "مثلا: Hamza Ben Alla")}
+              />
+              <Field
+                label={t("Nom sur le ticket", "السمية ف التشيكي")}
+                value={myShortName}
+                onChange={setMyShortName}
+                placeholder={t("Ex: Hamza", "مثلا: Hamza")}
+              />
+              <Button
+                type="submit"
+                disabled={savingProfile}
+                className="h-11 rounded-xl bg-[#155DFC] text-white hover:bg-[#1249CC]"
+              >
+                {savingProfile
+                  ? t("Enregistrement...", "كيتسجّل...")
+                  : t("Enregistrer mon nom", "حفظ السمية")}
+              </Button>
+            </form>
+          </div>
         )}
 
         {staffError ? (
@@ -454,41 +491,6 @@ export function SettingsView() {
             </Button>
           </form>
         </div>
-      </Section>
-
-      {/* ========== الباز ========== */}
-      <Section
-        id="data"
-        icon={Database}
-        title={t("Vos données", "الداطا ديالك")}
-        explain={t(
-          "Où vivent vos articles, vos ventes et vos réparations.",
-          "فين كتسكن السلعة ديالك، البيعات والريباراسيون."
-        )}
-      >
-        <ReadOnlyRow
-          label={t("Hébergement", "الاستضافة")}
-          value="Supabase (PostgreSQL)"
-        />
-        <ReadOnlyRow
-          label={t("Photos", "التصاور")}
-          value={t(
-            "Compressées automatiquement avant l'envoi",
-            "كيتكومبريساو بوحدهم قبل ما يطلعو"
-          )}
-          tone="good"
-        />
-        <ReadOnlyRow
-          label={t("Réglages de cette page", "إعدادات هاد الصفحة")}
-          value={t("Sur cet appareil", "على هاد الجهاز")}
-          tone="warn"
-        />
-        <p className="pt-2 text-xs leading-relaxed text-slate-500">
-          {t(
-            "Les réglages ci-dessus sont enregistrés dans ce navigateur. Si vous ouvrez le système depuis une autre caisse, il faudra les saisir à nouveau — jusqu'à ce qu'ils soient déplacés en base.",
-            "الإعدادات اللي فوق محفوظين ف هاد الناڤيݣاتور. إلا حليتي السيستم من كايسة أخرى، غادي تعاود تكتبهم — حتى نهزوهم للباز دوني."
-          )}
-        </p>
       </Section>
     </div>
   );

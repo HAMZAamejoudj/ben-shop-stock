@@ -106,4 +106,5 @@ export interface ProductBrand {
   id: string;
   name: string;
   category: string;
+  logo?: string;
 }

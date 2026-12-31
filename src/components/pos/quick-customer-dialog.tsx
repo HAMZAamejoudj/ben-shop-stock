@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { usePosStore } from "@/stores/pos-store";
+import { useLocale } from "@/lib/i18n";
 import { toast } from "sonner";
 
 interface QuickCustomerDialogProps {
@@ -26,6 +27,7 @@ export function QuickCustomerDialog({
   open,
   onOpenChange,
 }: QuickCustomerDialogProps) {
+  const { t } = useLocale();
   const addCustomer = usePosStore((state) => state.addCustomer);
 
   const [name, setName] = useState("");
@@ -36,11 +38,11 @@ export function QuickCustomerDialog({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("كتب سمية الكليان.");
+      toast.error(t("Le nom du client est obligatoire.", "كتب سمية الكليان."));
       return;
     }
     if (!phone.trim() || phone.trim() === "+212") {
-      toast.error("كتب رقم التيليفون.");
+      toast.error(t("Le numéro de téléphone est obligatoire.", "كتب رقم التيليفون."));
       return;
     }
 
@@ -51,7 +53,12 @@ export function QuickCustomerDialog({
       notes: notes.trim() || undefined,
     });
 
-    toast.success(`الكليان "${newCustomer.name}" enregistré et associé à la vente.`);
+    toast.success(
+      t(
+        `Client "${newCustomer.name}" enregistré et associé à la vente.`,
+        `الكليان "${newCustomer.name}" تسجّل وتلصّق مع البيعة.`
+      )
+    );
     onOpenChange(false);
     setName("");
     setPhone("+212 ");
@@ -61,27 +68,30 @@ export function QuickCustomerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-md">
+      <DialogContent className="max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <div className="flex items-center gap-2 text-blue-600">
               <UserPlus className="h-5 w-5" />
-              <DialogTitle className="text-lg">كليان جديد</DialogTitle>
+              <DialogTitle className="text-lg">{t("Nouveau client comptoir", "كليان جديد")}</DialogTitle>
             </div>
             <DialogDescription className="text-xs">
-              سجّل الكليان بزربة باش البيعة والݣارانتي يمشيو على سميتو.
+              {t(
+                "Enregistrez rapidement les coordonnées du client pour rattacher la vente et la garantie.",
+                "سجّل الكليان بزربة باش البيعة والݣارانتي يمشيو على سميتو."
+              )}
             </DialogDescription>
           </DialogHeader>
 
           <div className="my-4 space-y-3">
             <div className="space-y-1">
               <Label htmlFor="cust-name" className="text-xs font-semibold">
-                السمية كاملة *
+                {t("Nom complet *", "السمية كاملة *")}
               </Label>
               <div className="relative">
                 <Input
                   id="cust-name"
-                  placeholder="مثلا: يوسف العمراني / شركة Tech SARL"
+                  placeholder={t("Ex: Youssef Amrani / Ste Tech SARL", "مثلا: يوسف العمراني / شركة Tech SARL")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="ps-9 h-10"
@@ -94,7 +104,7 @@ export function QuickCustomerDialog({
 
             <div className="space-y-1">
               <Label htmlFor="cust-phone" className="text-xs font-semibold">
-                رقم التيليفون *
+                {t("Téléphone mobile *", "رقم التيليفون *")}
               </Label>
               <div className="relative">
                 <Input
@@ -111,7 +121,7 @@ export function QuickCustomerDialog({
 
             <div className="space-y-1">
               <Label htmlFor="cust-email" className="text-xs font-semibold">
-                الإيميل (ماشي إجباري)
+                {t("Email (facultatif)", "الإيميل (ماشي إجباري)")}
               </Label>
               <div className="relative">
                 <Input
@@ -128,12 +138,12 @@ export function QuickCustomerDialog({
 
             <div className="space-y-1">
               <Label htmlFor="cust-notes" className="text-xs font-semibold">
-                ملاحظات / الشركة
+                {t("Remarques / Société", "ملاحظات / الشركة")}
               </Label>
               <div className="relative">
                 <Textarea
                   id="cust-notes"
-                  placeholder="مثلا: بغا فاتورة بـ ICE، كليان ديما كيجي…"
+                  placeholder={t("Ex: Demande de facture avec ICE, client fidèle...", "مثلا: بغا فاتورة بـ ICE، كليان ديما كيجي…")}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
@@ -150,13 +160,13 @@ export function QuickCustomerDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              خرج
+              {t("Annuler", "خرج")}
             </Button>
             <Button
               type="submit"
               className="bg-[#155DFC] hover:bg-blue-700 text-white"
             >
-              سجّل الكليان
+              {t("Enregistrer le client", "سجّل الكليان")}
             </Button>
           </DialogFooter>
         </form>

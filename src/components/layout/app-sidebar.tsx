@@ -5,16 +5,20 @@ import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
   Store,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { APP_CONFIG } from "@/lib/constants";
 import { useUIStore } from "@/stores/ui-store";
+import { useLocale } from "@/lib/i18n";
 import { SidebarNavigation } from "./sidebar-navigation";
 import { BrandLogo, BrandMark } from "./brand-logo";
 
 export function AppSidebar() {
   const { sidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useUIStore();
+  const { t } = useLocale();
 
   // Restore collapsed preference on client mount
   React.useEffect(() => {
@@ -32,28 +36,50 @@ export function AppSidebar() {
     <aside
       aria-label="Navigation principale"
       className={cn(
-        "hidden md:flex flex-col fixed inset-y-0 left-0 z-30 transition-all duration-300 ease-in-out border-r",
-        "bg-[#081A3B] border-[#0F2652] text-slate-100",
+        "hidden md:flex flex-col fixed inset-y-0 left-0 z-30 transition-all duration-300 ease-in-out",
+        "bg-[#081A3B] text-slate-100",
         sidebarCollapsed ? "w-20" : "w-64"
       )}
     >
-      {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between px-3 border-b border-[#0F2652]/80 shrink-0">
+      {/* Brand Header — full-bleed white bar aligned with AppHeader */}
+      <div className="flex h-16 items-center justify-between gap-2 bg-white px-3 border-b border-r border-[#E8EEF5] shadow-2xs shrink-0">
         <Link
           href="/"
           aria-label="Ben Alla Info - Tableau de bord"
           className={cn(
-            "flex items-center overflow-hidden transition-all duration-200 outline-none rounded-lg",
+            "flex items-center overflow-hidden transition-all duration-200 outline-none rounded-lg min-w-0",
             "focus-visible:ring-2 focus-visible:ring-blue-400",
-            sidebarCollapsed ? "justify-center w-full" : "justify-start w-full"
+            sidebarCollapsed ? "justify-center" : "flex-1 justify-start"
           )}
         >
           {sidebarCollapsed ? (
-            <BrandMark size={36} />
+            <BrandMark size={32} className="shadow-none border border-slate-200" />
           ) : (
-            <BrandLogo width={168} variant="plate" priority className="w-full" />
+            <BrandLogo width={172} variant="bare" priority className="w-full px-1" />
           )}
         </Link>
+
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          title={
+            sidebarCollapsed
+              ? t("Agrandir le menu", "كبّر المينو")
+              : t("Réduire le menu", "صغّر المينو")
+          }
+          aria-label={
+            sidebarCollapsed
+              ? t("Agrandir le menu", "كبّر المينو")
+              : t("Réduire le menu", "صغّر المينو")
+          }
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </button>
       </div>
 
       {/* Navigation Links */}
@@ -66,13 +92,19 @@ export function AppSidebar() {
         <button
           onClick={toggleSidebar}
           type="button"
-          aria-label={sidebarCollapsed ? "Agrandir le menu" : "Réduire le menu"}
+          aria-label={
+            sidebarCollapsed
+              ? t("Agrandir le menu", "كبّر المينو")
+              : t("Réduire le menu", "صغّر المينو")
+          }
           className={cn(
             "w-full flex items-center gap-2 rounded-lg py-2 px-3 text-xs font-medium text-slate-400 hover:text-white hover:bg-[#0F2652]/60 transition-colors duration-150 outline-none",
             sidebarCollapsed ? "justify-center px-0" : "justify-between"
           )}
         >
-          {!sidebarCollapsed && <span>Réduire la barre latérale</span>}
+          {!sidebarCollapsed && (
+            <span>{t("Réduire la barre latérale", "صغّر المينو")}</span>
+          )}
           {sidebarCollapsed ? (
             <ChevronRight className="h-4 w-4" />
           ) : (
@@ -96,7 +128,7 @@ export function AppSidebar() {
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" title="Magasin ouvert" />
               </div>
               <span className="text-[11px] text-slate-400 truncate">
-                Gestion de votre magasin
+                {t("Gestion de votre magasin", "تسيير المحل ديالك")}
               </span>
             </div>
           </div>

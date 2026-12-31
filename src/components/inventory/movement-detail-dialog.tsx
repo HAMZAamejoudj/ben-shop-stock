@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDateTime } from "@/lib/formatters";
+import { useLocale } from "@/lib/i18n";
 import type { StockMovement } from "@/types/inventory";
 
 interface MovementDetailDialogProps {
@@ -35,6 +36,7 @@ export function MovementDetailDialog({
   open,
   onOpenChange,
 }: MovementDetailDialogProps) {
+  const { t } = useLocale();
   if (!movement) return null;
 
   const isEntry = movement.quantityDelta > 0;
@@ -42,7 +44,7 @@ export function MovementDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-xl">
+      <DialogContent className="max-w-xl">
         <DialogHeader>
           <div className="flex items-center justify-between pr-4">
             <div className="flex items-center gap-2">
@@ -93,7 +95,7 @@ export function MovementDetailDialog({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  أشمن سلعة
+                  {t("Article concerné", "أشمن سلعة")}
                 </p>
                 <h4 className="mt-0.5 font-semibold text-slate-900">
                   {movement.productName}
@@ -101,7 +103,7 @@ export function MovementDetailDialog({
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>SKU: {movement.sku}</span>
                   <span>•</span>
-                  <span>الكود بار: {movement.barcode}</span>
+                  <span>{t("Code-barres", "الكود بار")}: {movement.barcode}</span>
                 </div>
               </div>
               <Button asChild size="sm" variant="outline" className="h-8 gap-1.5 shrink-0">
@@ -110,7 +112,7 @@ export function MovementDetailDialog({
                   onClick={() => onOpenChange(false)}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                  شوفها
+                  {t("Fiche", "شوفها")}
                 </Link>
               </Button>
             </div>
@@ -232,7 +234,7 @@ export function MovementDetailDialog({
 
         <div className="flex justify-end pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            سدّ
+            {t("Fermer", "سدّ")}
           </Button>
         </div>
       </DialogContent>

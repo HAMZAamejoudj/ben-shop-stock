@@ -18,6 +18,7 @@ import { formatCurrency } from "@/lib/formatters";
 import type { RepairRecord } from "@/types/repairs";
 import { toast } from "sonner";
 import { Calculator, FileText } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 
 interface QuoteRevisionDialogProps {
   repair: RepairRecord | null;
@@ -30,6 +31,7 @@ export function QuoteRevisionDialog({
   open,
   onOpenChange,
 }: QuoteRevisionDialogProps) {
+  const { t } = useLocale();
   const createQuoteRevision = useRepairsStore((state) => state.createQuoteRevision);
 
   const current = repair?.currentQuote;
@@ -62,25 +64,34 @@ export function QuoteRevisionDialog({
 
     if (result.success) {
       toast.success(
-        `الثمن الجديد رقم ${repair.quotes.length + 1} تسجّل (${formatCurrency(totalTTC)}). L'ancien devis est conservé dans l'historique.`
+        t(
+          `Révision de devis n°${repair.quotes.length + 1} créée (${formatCurrency(totalTTC)}). L'ancien devis est conservé dans l'historique.`,
+          `الثمن الجديد رقم ${repair.quotes.length + 1} تسجّل (${formatCurrency(totalTTC)}). الثمن القديم باقي محفوظ ف السجل.`
+        )
       );
       onOpenChange(false);
     } else {
-      toast.error(result.error || "Échec de la création du devis.");
+      toast.error(
+        result.error ||
+          t("Échec de la création du devis.", "ما قدرناش نسجّلو الثمن الجديد.")
+      );
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Calculator className="h-5 w-5 text-indigo-600" />
-            <span>بدّل الثمن —</span>
+            <span>{t("Réviser le devis —", "بدّل الثمن —")}</span>
             <span className="font-mono text-blue-600">{repair.repairNumber}</span>
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Émettez une nouvelle version (v{repair.quotes.length + 1}). Les versions antérieures sont archivées de manière immuable.
+            {t(
+              `Émettez une nouvelle version (v${repair.quotes.length + 1}). Les versions antérieures sont archivées de manière immuable.`,
+              `خرج نسخة جديدة (v${repair.quotes.length + 1}). النسخ القديمة كتبقى محفوظة.`
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -88,7 +99,7 @@ export function QuoteRevisionDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                ثمن الكشف (DH):
+                {t("Frais diagnostic (DH) :", "ثمن الكشف (DH):")}
               </Label>
               <Input
                 type="number"
@@ -101,7 +112,7 @@ export function QuoteRevisionDialog({
 
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                القطع (DH):
+                {t("Pièces estimées (DH) :", "القطع (DH):")}
               </Label>
               <Input
                 type="number"
@@ -116,7 +127,7 @@ export function QuoteRevisionDialog({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                اليد العاملة (DH):
+                {t("Main d'œuvre (DH) :", "اليد العاملة (DH):")}
               </Label>
               <Input
                 type="number"
@@ -129,7 +140,7 @@ export function QuoteRevisionDialog({
 
             <div>
               <Label className="text-[11px] text-slate-600 font-semibold">
-                مصاريف أخرى (DH):
+                {t("Autres frais (DH) :", "مصاريف أخرى (DH):")}
               </Label>
               <Input
                 type="number"
@@ -143,7 +154,7 @@ export function QuoteRevisionDialog({
 
           <div>
             <Label className="text-[11px] text-slate-600 font-semibold">
-              الريميز (DH):
+              {t("Remise accordée (DH) :", "الريميز (DH):")}
             </Label>
             <Input
               type="number"
@@ -156,10 +167,13 @@ export function QuoteRevisionDialog({
 
           <div>
             <Label className="text-[11px] text-slate-600 font-semibold">
-              علاش بدّلتي الثمن:
+              {t("Motif de la révision :", "علاش بدّلتي الثمن:")}
             </Label>
             <Textarea
-              placeholder="مثلا: ملي فكّيناه لقينا الكارط مير صدّات…"
+              placeholder={t(
+                "Ex: Découverte oxydation carte mère suite au démontage...",
+                "مثلا: ملي فكّيناه لقينا الكارط مير صدّات…"
+              )}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="min-h-[60px] text-xs border-slate-200 mt-1"
@@ -169,7 +183,7 @@ export function QuoteRevisionDialog({
           {/* Recalculated Total Preview */}
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
             <span className="font-bold text-slate-800">
-              الثمن الجديد كامل:
+              {t("Nouveau Total TTC :", "الثمن الجديد كامل:")}
             </span>
             <span className="font-mono font-extrabold text-base text-blue-600">
               {formatCurrency(totalTTC)}
@@ -184,7 +198,7 @@ export function QuoteRevisionDialog({
             onClick={() => onOpenChange(false)}
             className="text-xs h-9"
           >
-            خرج
+            {t("Annuler", "خرج")}
           </Button>
           <Button
             type="button"
@@ -193,7 +207,10 @@ export function QuoteRevisionDialog({
             className="text-xs h-9 bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5"
           >
             <FileText className="h-4 w-4" />
-            Émettre la révision n°{repair.quotes.length + 1}
+            {t(
+              `Émettre la révision n°${repair.quotes.length + 1}`,
+              `سجّل الثمن رقم ${repair.quotes.length + 1}`
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

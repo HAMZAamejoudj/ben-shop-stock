@@ -27,14 +27,14 @@ export default async function RepairDetailPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer dir="rtl">
+        <PageContainer>
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
             كنحمّلو الدوسي…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer dir="rtl" className="max-w-[1400px] py-6">
+      <PageContainer className="max-w-[1400px] py-6">
         <RepairDetailView repairId={resolved.id} />
       </PageContainer>
     </Suspense>
