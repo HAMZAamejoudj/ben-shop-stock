@@ -1,17 +1,14 @@
 import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductDetailView } from "@/components/products/product-detail-view";
-import { INITIAL_PRODUCTS } from "@/data/mock/products-data";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export function generateStaticParams() {
-  return INITIAL_PRODUCTS.map((p) => ({
-    id: p.id,
-  }));
-}
+// بلا generateStaticParams: السلعة كتسكن ف الباز دوني والـ id ديالها
+// كيتصاوب تما، فما كاين حتى رابط نعرفوه قبل الوقت. نقص الفونكسيون
+// كيخلي الصفحة تترندر ملي كتطلب — وهادا اللي بغينا.
 
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
@@ -25,14 +22,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <PageContainer dir="rtl">
+        <PageContainer>
           <div className="h-64 flex items-center justify-center text-sm text-slate-400">
             كنحلّو دوسي السلعة…
           </div>
         </PageContainer>
       }
     >
-      <PageContainer dir="rtl">
+      <PageContainer>
         <ProductDetailView productId={resolved.id} />
       </PageContainer>
     </Suspense>

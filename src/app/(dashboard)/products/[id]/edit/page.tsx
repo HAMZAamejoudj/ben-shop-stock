@@ -1,16 +1,13 @@
 import { Suspense } from "react";
 import { EditProductClient } from "./edit-product-client";
-import { INITIAL_PRODUCTS } from "@/data/mock/products-data";
 
 export const metadata = {
   title: "Modifier le produit | Ben Alla Info Management",
 };
 
-export function generateStaticParams() {
-  return INITIAL_PRODUCTS.map((p) => ({
-    id: p.id,
-  }));
-}
+// بلا generateStaticParams: السلعة كتسكن ف الباز دوني والـ id ديالها
+// كيتصاوب تما، فما كاين حتى رابط نعرفوه قبل الوقت. نقص الفونكسيون
+// كيخلي الصفحة تترندر ملي كتطلب — وهادا اللي بغينا.
 
 export default function EditProductPage() {
   return (

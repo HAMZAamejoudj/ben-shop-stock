@@ -1,6 +1,15 @@
 import { create } from "zustand";
 import type { Product } from "@/types/product";
-import { INITIAL_PRODUCTS } from "@/data/mock/products-data";
+import * as db from "@/lib/data/products";
+import { reportSaveFailure } from "@/lib/data/save-failure";
+
+/**
+ * السلعة كتسكن ف Supabase.
+ *
+ * الكتابة متفائلة: كنبدّلو الشاشة دغيا وكنصيفطو للباز من بعد. إلا طاحت
+ * الكتابة، كنرجعو الحالة القديمة وكنقولو لمول المحل بصوت عالي — حيت
+ * شي حاجة باينة محفوظة وهي ما تحفظاتش هي أسوأ من إيرور باين.
+ */
 
 interface ProductsState {
   products: Product[];
@@ -9,6 +18,11 @@ interface ProductsState {
   selectedBrand: string;
   selectedStockStatus: string;
   selectedIds: string[];
+
+  /** false حتى توصل السلعة من الباز */
+  hydrated: boolean;
+  loadError: string | null;
+  loadFromDb: () => Promise<void>;
 
   // Filter setters
   setSearchQuery: (query: string) => void;
@@ -33,7 +47,22 @@ interface ProductsState {
 }
 
 export const useProductsStore = create<ProductsState>((set, get) => ({
-  products: INITIAL_PRODUCTS,
+  products: [],
+  hydrated: false,
+  loadError: null,
+
+  loadFromDb: async () => {
+    try {
+      const products = await db.fetchProducts();
+      set({ products, hydrated: true, loadError: null });
+    } catch (e) {
+      set({
+        hydrated: true,
+        loadError: e instanceof Error ? e.message : String(e),
+      });
+    }
+  },
+
   searchQuery: "",
   selectedCategory: "all",
   selectedBrand: "all",
@@ -69,21 +98,28 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
   getProduct: (id) => get().products.find((p) => p.id === id),
 
   addProduct: (productData) => {
-    const id = `prod-${Date.now().toString().slice(-4)}`;
     const now = new Date().toISOString();
     const newProduct: Product = {
       ...productData,
-      id,
+      // uuid حقيقي: هادا هو المفتاح ديالها ف الباز حتى هو
+      id: crypto.randomUUID(),
       createdAt: now,
       updatedAt: now,
     };
-    set((state) => ({
-      products: [newProduct, ...state.products],
-    }));
+    set((state) => ({ products: [newProduct, ...state.products] }));
+
+    db.insertProduct(newProduct).catch((e) => {
+      set((state) => ({
+        products: state.products.filter((p) => p.id !== newProduct.id),
+      }));
+      reportSaveFailure("ما تسجلاتش السلعة", newProduct.name, e);
+    });
+
     return newProduct;
   },
 
   updateProduct: (id, updates) => {
+    const before = get().products.find((p) => p.id === id);
     set((state) => ({
       products: state.products.map((p) =>
         p.id === id
@@ -91,20 +127,41 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
           : p
       ),
     }));
+
+    db.updateProduct(id, updates).catch((e) => {
+      if (before) {
+        set((state) => ({
+          products: state.products.map((p) => (p.id === id ? before : p)),
+        }));
+      }
+      reportSaveFailure("ما تبدّلاتش السلعة", before?.name ?? id, e);
+    });
   },
 
   deleteProduct: (id) => {
+    const before = get().products;
     set((state) => ({
       products: state.products.filter((p) => p.id !== id),
       selectedIds: state.selectedIds.filter((item) => item !== id),
     }));
+
+    db.deleteProducts([id]).catch((e) => {
+      set({ products: before });
+      reportSaveFailure("ما تحيداتش السلعة", id, e);
+    });
   },
 
   deleteProducts: (ids) => {
+    const before = get().products;
     set((state) => ({
       products: state.products.filter((p) => !ids.includes(p.id)),
       selectedIds: [],
     }));
+
+    db.deleteProducts(ids).catch((e) => {
+      set({ products: before });
+      reportSaveFailure("ما تحيداتش السلعة", `${ids.length} ديال السلع`, e);
+    });
   },
 
   duplicateProduct: (id) => {
@@ -114,7 +171,7 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
     const randomSuffix = Math.floor(100 + Math.random() * 900);
     const newProduct: Product = {
       ...target,
-      id: `prod-${Date.now().toString().slice(-4)}`,
+      id: crypto.randomUUID(),
       name: `${target.name} (Copie)`,
       sku: `${target.sku}-CPY${randomSuffix}`,
       barcode: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
@@ -123,15 +180,21 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       updatedAt: new Date().toISOString(),
     };
 
-    set((state) => ({
-      products: [newProduct, ...state.products],
-    }));
+    set((state) => ({ products: [newProduct, ...state.products] }));
+
+    db.insertProduct(newProduct).catch((e) => {
+      set((state) => ({
+        products: state.products.filter((p) => p.id !== newProduct.id),
+      }));
+      reportSaveFailure("ما تنسخاتش السلعة", newProduct.name, e);
+    });
+
     return newProduct;
   },
 
-  resetToDefault: () =>
-    set({
-      products: INITIAL_PRODUCTS,
-      selectedIds: [],
-    }),
+  /** كيعاود يجيب السلعة من الباز — ماشي كيرجع للموك */
+  resetToDefault: () => {
+    set({ selectedIds: [] });
+    void get().loadFromDb();
+  },
 }));

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { DataBoot } from "@/components/providers/data-boot";
 
 export const metadata = {
   title: "Tableau de bord | Ben Alla Info Management",
@@ -7,5 +8,9 @@ export const metadata = {
 };
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <DashboardShell>
+      <DataBoot>{children}</DataBoot>
+    </DashboardShell>
+  );
 }
