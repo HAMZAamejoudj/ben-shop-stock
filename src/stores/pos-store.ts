@@ -14,7 +14,8 @@ import {
   executeCheckoutSale,
   type CheckoutResult,
 } from "./pos-store-helpers";
-import { nextReference, insertSale, fetchSales } from "@/lib/data/sales";
+import { checkoutSaleInDb, fetchSales } from "@/lib/data/sales";
+import { useInventoryStore } from "./inventory-store";
 import * as catalogDb from "@/lib/data/catalog";
 import { reportSaveFailure } from "@/lib/data/save-failure";
 
@@ -408,22 +409,36 @@ export const usePosStore = create<PosState>((set, get) => ({
 
     set({ isProcessingSale: true });
     try {
-      // الأرقام من الباز قبل أي حاجة: إلا ما قدرناش نجيبوهم، ما
-      // كنبيعوش. بيعة بلا رقم متسلسل ماشي بيعة قانونية، وتيكي
-      // بزوج أرقام كيكسر الكونتابيليتي.
-      let saleId: string;
-      let receiptNumber: string;
+      // البيعة كتوقع ف الباز الأول، ف عملية وحدة: الرقم، البيعة،
+      // البنود، نقصان الستوك والسيريالات. إلا طاحت، ما تبدل
+      // والو — لا ستوك لا رقم. وعاد كنعمرو الشاشة بالأرقام اللي
+      // رجعات بيهم.
+      let saved: Awaited<ReturnType<typeof checkoutSaleInDb>>;
       try {
-        [saleId, receiptNumber] = await Promise.all([
-          nextReference("VTE"),
-          nextReference("TCK"),
-        ]);
-      } catch {
+        saved = await checkoutSaleInDb({
+          items: cart.map((item) => ({
+            product_id: item.productId,
+            quantity: item.quantity,
+            unit_price_ttc: item.unitPrice,
+            discount_amount: item.discount?.amount ?? 0,
+            serial_number: item.selectedSerial,
+          })),
+          paymentMethod,
+          customerId: selectedCustomer?.id,
+          customerName: selectedCustomer?.name,
+          customerPhone: selectedCustomer?.phone,
+          cashReceived: paymentMethod === "cash" ? cashReceived : undefined,
+          paymentReference: paymentReference || undefined,
+          cartDiscount: cartDiscount?.amount ?? 0,
+        });
+      } catch (e) {
         set({ isProcessingSale: false });
         return {
           success: false,
           error:
-            "ما قدرناش نجيبو رقم التيكي من الباز. تشيك الكونيكسيون وعاود جرّب — ما بعناش حتى حاجة.",
+            e instanceof Error
+              ? `ما تسجلاتش البيعة: ${e.message}`
+              : "ما تسجلاتش البيعة. ما بعنا حتى حاجة — عاود جرّب.",
         };
       }
 
@@ -434,8 +449,8 @@ export const usePosStore = create<PosState>((set, get) => ({
         paymentMethod,
         cashReceived,
         paymentReference,
-        saleId,
-        receiptNumber,
+        saleId: saved.id,
+        receiptNumber: saved.receiptNumber,
       });
 
       if (!result.success || !result.sale) {
@@ -456,12 +471,10 @@ export const usePosStore = create<PosState>((set, get) => ({
         isProcessingSale: false,
       }));
 
-      // الستوك ديجا نقص عبر recordMovement جوا الهيلبر. اللي باقي
-      // هو البيعة راسها. إلا طاحت، كنقولوها بصوت عالي: الحركة
-      // مكتوبة والبيعة لا، وخاص شي واحد يصلحها بيدو.
-      insertSale(completedSale).catch((e) => {
-        reportSaveFailure("ما تسجلاتش البيعة", completedSale.receiptNumber, e);
-      });
+      // الستوك تنقص ف الباز. كنعاودو نجيبو السلعة والجورنال باش
+      // الشاشة توري الكميات الحقيقية.
+      void useProductsStore.getState().loadFromDb();
+      void useInventoryStore.getState().loadFromDb();
 
       return { success: true, sale: completedSale };
     } catch {

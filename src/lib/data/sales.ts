@@ -208,3 +208,79 @@ export async function fetchSales(limit = 500): Promise<Sale[]> {
     status: row.status,
   })) as Sale[];
 }
+
+export interface CheckoutLine {
+  product_id: string;
+  quantity: number;
+  unit_price_ttc: number;
+  discount_amount?: number;
+  serial_number?: string;
+}
+
+export interface CheckoutParams {
+  items: CheckoutLine[];
+  paymentMethod: "cash" | "card" | "transfer";
+  customerId?: string;
+  customerName?: string;
+  customerPhone?: string;
+  cashReceived?: number;
+  paymentReference?: string;
+  cartDiscount?: number;
+  notes?: string;
+}
+
+/**
+ * البيعة كاملة ف عملية وحدة ف الباز.
+ *
+ * ماشي اختيار ديال تصميم — الباز كترفض الكتابة المباشرة ف sales
+ * و sale_items (ما كايناش سياسة INSERT)، والطريقة الوحيدة هي هاد
+ * الدالة. وهادشي هو الصحيح: الرقم، البيعة، البنود، نقصان الستوك،
+ * والسيريالات كيوقعو بجوج ولا ما كيوقع والو. ما كاينش حال اللي
+ * فيه الستوك ينقص والبيعة ما تتسجلش.
+ *
+ * كترجع رقم التيكي والمجاميع كما حسباتهم الباز — هادوك هوما
+ * الصحاح، ماشي اللي حسبنا ف البراوزر.
+ */
+export async function checkoutSaleInDb(params: CheckoutParams): Promise<{
+  id: string;
+  receiptNumber: string;
+  reference: string;
+  subtotalHT: number;
+  totalVAT: number;
+  discountAmount: number;
+  totalTTC: number;
+  totalQuantity: number;
+  changeGiven: number | null;
+  createdAt: string;
+  cashierName: string;
+}> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("checkout_sale", {
+    p_items: params.items,
+    p_payment_method: params.paymentMethod,
+    p_customer_id: params.customerId ?? null,
+    p_customer_name: params.customerName ?? null,
+    p_customer_phone: params.customerPhone ?? null,
+    p_cash_received: params.cashReceived ?? null,
+    p_payment_reference: params.paymentReference ?? null,
+    p_cart_discount: params.cartDiscount ?? 0,
+    p_notes: params.notes ?? null,
+  });
+  if (error) throw new Error(error.message);
+
+  const row = data as Record<string, unknown>;
+  const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
+  return {
+    id: String(row.id),
+    receiptNumber: String(row.receipt_number),
+    reference: String(row.reference),
+    subtotalHT: n(row.subtotal_ht),
+    totalVAT: n(row.total_vat),
+    discountAmount: n(row.discount_amount),
+    totalTTC: n(row.total_ttc),
+    totalQuantity: n(row.total_quantity),
+    changeGiven: row.change_given === null ? null : n(row.change_given),
+    createdAt: String(row.created_at),
+    cashierName: String(row.cashier_name ?? ""),
+  };
+}

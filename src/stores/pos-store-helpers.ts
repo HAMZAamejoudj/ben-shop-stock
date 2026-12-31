@@ -322,29 +322,11 @@ export function executeCheckoutSale(params: {
     reference: paymentReference || undefined,
   };
 
-  for (const item of cart) {
-    const movResult = inventoryStore.recordMovement({
-      productId: item.productId,
-      type: "SALE_POS",
-      typeLabel: "تباعت ف الكيس",
-      quantityDelta: -item.quantity,
-      reason: `Vente caisse ticket ${receiptNumber}`,
-      reference: saleId,
-      serials: item.selectedSerial ? [item.selectedSerial] : undefined,
-      user: "Yassine B.",
-    });
-
-    if (!movResult.success) {
-      return {
-        success: false,
-        error: movResult.error || "Échec lors de la déduction du stock.",
-      };
-    }
-
-    if (item.selectedSerial) {
-      inventoryStore.updateSerialStatus(item.selectedSerial, "sold");
-    }
-  }
+  // الستوك ما كينقصش هنا. checkout_sale ف الباز كتسجل البيعة
+  // وكتنقص الستوك وكتسنّف السيريالات ف عملية وحدة: إلا طاحت شي
+  // حاجة، ما كيوقع والو. قبل، كنا كننقصو الستوك هنا وكنسجلو
+  // البيعة من بعد — ومن هنا جات المشكلة ديال 13:21، ملي خرجات
+  // السلعة من الستوك وما بقا حتى أثر ديال البيعة.
 
   const completedSale: Sale = {
     id: saleId,
