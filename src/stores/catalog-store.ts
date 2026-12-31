@@ -4,6 +4,8 @@ import type { Supplier } from "@/types/partners";
 import { PRODUCT_CATEGORIES, PRODUCT_BRANDS } from "@/data/mock/products-data";
 import { INITIAL_SUPPLIERS } from "@/data/mock/partners-data";
 import { useProductsStore } from "./products-store";
+import * as db from "@/lib/data/catalog";
+import { reportSaveFailure } from "@/lib/data/save-failure";
 
 type Result = { success: boolean; error?: string };
 
@@ -32,15 +34,10 @@ interface CatalogState {
   updateSupplier: (id: string, updates: Partial<Supplier>) => Result;
   deleteSupplier: (id: string) => Result;
   getSupplier: (id: string) => Supplier | undefined;
-}
 
-const slug = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  /** كيجيب اللوائح من الباز. كيتنادى مرة ملي كتحل لابليكاسيون. */
+  loadCatalog: () => Promise<void>;
+}
 
 /** Products referencing a category / brand / supplier by name. */
 function countProductsBy(field: "category" | "brand" | "supplier", name: string) {
@@ -63,9 +60,20 @@ function renameOnProducts(
 }
 
 export const useCatalogStore = create<CatalogState>((set, get) => ({
+  // كنبداو باللوائح المحلية باش الشاشة ما تبانش خاوية ف أول لحظة،
+  // ومن بعد loadCatalog كيعوضهم باللي كاين ف الباز.
   categories: PRODUCT_CATEGORIES,
   brands: PRODUCT_BRANDS,
   suppliers: INITIAL_SUPPLIERS,
+
+  loadCatalog: async () => {
+    const [categories, brands, suppliers] = await Promise.all([
+      db.fetchCategories(),
+      db.fetchBrands(),
+      db.fetchSuppliers(),
+    ]);
+    set({ categories, brands, suppliers });
+  },
 
   /* ---------------------------------------------------------------- */
   /*  Categories                                                       */
@@ -78,16 +86,19 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       return { success: false, error: `La famille "${clean}" existe déjà.` };
     }
 
-    set((state) => ({
-      categories: [
-        ...state.categories,
-        {
-          id: slug(clean) || `cat-${Date.now()}`,
-          name: clean,
-          subCategories: subCategories.map((s) => s.trim()).filter(Boolean),
-        },
-      ],
-    }));
+    // الباز كتسنى uuid، ماشي slug. الـ slug بقا غير ف الروابط.
+    const row = {
+      id: crypto.randomUUID(),
+      name: clean,
+      subCategories: subCategories.map((s) => s.trim()).filter(Boolean),
+    };
+    const before = get().categories;
+    set((state) => ({ categories: [...state.categories, row] }));
+
+    db.insertCategory(row).catch((e) => {
+      set({ categories: before });
+      reportSaveFailure("ما تزاداتش العائلة", clean, e);
+    });
     return { success: true };
   },
 
@@ -108,17 +119,18 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
     // The articles carry the name, so they have to follow it.
     renameOnProducts("category", existing.name, clean);
 
+    const shelves = subCategories.map((s) => s.trim()).filter(Boolean);
+    const before = get().categories;
     set((state) => ({
       categories: state.categories.map((c) =>
-        c.id === id
-          ? {
-              ...c,
-              name: clean,
-              subCategories: subCategories.map((s) => s.trim()).filter(Boolean),
-            }
-          : c
+        c.id === id ? { ...c, name: clean, subCategories: shelves } : c
       ),
     }));
+
+    db.updateCategory(id, clean, shelves).catch((e) => {
+      set({ categories: before });
+      reportSaveFailure("ما تبدلاتش العائلة", clean, e);
+    });
     return { success: true };
   },
 
@@ -134,7 +146,12 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       };
     }
 
+    const before = get().categories;
     set((state) => ({ categories: state.categories.filter((c) => c.id !== id) }));
+    db.deleteCategory(id).catch((e) => {
+      set({ categories: before });
+      reportSaveFailure("ما تمسحاتش العائلة", existing.name, e);
+    });
     return { success: true };
   },
 
@@ -149,12 +166,14 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       return { success: false, error: `La marque "${clean}" existe déjà.` };
     }
 
-    set((state) => ({
-      brands: [
-        ...state.brands,
-        { id: slug(clean) || `brand-${Date.now()}`, name: clean, category },
-      ],
-    }));
+    const row = { id: crypto.randomUUID(), name: clean, category };
+    const before = get().brands;
+    set((state) => ({ brands: [...state.brands, row] }));
+
+    db.insertBrand(row).catch((e) => {
+      set({ brands: before });
+      reportSaveFailure("ما تزاداتش المارك", clean, e);
+    });
     return { success: true };
   },
 
@@ -174,11 +193,17 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
 
     renameOnProducts("brand", existing.name, clean);
 
+    const before = get().brands;
     set((state) => ({
       brands: state.brands.map((b) =>
         b.id === id ? { ...b, name: clean, category } : b
       ),
     }));
+
+    db.updateBrand(id, clean, category).catch((e) => {
+      set({ brands: before });
+      reportSaveFailure("ما تبدلاتش المارك", clean, e);
+    });
     return { success: true };
   },
 
@@ -194,7 +219,12 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       };
     }
 
+    const before = get().brands;
     set((state) => ({ brands: state.brands.filter((b) => b.id !== id) }));
+    db.deleteBrand(id).catch((e) => {
+      set({ brands: before });
+      reportSaveFailure("ما تمسحاتش المارك", existing.name, e);
+    });
     return { success: true };
   },
 
@@ -212,17 +242,19 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       return { success: false, error: `Le fournisseur "${clean}" existe déjà.` };
     }
 
-    set((state) => ({
-      suppliers: [
-        ...state.suppliers,
-        {
-          ...data,
-          name: clean,
-          id: `sup-${Date.now().toString().slice(-6)}`,
-          createdAt: new Date().toISOString(),
-        },
-      ],
-    }));
+    const row: Supplier = {
+      ...data,
+      name: clean,
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+    };
+    const before = get().suppliers;
+    set((state) => ({ suppliers: [...state.suppliers, row] }));
+
+    db.insertSupplier(row).catch((e) => {
+      set({ suppliers: before });
+      reportSaveFailure("ما تزادش الفورنيسور", clean, e);
+    });
     return { success: true };
   },
 
@@ -244,9 +276,16 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       updates = { ...updates, name: clean };
     }
 
+    const patch = updates;
+    const before = get().suppliers;
     set((state) => ({
-      suppliers: state.suppliers.map((s) => (s.id === id ? { ...s, ...updates } : s)),
+      suppliers: state.suppliers.map((s) => (s.id === id ? { ...s, ...patch } : s)),
     }));
+
+    db.updateSupplier(id, patch).catch((e) => {
+      set({ suppliers: before });
+      reportSaveFailure("ما تبدلش الفورنيسور", existing.name, e);
+    });
     return { success: true };
   },
 
@@ -262,7 +301,12 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
       };
     }
 
+    const before = get().suppliers;
     set((state) => ({ suppliers: state.suppliers.filter((s) => s.id !== id) }));
+    db.deleteSupplier(id).catch((e) => {
+      set({ suppliers: before });
+      reportSaveFailure("ما تمسحش الفورنيسور", existing.name, e);
+    });
     return { success: true };
   },
 

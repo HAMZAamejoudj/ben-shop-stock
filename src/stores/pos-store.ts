@@ -15,7 +15,8 @@ import {
   executeCheckoutSale,
   type CheckoutResult,
 } from "./pos-store-helpers";
-import { nextReference, insertSale } from "@/lib/data/sales";
+import { nextReference, insertSale, fetchSales } from "@/lib/data/sales";
+import * as catalogDb from "@/lib/data/catalog";
 import { reportSaveFailure } from "@/lib/data/save-failure";
 
 interface PosState {
@@ -166,16 +167,21 @@ export const usePosStore = create<PosState>((set, get) => ({
   setLastCompletedSale: (lastCompletedSale) => set({ lastCompletedSale }),
 
   addCustomer: (customerData) => {
-    const id = `cust-${Date.now().toString().slice(-4)}`;
     const newCustomer: Customer = {
       ...customerData,
-      id,
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
     };
+    const before = get().customers;
     set((state) => ({
       customers: [newCustomer, ...state.customers],
       selectedCustomer: newCustomer,
     }));
+
+    catalogDb.insertCustomer(newCustomer).catch((e) => {
+      set({ customers: before, selectedCustomer: null });
+      reportSaveFailure("ما تزادش الكليان", newCustomer.name, e);
+    });
     return newCustomer;
   },
 
@@ -200,11 +206,17 @@ export const usePosStore = create<PosState>((set, get) => ({
     }
 
     const updated = { ...existing, ...updates };
+    const before = get().customers;
     set((state) => ({
       customers: state.customers.map((c) => (c.id === id ? updated : c)),
       selectedCustomer:
         state.selectedCustomer?.id === id ? updated : state.selectedCustomer,
     }));
+
+    catalogDb.updateCustomer(id, updates).catch((e) => {
+      set({ customers: before });
+      reportSaveFailure("ما تبدلش الكليان", existing.name, e);
+    });
     return { success: true };
   },
 
@@ -220,11 +232,17 @@ export const usePosStore = create<PosState>((set, get) => ({
       };
     }
 
+    const before = get().customers;
     set((state) => ({
       customers: state.customers.filter((c) => c.id !== id),
       selectedCustomer:
         state.selectedCustomer?.id === id ? null : state.selectedCustomer,
     }));
+
+    catalogDb.deleteCustomer(id).catch((e) => {
+      set({ customers: before });
+      reportSaveFailure("ما تمسحش الكليان", existing.name, e);
+    });
     return { success: true };
   },
 
@@ -462,9 +480,13 @@ export const usePosStore = create<PosState>((set, get) => ({
       cashReceived: 0,
       paymentReference: "",
       isProcessingSale: false,
-      sales: INITIAL_SALES,
-      customers: INITIAL_CUSTOMERS,
       lastCompletedSale: null,
     });
+
+    // التيكي كيتخوى، ولكن البيعات والكليان كيعاودو يجيو من الباز:
+    // الموك كان كيمحي البيعات الحقيقية من الشاشة.
+    Promise.all([fetchSales(), catalogDb.fetchCustomers()])
+      .then(([sales, customers]) => set({ sales, customers }))
+      .catch((e) => reportSaveFailure("ما قدرناش نعاودو نجيبو البيعات", "", e));
   },
 }));

@@ -12,6 +12,8 @@ import { usePosStore } from "@/stores/pos-store";
 import { fetchSales } from "@/lib/data/sales";
 import { useRepairsStore } from "@/stores/repairs-store";
 import { fetchRepairs } from "@/lib/data/repairs";
+import { useCatalogStore } from "@/stores/catalog-store";
+import { fetchCustomers } from "@/lib/data/catalog";
 
 /**
  * كيعمّر الستورات من Supabase مرة وحدة ملي كتحل الأبليكاسيون.
@@ -26,6 +28,7 @@ export function DataBoot({ children }: { children: React.ReactNode }) {
   const loadError = useProductsStore((s) => s.loadError);
   const loadFromDb = useProductsStore((s) => s.loadFromDb);
   const loadInventory = useInventoryStore((s) => s.loadFromDb);
+  const loadCatalog = useCatalogStore((s) => s.loadCatalog);
 
   const [attempt, setAttempt] = React.useState(0);
 
@@ -58,38 +61,41 @@ export function DataBoot({ children }: { children: React.ReactNode }) {
         }
       }
 
-      await loadRefs().catch(() => {});
+      // الجدول ديال السميات واللوائح المرجعية بجوج: ما كيعتمدش
+      // واحد على الآخر، فكيمشيو ف نفس الوقت.
+      await Promise.all([
+        loadRefs().catch(() => {}),
+        loadCatalog().catch(() => {}),
+      ]);
       if (!alive) return;
       await loadFromDb();
       // الحركات ماشي حرجة بحال السلعة: إلا طاحو، الجورنال كيبان خاوي
       // ولكن المحل كيخدم. فما كنحبسوش الأبليكاسيون عليهم.
       if (alive) await loadInventory().catch(() => {});
 
-      // البيعات: كنكتبوهم ف ستور الكيس من برا بدل ما نزيدو فيه
-      // أكسيون. داك الملف محبوس دابا عند خدمة أخرى، وستور Zustand
-      // كيقبل setState من برا بلا ما نمسّو.
+      // البيعات والكليان والريباراسيون: هادو ما كيحبسوش المحل.
+      // إلا ما وصلاتش شي ليستة، الكيس باقي كيبيع والأتولي باقي
+      // خدامة — فكنجيبوهم ف نفس الوقت وكل وحدة كتطيح بوحدها.
       if (alive) {
-        try {
-          usePosStore.setState({ sales: await fetchSales() });
-        } catch {
-          // ليستة البيعات ماشي حرجة باش يخدم المحل
+        const [sales, customers, repairs] = await Promise.all([
+          fetchSales().catch(() => null),
+          fetchCustomers().catch(() => null),
+          fetchRepairs().catch(() => null),
+        ]);
+        if (!alive) return;
+        if (sales || customers) {
+          usePosStore.setState({
+            ...(sales ? { sales } : {}),
+            ...(customers ? { customers } : {}),
+          });
         }
-      }
-
-      // الريباراسيون: حتى هوما من برا. الستور ديالهم كيتعاد ترتيبو
-      // ف خدمة أخرى دابا، وZustand كيقبل setState من برا.
-      if (alive) {
-        try {
-          useRepairsStore.setState({ repairs: await fetchRepairs() });
-        } catch {
-          // الأتولي كتبقى خدامة حتى إلا ما وصلاتش الليستة
-        }
+        if (repairs) useRepairsStore.setState({ repairs });
       }
     })();
     return () => {
       alive = false;
     };
-  }, [loadFromDb, loadInventory, attempt]);
+  }, [loadFromDb, loadInventory, loadCatalog, attempt]);
 
   if (loadError) {
     return (
