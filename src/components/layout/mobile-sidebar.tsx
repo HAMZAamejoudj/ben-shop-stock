@@ -7,6 +7,7 @@ import { useUIStore } from "@/stores/ui-store";
 import { useLocale } from "@/lib/i18n";
 import { SidebarNavigation } from "./sidebar-navigation";
 import { BrandLogo } from "./brand-logo";
+import { SidebarInstallCard } from "@/components/shared/sidebar-install-card";
 
 export function MobileSidebar() {
   const { mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
@@ -69,6 +70,9 @@ export function MobileSidebar() {
             onItemClick={() => setMobileSidebarOpen(false)}
           />
         </React.Suspense>
+
+        {/* PWA Install Card */}
+        <SidebarInstallCard collapsed={false} />
 
         {/* Bottom Store Identity */}
         <div className="p-3 border-t border-[#0F2652] bg-[#06142e]/60 shrink-0">

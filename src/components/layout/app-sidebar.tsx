@@ -15,6 +15,7 @@ import { useUIStore } from "@/stores/ui-store";
 import { useLocale } from "@/lib/i18n";
 import { SidebarNavigation } from "./sidebar-navigation";
 import { BrandLogo, BrandMark } from "./brand-logo";
+import { SidebarInstallCard } from "@/components/shared/sidebar-install-card";
 
 export function AppSidebar() {
   const { sidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useUIStore();
@@ -86,6 +87,9 @@ export function AppSidebar() {
       <React.Suspense fallback={<div className="flex-1" />}>
         <SidebarNavigation collapsed={sidebarCollapsed} />
       </React.Suspense>
+
+      {/* PWA Install Card */}
+      <SidebarInstallCard collapsed={sidebarCollapsed} />
 
       {/* Collapse / Expand Toggle Button */}
       <div className="px-3 py-2 border-t border-[#0F2652]/70 shrink-0">
