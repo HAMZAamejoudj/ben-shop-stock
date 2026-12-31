@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, Menu, ScanLine, Languages } from "lucide-react";
+import { Search, Menu, ScanLine, Languages, Download } from "lucide-react";
 import { useUIStore } from "@/stores/ui-store";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -9,11 +9,14 @@ import { StoreSelector } from "@/components/shared/store-selector";
 import { NotificationsPopover } from "@/components/shared/notifications-popover";
 import { UserNav } from "@/components/shared/user-nav";
 import { TicketScanDialog } from "@/components/shared/ticket-scan-dialog";
+import { usePwaStore } from "@/components/shared/pwa-register";
 
 export function AppHeader() {
   const { setMobileSidebarOpen, toggleCommand } = useUIStore();
   const { locale, setLocale, t } = useLocale();
   const [scanOpen, setScanOpen] = React.useState(false);
+  const deferredPrompt = usePwaStore((s) => s.deferredPrompt);
+  const installApp = usePwaStore((s) => s.installApp);
 
   // F2 anywhere opens the counter scanner — hands stay on the barcode reader.
   React.useEffect(() => {
@@ -97,6 +100,19 @@ export function AppHeader() {
             الدارجة
           </button>
         </div>
+
+        {deferredPrompt && (
+          <button
+            type="button"
+            onClick={() => void installApp()}
+            title={t("Installer l'application", "تيليشارجي التطبيق")}
+            aria-label={t("Installer l'application", "تيليشارجي التطبيق")}
+            className="flex h-9 w-9 sm:h-10 sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-0 sm:px-3 text-xs font-semibold text-[#155DFC] hover:bg-blue-100 transition-colors shrink-0 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-400"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            <span className="hidden lg:inline">{t("Installer", "تيليشارجي")}</span>
+          </button>
+        )}
 
         <button
           type="button"

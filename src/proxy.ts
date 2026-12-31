@@ -78,6 +78,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // بلا matcher كيدوز حتى على الصور والـ CSS، وكيحبسهم
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
