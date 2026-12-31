@@ -189,32 +189,84 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
   addPart: (repairId, partInput) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     const { repairs, result } = applyAddPart(get().repairs, repair, partInput);
-    if (repairs) set({ repairs });
+    if (repairs) {
+      set({ repairs });
+      const added = repairs
+        .find((r) => r.id === repairId)
+        ?.parts.find((x) => !repair.parts.some((o) => o.id === x.id));
+      if (added) {
+        // الـ id المحلي مؤقت. كنبدلوه بديال الباز باش consumePart
+        // من بعد تلقى القطعة الصحيحة.
+        db.addPart(repairId, added)
+          .then((realId) => {
+            set((st) => ({
+              repairs: st.repairs.map((r) =>
+                r.id !== repairId
+                  ? r
+                  : {
+                      ...r,
+                      parts: r.parts.map((x) =>
+                        x.id === added.id ? { ...x, id: realId } : x
+                      ),
+                    }
+              ),
+            }));
+          })
+          .catch((e) => {
+            set({ repairs: before });
+            reportSaveFailure("ما تزاداتش القطعة", added.productName, e);
+          });
+      }
+    }
     return result;
   },
 
   consumePart: (repairId, partId, actor) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     const { repairs, result } = applyConsumePart(get().repairs, repair, partId, actor);
-    if (repairs) set({ repairs });
+    if (repairs) {
+      set({ repairs });
+      // الباز كتنقص الستوك وكتكتب الحركة ف نفس العملية.
+      db.consumePart(partId).catch((e) => {
+        set({ repairs: before });
+        reportSaveFailure("ما تحسباتش القطعة", partId, e);
+      });
+    }
     return result;
   },
 
   removePart: (repairId, partId) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     const { repairs, result } = applyRemovePart(get().repairs, repair, partId);
-    if (repairs) set({ repairs });
+    if (repairs) {
+      set({ repairs });
+      db.removePart(partId).catch((e) => {
+        set({ repairs: before });
+        reportSaveFailure("ما تحيداتش القطعة", partId, e);
+      });
+    }
     return result;
   },
 
   createQuoteRevision: (repairId, quoteInput, actor) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     const { repairs, result } = applyQuoteRevision(get().repairs, repair, quoteInput, actor);
     set({ repairs });
+    const fresh = repairs.find((r) => r.id === repairId)?.currentQuote;
+    if (fresh) {
+      db.insertQuoteRevision(repairId, fresh).catch((e) => {
+        set({ repairs: before });
+        reportSaveFailure("ما تسجلش الدوفي", repair.repairNumber, e);
+      });
+    }
     return result;
   },
 
@@ -261,31 +313,83 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
       }),
     }));
 
+    const nextRepairStatus =
+      status === "approved" && repair.status === "pending_quote"
+        ? "in_progress"
+        : null;
+
+    db.updateQuoteStatus(quoteId, status, notes)
+      .then(async () => {
+        // موافقة الكليان على الدوفي كتحرّك الدوسي للخدمة —
+        // خاص الحالة تمشي للباز حتى هي، ماشي غير الدوفي.
+        if (nextRepairStatus) {
+          await db.updateRepairStatus(repairId, nextRepairStatus);
+        }
+        await db.insertActivity(repairId, {
+          action: activity.action,
+          description: activity.description,
+          actor: activity.actor,
+          details: activity.details,
+        });
+      })
+      .catch((e) => {
+        reportSaveFailure("ما تسجلش جواب الكليان على الدوفي", repair.repairNumber, e);
+      });
+
     return { success: true };
   },
 
   recordPayment: (repairId, payment) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     const { repairs, result } = applyRecordPayment(get().repairs, repair, payment);
-    if (repairs) set({ repairs });
+    if (repairs) {
+      set({ repairs });
+      const added = repairs
+        .find((r) => r.id === repairId)
+        ?.payments.find((x) => !repair.payments.some((o) => o.id === x.id));
+      if (added) {
+        db.insertPayment(repairId, added).catch((e) => {
+          // فلوس تخلصات وما تسجلاتش: هادي خاصها تبان بوضوح.
+          set({ repairs: before });
+          reportSaveFailure("ما تسجلش الخلاص", `${added.amount} DH`, e);
+        });
+      }
+    }
     return result;
   },
 
   confirmDelivery: (repairId, deliveryInput) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     const { repairs, result } = applyConfirmDelivery(get().repairs, repair, deliveryInput);
-    if (repairs) set({ repairs });
+    if (repairs) {
+      set({ repairs });
+      const d = repairs.find((r) => r.id === repairId)?.delivery;
+      db.markDelivered(repairId, {
+        accessoriesReturned: d?.accessoriesReturned ?? false,
+        notes: d?.notes,
+      }).catch((e) => {
+        set({ repairs: before });
+        reportSaveFailure("ما تسجلش التسليم", repair.repairNumber, e);
+      });
+    }
     return result;
   },
 
   deleteRepair: (repairId) => {
     const repair = get().getRepair(repairId);
     if (!repair) return { success: false, error: "Dossier introuvable." };
+    const before = get().repairs;
     set((state) => ({
       repairs: state.repairs.filter((r) => r.id !== repair.id),
     }));
+    db.deleteRepair(repair.id).catch((e) => {
+      set({ repairs: before });
+      reportSaveFailure("ما تمسحش الدوسي", repair.repairNumber, e);
+    });
     return { success: true };
   },
 

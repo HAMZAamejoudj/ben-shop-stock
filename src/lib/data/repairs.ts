@@ -600,3 +600,39 @@ export async function markDelivered(
     .eq("id", repairId);
   if (error) throw new Error(error.message);
 }
+
+export async function deleteRepair(repairId: string): Promise<void> {
+  // الولاد كيمشيو معاه: المفاتيح كلهم ON DELETE CASCADE.
+  const supabase = createClient();
+  const { error } = await supabase.from("repairs").delete().eq("id", repairId);
+  if (error) throw new Error(error.message);
+}
+
+export async function removePart(partId: string): Promise<void> {
+  // غير القطعة اللي باقي ما تستعملاتش: اللي تحسبات عندها حركة
+  // ستوك، ومسحها كيخلي نقصان بلا سبب مكتوب.
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("repair_parts")
+    .delete()
+    .eq("id", partId)
+    .neq("status", "used");
+  if (error) throw new Error(error.message);
+}
+
+export async function updateQuoteStatus(
+  quoteId: string,
+  status: QuoteStatus,
+  notes?: string
+): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("repair_quotes")
+    .update({
+      status,
+      approved_at: status === "approved" ? new Date().toISOString() : null,
+      customer_feedback_notes: notes ?? null,
+    })
+    .eq("id", quoteId);
+  if (error) throw new Error(error.message);
+}
