@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { Product } from "@/types/product";
 import * as db from "@/lib/data/products";
 import { reportSaveFailure } from "@/lib/data/save-failure";
+import { useInventoryStore } from "./inventory-store";
 
 /**
  * السلعة كتسكن ف Supabase.
@@ -120,15 +121,45 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
   updateProduct: (id, updates) => {
     const before = get().products.find((p) => p.id === id);
+
+    // الكمية ما كتتكتبش هنا. كاين trigger ف الباز كيرفض الكتابة
+    // المباشرة ف products.quantity، حيت كل تبديل ف الستوك خاصو
+    // يخلي وراه حركة ف الجورنال — بلا هادشي، شي واحد كيبدل رقم
+    // وما كيبقى حتى أثر شكون ولا علاش.
+    //
+    // قبل، الفورم كان كيصيفط quantity، والباز كترفضها بلا ما تبان:
+    // الشاشة كتوري الرقم الجديد حتى لـ F5، ومن بعد كيرجع القديم.
+    // دابا كنفصلوها ونديروها كتسوية مكتوبة.
+    const { quantity: nextQuantity, ...safeUpdates } = updates;
+    const quantityChanged =
+      nextQuantity !== undefined &&
+      before !== undefined &&
+      nextQuantity !== before.quantity;
+
     set((state) => ({
       products: state.products.map((p) =>
         p.id === id
-          ? { ...p, ...updates, updatedAt: new Date().toISOString() }
+          ? { ...p, ...safeUpdates, updatedAt: new Date().toISOString() }
           : p
       ),
     }));
 
-    db.updateProduct(id, updates).catch((e) => {
+    if (quantityChanged) {
+      const res = useInventoryStore.getState().recordAdjustment({
+        productId: id,
+        newQuantity: nextQuantity,
+        reason: "تسوية من صفحة السلعة",
+      });
+      if (!res.success) {
+        reportSaveFailure(
+          "ما تبدلاتش الكمية",
+          before?.name ?? id,
+          new Error(res.error ?? "الكمية ما تسجلاتش")
+        );
+      }
+    }
+
+    db.updateProduct(id, safeUpdates).catch((e) => {
       if (before) {
         set((state) => ({
           products: state.products.map((p) => (p.id === id ? before : p)),
