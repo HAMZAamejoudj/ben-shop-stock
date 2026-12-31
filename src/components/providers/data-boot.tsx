@@ -10,6 +10,8 @@ import { useProductsStore } from "@/stores/products-store";
 import { useInventoryStore } from "@/stores/inventory-store";
 import { usePosStore } from "@/stores/pos-store";
 import { fetchSales } from "@/lib/data/sales";
+import { useRepairsStore } from "@/stores/repairs-store";
+import { fetchRepairs } from "@/lib/data/repairs";
 
 /**
  * كيعمّر الستورات من Supabase مرة وحدة ملي كتحل الأبليكاسيون.
@@ -71,6 +73,16 @@ export function DataBoot({ children }: { children: React.ReactNode }) {
           usePosStore.setState({ sales: await fetchSales() });
         } catch {
           // ليستة البيعات ماشي حرجة باش يخدم المحل
+        }
+      }
+
+      // الريباراسيون: حتى هوما من برا. الستور ديالهم كيتعاد ترتيبو
+      // ف خدمة أخرى دابا، وZustand كيقبل setState من برا.
+      if (alive) {
+        try {
+          useRepairsStore.setState({ repairs: await fetchRepairs() });
+        } catch {
+          // الأتولي كتبقى خدامة حتى إلا ما وصلاتش الليستة
         }
       }
     })();
