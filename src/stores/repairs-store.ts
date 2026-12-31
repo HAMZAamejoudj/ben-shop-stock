@@ -7,7 +7,7 @@ import type {
   RepairsKPIs,
   CreateRepairFormData,
 } from "@/types/repairs";
-import { INITIAL_REPAIRS, DEMO_TECHNICIANS } from "@/data/mock/repairs-data";
+import { DEMO_TECHNICIANS } from "@/data/mock/repairs-data";
 import * as db from "@/lib/data/repairs";
 import { reportSaveFailure } from "@/lib/data/save-failure";
 import {
@@ -104,7 +104,7 @@ interface RepairsState {
 }
 
 export const useRepairsStore = create<RepairsState>((set, get) => ({
-  repairs: INITIAL_REPAIRS,
+  repairs: [],
   technicians: DEMO_TECHNICIANS,
 
   getRepair: (id) =>
@@ -410,12 +410,23 @@ export const useRepairsStore = create<RepairsState>((set, get) => ({
         r.id === repair.id ? { ...r, updatedAt: nowISO, timeline: [activity, ...r.timeline] } : r
       ),
     }));
+
+    db.insertActivity(repair.id, {
+      action: activity.action,
+      description: activity.description,
+      actor: activity.actor,
+      details: activity.details,
+    }).catch((e) => {
+      reportSaveFailure("ما تسجلاتش الملاحظة", repair.repairNumber, e);
+    });
   },
 
   resetRepairs: () => {
-    set({
-      repairs: INITIAL_REPAIRS,
-      technicians: DEMO_TECHNICIANS,
-    });
+    // من الباز، ماشي من الموك: الموك كان كيمحي الدواسي الحقيقية
+    // من الشاشة.
+    set({ technicians: DEMO_TECHNICIANS });
+    db.fetchRepairs()
+      .then((repairs) => set({ repairs }))
+      .catch((e) => reportSaveFailure("ما قدرناش نعاودو نجيبو الدواسي", "", e));
   },
 }));

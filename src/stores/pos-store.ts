@@ -7,7 +7,6 @@ import type {
   PaymentMethod,
   Sale,
 } from "@/types/sales";
-import { INITIAL_CUSTOMERS, INITIAL_SALES } from "@/data/mock/sales-data";
 import { useProductsStore } from "./products-store";
 import { calculateLineTotals, roundCurrency } from "@/lib/pricing";
 import {
@@ -108,8 +107,8 @@ export const usePosStore = create<PosState>((set, get) => ({
   searchQuery: "",
   barcodeScanInput: "",
 
-  customers: INITIAL_CUSTOMERS,
-  sales: INITIAL_SALES,
+  customers: [],
+  sales: [],
   lastCompletedSale: null,
 
   getSale: (id) => get().sales.find((s) => s.id === id || s.receiptNumber === id),

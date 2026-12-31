@@ -4,7 +4,6 @@ import type {
   SerialUnit,
   InventoryCountSession,
 } from "@/types/inventory";
-import { INITIAL_COUNT_SESSIONS } from "@/data/mock/inventory-data";
 import { useProductsStore } from "./products-store";
 import * as db from "@/lib/data/inventory";
 import { reportSaveFailure } from "@/lib/data/save-failure";
@@ -89,7 +88,7 @@ interface InventoryState {
 export const useInventoryStore = create<InventoryState>((set, get) => ({
   movements: [],
   serialUnits: [],
-  countSessions: INITIAL_COUNT_SESSIONS,
+  countSessions: [],
   scannerOpen: false,
   selectedMovement: null,
 
@@ -341,7 +340,7 @@ export const useInventoryStore = create<InventoryState>((set, get) => ({
    * كيتمسحش، حيت هو اللي كيوري من فين جا كل تبديل.
    */
   resetInventory: () => {
-    set({ countSessions: INITIAL_COUNT_SESSIONS, selectedMovement: null });
+    set({ countSessions: [], selectedMovement: null });
     void get().loadFromDb();
   },
 }));

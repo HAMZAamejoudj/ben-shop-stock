@@ -2,7 +2,6 @@ import { create } from "zustand";
 import type { ProductCategory, ProductBrand } from "@/types/product";
 import type { Supplier } from "@/types/partners";
 import { PRODUCT_CATEGORIES, PRODUCT_BRANDS } from "@/data/mock/products-data";
-import { INITIAL_SUPPLIERS } from "@/data/mock/partners-data";
 import { useProductsStore } from "./products-store";
 import * as db from "@/lib/data/catalog";
 import { reportSaveFailure } from "@/lib/data/save-failure";
@@ -64,7 +63,7 @@ export const useCatalogStore = create<CatalogState>((set, get) => ({
   // ومن بعد loadCatalog كيعوضهم باللي كاين ف الباز.
   categories: PRODUCT_CATEGORIES,
   brands: PRODUCT_BRANDS,
-  suppliers: INITIAL_SUPPLIERS,
+  suppliers: [],
 
   loadCatalog: async () => {
     const [categories, brands, suppliers] = await Promise.all([

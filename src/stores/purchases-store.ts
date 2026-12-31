@@ -4,7 +4,6 @@ import type {
   PurchaseLine,
   PurchasePayment,
 } from "@/types/purchases";
-import { INITIAL_PURCHASE_ORDERS } from "@/data/mock/purchases-data";
 import * as db from "@/lib/data/purchases";
 import { reportSaveFailure } from "@/lib/data/save-failure";
 import { useProductsStore } from "./products-store";
@@ -60,7 +59,7 @@ interface PurchasesState {
 
 
 export const usePurchasesStore = create<PurchasesState>((set, get) => ({
-  orders: INITIAL_PURCHASE_ORDERS,
+  orders: [],
 
   loadPurchases: async () => {
     set({ orders: await db.fetchPurchaseOrders() });
