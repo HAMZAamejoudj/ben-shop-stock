@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import type { Product, TechnicalSpecs } from "@/types/product";
 import { ensureId, ensureShelfId, idOf } from "./refs";
+import { isStoredImageUrl } from "./product-images";
 
 /**
  * قراية وكتابة السلعة ف Supabase.
@@ -196,15 +197,25 @@ async function saveImages(productId: string, product: Partial<Product>) {
 
   if (product.images.length === 0) return;
 
+  // حاجز: غير الروابط ديال الستوراج كيدخلو. blob: كتموت ملي يتسد
+  // البراوزر، وdata: معناها التصويرة كاملة بالـ base64 داخلة
+  // للباز — جوج طرق باش نضيعو التصاور ولا نعمرو الباز.
   const main = product.mainImageIndex ?? 0;
-  await supabase.from("product_images").insert(
-    product.images.map((url, i) => ({
+  const rows = product.images
+    .map((url, i) => ({ url, isMain: i === main }))
+    .filter(({ url }) => isStoredImageUrl(url))
+    .map(({ url, isMain }, i) => ({
       product_id: productId,
       url,
       sort_order: i,
-      is_main: i === main,
-    }))
-  );
+      is_main: isMain,
+    }));
+
+  if (rows.length === 0) return;
+  // إلا طاحت التصويرة الرئيسية ف الفلتر، نديرو اللولة هي الرئيسية.
+  if (!rows.some((r) => r.is_main)) rows[0].is_main = true;
+
+  await supabase.from("product_images").insert(rows);
 }
 
 /**
