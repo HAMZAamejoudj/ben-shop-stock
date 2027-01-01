@@ -118,16 +118,42 @@ export function useCameraScanner({ active, onResult }: UseCameraScannerOptions) 
         return;
       }
 
-      try {
-        // The back camera is the one pointed at the carton.
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
+      const openStream = async (): Promise<MediaStream> => {
+        const attempts: MediaStreamConstraints[] = [
+          {
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
           },
-          audio: false,
-        });
+          { video: { facingMode: { ideal: "environment" } }, audio: false },
+          { video: true, audio: false },
+        ];
+
+        let lastError: unknown;
+        for (let i = 0; i < attempts.length; i++) {
+          if (stopped) throw new Error("aborted");
+          try {
+            return await navigator.mediaDevices.getUserMedia(attempts[i]);
+          } catch (err) {
+            lastError = err;
+            const name = err instanceof Error ? err.name : "";
+            if (name === "NotAllowedError" || name === "SecurityError") {
+              throw err;
+            }
+            // Wait briefly in case a previous camera stream is still releasing
+            if (i < attempts.length - 1) {
+              await new Promise((r) => setTimeout(r, 250));
+            }
+          }
+        }
+        throw lastError;
+      };
+
+      try {
+        stream = await openStream();
       } catch (error) {
         fail(error);
         return;
@@ -138,8 +164,12 @@ export function useCameraScanner({ active, onResult }: UseCameraScannerOptions) 
         return;
       }
 
+      // Radix Dialog mounts video inside a portal; wait one frame if not yet attached
+      if (!videoRef.current) {
+        await new Promise((r) => requestAnimationFrame(r));
+      }
       const video = videoRef.current;
-      if (!video) {
+      if (!video || stopped) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
