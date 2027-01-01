@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useRef, useEffect } from "react";
 import { ShoppingCart, ArrowDown } from "lucide-react";
 import { PosHeader } from "./pos-header";
@@ -101,29 +102,108 @@ export function PosView() {
       {/* Bottom Shortcuts Info Bar */}
       <PosShortcutsBar />
 
-      {/* Mobile Floating Cart Jump Panel */}
-      <button
-        type="button"
-        onClick={jumpToCart}
-        aria-label={t("Aller au panier", "سير للتيكي")}
-        className="lg:hidden fixed bottom-5 right-4 z-40 flex items-center gap-2.5 rounded-2xl bg-[#155DFC] px-4 py-3 text-white shadow-xl ring-2 ring-white/90 transition-transform active:scale-95 hover:bg-blue-700"
-      >
-        <div className="relative flex items-center justify-center">
-          <ShoppingCart className="h-5 w-5" />
-          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-extrabold tabular-nums text-white shadow-xs">
-            {cartCount}
-          </span>
-        </div>
-        <div className="text-left leading-tight">
-          <p className="text-[11px] font-medium text-blue-100">
-            {t("Panier", "التيكي")}
-          </p>
-          <p className="text-sm font-extrabold tabular-nums">
-            {formatCurrency(totals.totalTTC, { showDecimals: false })}
-          </p>
-        </div>
-        <ArrowDown className="h-4 w-4 text-blue-100" />
-      </button>
+      {/* Mobile Floating Draggable Cart Jump Panel */}
+      <FloatingCartButton
+        cartCount={cartCount}
+        totalLabel={formatCurrency(totals.totalTTC, { showDecimals: false })}
+        ariaLabel={t("Aller au panier", "سير للتيكي")}
+        label={t("Panier", "التيكي")}
+        onJump={jumpToCart}
+      />
     </div>
+  );
+}
+
+function FloatingCartButton({
+  cartCount,
+  totalLabel,
+  ariaLabel,
+  label,
+  onJump,
+}: {
+  cartCount: number;
+  totalLabel: string;
+  ariaLabel: string;
+  label: string;
+  onJump: () => void;
+}) {
+  const btnRef = React.useRef<HTMLButtonElement | null>(null);
+  const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = btnRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    el.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    const el = btnRef.current;
+    if (!drag || drag.pointerId !== e.pointerId || !el) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+
+    const maxX = Math.max(8, window.innerWidth - el.offsetWidth - 8);
+    const maxY = Math.max(8, window.innerHeight - el.offsetHeight - 8);
+    setPos({
+      x: Math.min(maxX, Math.max(8, drag.originX + dx)),
+      y: Math.min(maxY, Math.max(8, drag.originY + dy)),
+    });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    if (!drag.moved) {
+      onJump();
+    }
+  };
+
+  return (
+    <button
+      ref={btnRef}
+      type="button"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => {
+        dragRef.current = null;
+      }}
+      style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
+      aria-label={ariaLabel}
+      className="lg:hidden fixed bottom-5 right-4 z-40 flex items-center gap-2.5 rounded-2xl bg-[#155DFC] px-4 py-3 text-white shadow-xl ring-2 ring-white/90 touch-none select-none cursor-grab active:cursor-grabbing active:scale-95 hover:bg-blue-700"
+    >
+      <div className="relative flex items-center justify-center">
+        <ShoppingCart className="h-5 w-5" />
+        <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-extrabold tabular-nums text-white shadow-xs">
+          {cartCount}
+        </span>
+      </div>
+      <div className="text-left leading-tight">
+        <p className="text-[11px] font-medium text-blue-100">{label}</p>
+        <p className="text-sm font-extrabold tabular-nums">{totalLabel}</p>
+      </div>
+      <ArrowDown className="h-4 w-4 text-blue-100" />
+    </button>
   );
 }

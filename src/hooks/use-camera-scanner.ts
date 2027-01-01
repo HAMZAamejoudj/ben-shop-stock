@@ -121,7 +121,11 @@ export function useCameraScanner({ active, onResult }: UseCameraScannerOptions) 
       try {
         // The back camera is the one pointed at the carton.
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
           audio: false,
         });
       } catch (error) {
@@ -188,6 +192,7 @@ export function useCameraScanner({ active, onResult }: UseCameraScannerOptions) 
         if (stopped) return;
 
         const hints = new Map();
+        hints.set(DecodeHintType.TRY_HARDER, true);
         hints.set(DecodeHintType.POSSIBLE_FORMATS, [
           BarcodeFormat.EAN_13,
           BarcodeFormat.EAN_8,
