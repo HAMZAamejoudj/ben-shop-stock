@@ -198,9 +198,9 @@ export function ProductFormGeneral({
       </div>
 
       <CardContent className="p-5 space-y-4">
-        {/* Row 1: Name + SKU + Internal Ref */}
+        {/* Row 1: Name + Internal Ref */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-          <div className="md:col-span-6 space-y-1.5">
+          <div className="md:col-span-8 space-y-1.5">
             <Label htmlFor="product-name" className="text-xs font-semibold">
               {t("Nom du produit", "اسم السلعة")}{" "}
               <span className="text-red-500">*</span>
@@ -226,41 +226,7 @@ export function ProductFormGeneral({
             )}
           </div>
 
-          <div className="md:col-span-3 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="sku" className="text-xs font-semibold">
-                {t("SKU", "رمز السلعة (SKU)")}{" "}
-                <span className="text-red-500">*</span>
-              </Label>
-              <button
-                type="button"
-                onClick={onGenerateSku}
-                className="inline-flex items-center gap-1 text-[11px] text-[#155DFC] hover:underline font-semibold"
-              >
-                <Wand2 className="h-3 w-3" />
-                {t("Générer", "توليد")}
-              </button>
-            </div>
-            <Input
-              id="sku"
-              dir="ltr"
-              placeholder="PC-LEN-Y540"
-              value={sku}
-              onChange={(e) => onSkuChange(e.target.value)}
-              aria-invalid={Boolean(fieldErrors.sku)}
-              className={cn(
-                "h-10 rounded-xl font-mono text-xs uppercase",
-                fieldErrors.sku && "border-red-500 focus-visible:ring-red-500"
-              )}
-            />
-            {fieldErrors.sku && (
-              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
-                {fieldErrors.sku}
-              </p>
-            )}
-          </div>
-
-          <div className="md:col-span-3 space-y-1.5">
+          <div className="md:col-span-4 space-y-1.5">
             <Label htmlFor="internal-ref" className="text-xs font-semibold">
               {t("Référence interne", "المرجع الداخلي")}
             </Label>
@@ -377,11 +343,11 @@ export function ProductFormGeneral({
           />
         </div>
 
-        {/* Row 3: Category, SubCategory, Brand */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        {/* Row 3: Category, Brand */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              {t("Catégorie", "النوع العام")} <span className="text-red-500">*</span>
+              {t("Catégorie", "النوع العام")}
             </Label>
             <SearchableSelect
               value={category}
@@ -398,29 +364,8 @@ export function ProductFormGeneral({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="sub-category" className="text-xs font-semibold">
-              {t("Sous-catégorie", "النوع الفرعي")}
-            </Label>
-            <Input
-              id="sub-category"
-              list="sub-category-suggestions"
-              value={subCategory}
-              onChange={(e) => onSubCategoryChange(e.target.value)}
-              placeholder={t("Ex. : Legion, iPhone, Ultrabook...", "مثلا: Legion، iPhone...")}
-              className="h-10 rounded-xl text-xs"
-            />
-            {subCategorySuggestions.length > 0 && (
-              <datalist id="sub-category-suggestions">
-                {subCategorySuggestions.map((sub) => (
-                  <option key={sub} value={sub} />
-                ))}
-              </datalist>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              {t("Marque", "الماركة")} <span className="text-red-500">*</span>
+              {t("Marque", "الماركة")}
             </Label>
             <SearchableSelect
               value={brand}

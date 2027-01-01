@@ -599,9 +599,7 @@ export function useProductForm({
       if (!name.trim()) {
         record("basic", "name", "product-name", t("Veuillez saisir le nom du produit.", "كتب سمية السلعة عافاك."));
       }
-      if (!sku.trim()) {
-        record("basic", "sku", "sku", t("Veuillez renseigner le SKU.", "كتب الكود ديال السلعة (SKU) عافاك."));
-      } else {
+      if (sku.trim()) {
         const dupSku = products.find(
           (p) => p.sku.toLowerCase() === sku.trim().toLowerCase() && p.id !== initialProduct?.id
         );
@@ -692,12 +690,17 @@ export function useProductForm({
 
       setIsSubmitting(true);
 
+      const resolvedSku =
+        sku.trim() ||
+        barcode.trim() ||
+        `PRD-${Date.now().toString(36).toUpperCase()}`;
+
       const productPayload = {
         name: name.trim(),
         type: productType,
-        internalReference: internalRef.trim() || sku.trim(),
-        sku: sku.trim(),
-        barcode: barcode.trim() || sku.trim(),
+        internalReference: internalRef.trim() || resolvedSku,
+        sku: resolvedSku,
+        barcode: barcode.trim() || resolvedSku,
         brand,
         category,
         subCategory,
