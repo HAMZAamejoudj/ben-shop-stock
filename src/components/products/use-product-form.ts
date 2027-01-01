@@ -152,7 +152,7 @@ export function useProductForm({
     initialProduct?.warranty || "12 mois"
   );
   const [supplier, setSupplierState] = React.useState(
-    initialProduct?.supplier || (isEdit ? "" : "Lenovo Maroc")
+    initialProduct?.supplier || ""
   );
   const [shortDescription, setShortDescriptionState] = React.useState(
     initialProduct?.shortDescription || ""

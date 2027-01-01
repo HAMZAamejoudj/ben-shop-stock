@@ -198,47 +198,31 @@ export function ProductFormGeneral({
       </div>
 
       <CardContent className="p-5 space-y-4">
-        {/* Row 1: Name + Internal Ref */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-          <div className="md:col-span-8 space-y-1.5">
-            <Label htmlFor="product-name" className="text-xs font-semibold">
-              {t("Nom du produit", "اسم السلعة")}{" "}
-              <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="product-name"
-              placeholder={t(
-                "Ex. : Lenovo Legion Y540 – Core i7, 16 Go RAM, 512 Go SSD",
-                "مثلا: Lenovo Legion Y540 – Core i7, 16 Go RAM, 512 Go SSD"
-              )}
-              value={name}
-              onChange={(e) => onNameChange(e.target.value)}
-              aria-invalid={Boolean(fieldErrors.name)}
-              className={cn(
-                "h-10 rounded-xl font-medium text-sm",
-                fieldErrors.name && "border-red-500 focus-visible:ring-red-500"
-              )}
-            />
-            {fieldErrors.name && (
-              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
-                {fieldErrors.name}
-              </p>
+        {/* Row 1: Name */}
+        <div className="space-y-1.5">
+          <Label htmlFor="product-name" className="text-xs font-semibold">
+            {t("Nom du produit", "اسم السلعة")}{" "}
+            <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            id="product-name"
+            placeholder={t(
+              "Ex. : Lenovo Legion Y540 – Core i7, 16 Go RAM, 512 Go SSD",
+              "مثلا: Lenovo Legion Y540 – Core i7, 16 Go RAM, 512 Go SSD"
             )}
-          </div>
-
-          <div className="md:col-span-4 space-y-1.5">
-            <Label htmlFor="internal-ref" className="text-xs font-semibold">
-              {t("Référence interne", "المرجع الداخلي")}
-            </Label>
-            <Input
-              id="internal-ref"
-              dir="ltr"
-              placeholder="LEN-Y540-016"
-              value={internalRef}
-              onChange={(e) => onInternalRefChange(e.target.value)}
-              className="h-10 rounded-xl font-mono text-xs"
-            />
-          </div>
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            aria-invalid={Boolean(fieldErrors.name)}
+            className={cn(
+              "h-10 rounded-xl font-medium text-sm",
+              fieldErrors.name && "border-red-500 focus-visible:ring-red-500"
+            )}
+          />
+          {fieldErrors.name && (
+            <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+              {fieldErrors.name}
+            </p>
+          )}
         </div>
 
         {/* Row 2: Barcode + Prominent Compact Scan / OCR Controls */}
