@@ -136,7 +136,7 @@ export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProp
             <div className="h-9 w-9 shrink-0 rounded-xl border border-[#254E96] bg-[#081A3B] p-1 flex items-center justify-center shadow-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/icons/icon-192.png"
+                src={SHOP.custom ? SHOP.logo : "/icons/icon-192.png"}
                 alt={SHOP.name}
                 className="h-full w-full rounded-lg object-contain"
               />
