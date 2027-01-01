@@ -1,8 +1,9 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { CategoriesView } from "@/components/catalog/categories-view";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "الأنواع | Ben Alla Info",
+  title: `الأنواع | ${SHOP.name}`,
   description:
     "تسيير الكاتيكوريات ديال السلع، تتبع الستوك وصحة المخزون لكل كاتيكوري.",
 };

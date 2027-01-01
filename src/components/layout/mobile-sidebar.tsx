@@ -8,6 +8,7 @@ import { useLocale } from "@/lib/i18n";
 import { SidebarNavigation } from "./sidebar-navigation";
 import { BrandLogo } from "./brand-logo";
 import { SidebarInstallCard } from "@/components/shared/sidebar-install-card";
+import { SHOP } from "@/lib/shop";
 
 export function MobileSidebar() {
   const { mobileSidebarOpen, setMobileSidebarOpen } = useUIStore();
@@ -42,7 +43,7 @@ export function MobileSidebar() {
       />
 
       {/* Drawer */}
-      <div className="relative flex flex-col w-72 max-w-[85vw] h-full bg-[#081A3B] border-r border-[#0F2652] text-slate-100 shadow-2xl animate-in slide-in-from-left duration-300 z-10">
+      <div className="relative flex flex-col w-72 max-w-[85vw] h-dvh max-h-full overflow-hidden bg-[#081A3B] border-r border-[#0F2652] text-slate-100 shadow-2xl animate-in slide-in-from-left duration-300 z-10">
         {/* Header */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-[#0F2652]/80 shrink-0">
           <Link
@@ -82,7 +83,7 @@ export function MobileSidebar() {
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-semibold text-white truncate">
-                Ben Alla Info
+                {SHOP.name}
               </span>
               <span className="text-[11px] text-slate-400 truncate">
                 {t("Magasin Ouvert • Témara", "المحل محلول • تمارة")}

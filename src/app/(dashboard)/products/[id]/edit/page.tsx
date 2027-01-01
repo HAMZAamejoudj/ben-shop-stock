@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { EditProductClient } from "./edit-product-client";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "Modifier le produit | Ben Alla Info Management",
+  title: `Modifier le produit | ${SHOP.name} Management`,
 };
 
 // بلا generateStaticParams: السلعة كتسكن ف الباز دوني والـ id ديالها

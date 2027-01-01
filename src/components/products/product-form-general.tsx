@@ -17,6 +17,8 @@ import {
   Monitor,
   Sparkles,
   Wand2,
+  Search,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CameraScannerDialog } from "@/components/shared/camera-scanner-dialog";
@@ -53,6 +55,8 @@ interface ProductFormGeneralProps {
   barcode: string;
   onBarcodeChange: (val: string) => void;
   onGenerateBarcode: () => void;
+  isLookingUpBarcode?: boolean;
+  onLookupBarcode?: (code: string) => void;
   scannedBarcode?: string;
   cameraOpen: boolean;
   onCameraOpenChange: (open: boolean) => void;
@@ -96,6 +100,8 @@ export function ProductFormGeneral({
   barcode,
   onBarcodeChange,
   onGenerateBarcode,
+  isLookingUpBarcode = false,
+  onLookupBarcode,
   scannedBarcode,
   cameraOpen,
   onCameraOpenChange,
@@ -303,6 +309,22 @@ export function ProductFormGeneral({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              {onLookupBarcode && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isLookingUpBarcode || barcode.trim().length < 6}
+                  onClick={() => onLookupBarcode(barcode)}
+                  className="h-10 rounded-xl text-xs font-semibold px-3 gap-1.5"
+                >
+                  {isLookingUpBarcode ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Search className="h-3.5 w-3.5" />
+                  )}
+                  {t("Chercher nom", "قلب على السمية")}
+                </Button>
+              )}
               <Button
                 type="button"
                 onClick={() => onCameraOpenChange(true)}
@@ -345,6 +367,7 @@ export function ProductFormGeneral({
               toast.success(
                 t(`Code-barres enregistré : ${code}`, `سجلنا الكود بار: ${code}`)
               );
+              onLookupBarcode?.(code);
             }}
             title={t("Scanner le code-barres", "مسح الباركود بالكاميرا")}
             description={t(

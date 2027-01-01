@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { SaleDetailView } from "@/components/sales/sale-detail-view";
 import { INITIAL_SALES } from "@/data/mock/sales-data";
+import { SHOP } from "@/lib/shop";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `البيعة ${resolved.id} | Ben Alla Info`,
+    title: `البيعة ${resolved.id} | ${SHOP.name}`,
     description: `كل التفاصيل ديال البيعة ${resolved.id}: السلعة، الكليان والخلاص.`,
   };
 }

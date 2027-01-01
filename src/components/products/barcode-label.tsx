@@ -6,6 +6,7 @@ import { formatCurrency } from "@/lib/formatters";
 import { ReceiptLogo } from "@/components/layout/brand-logo";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { SHOP } from "@/lib/shop";
 
 export type LabelSize = "40x30" | "50x30" | "58x40";
 
@@ -73,7 +74,7 @@ export function BarcodeLabel({
           className="shrink-0"
         />
         <span className="text-[8px] text-slate-400 font-mono whitespace-nowrap">
-          benallainfo.ma
+          {SHOP.domain}
         </span>
       </div>
 

@@ -1,8 +1,9 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { PosView } from "@/components/pos/pos-view";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "الكيس | Ben Alla Info",
+  title: `الكيس | ${SHOP.name}`,
   description: "بيع بسرعة: قلّب على السلعة ولا سكاني الكود بار.",
 };
 

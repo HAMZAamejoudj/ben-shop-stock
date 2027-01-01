@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Download } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { toast } from "sonner";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { usePwaStore } from "./pwa-register";
+import { SHOP } from "@/lib/shop";
 
 interface SidebarInstallCardProps {
   collapsed?: boolean;
@@ -24,6 +25,35 @@ function getStandaloneSnapshot() {
   );
 }
 
+const DISMISS_KEY = "pwa-install-card-dismissed";
+const DISMISS_EVENT = "pwa-install-card-dismissed-change";
+
+function subscribeDismissed(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(DISMISS_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(DISMISS_EVENT, cb);
+  };
+}
+
+function getDismissedSnapshot() {
+  try {
+    return window.localStorage.getItem(DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function dismissInstallCard() {
+  try {
+    window.localStorage.setItem(DISMISS_KEY, "1");
+  } catch {
+    // Ignore storage errors in private mode
+  }
+  window.dispatchEvent(new Event(DISMISS_EVENT));
+}
+
 export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProps) {
   const { t, isDarija } = useLocale();
   const deferredPrompt = usePwaStore((s) => s.deferredPrompt);
@@ -33,8 +63,13 @@ export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProp
     getStandaloneSnapshot,
     () => false
   );
+  const isDismissed = React.useSyncExternalStore(
+    subscribeDismissed,
+    getDismissedSnapshot,
+    () => false
+  );
 
-  if (isStandalone) return null;
+  if (isStandalone || isDismissed) return null;
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
@@ -46,12 +81,12 @@ export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProp
     toast.info(
       isIos
         ? t(
-            "Appuyez sur Partager puis « Sur l'écran d'accueil » pour installer Ben Alla Info.",
+            `Appuyez sur Partager puis « Sur l'écran d'accueil » pour installer ${SHOP.name}.`,
             "كليكي على زر المشاركة ومن بعد « إضافة إلى الشاشة الرئيسية » باش تيليشارجي التطبيق."
           )
         : t(
-            "Ouvrez le menu du navigateur (⋮) puis cliquez sur « Installer Ben Alla Info ».",
-            "حل المينو ديال البراوزر (⋮) وكليكي على « Installer Ben Alla Info »."
+            `Ouvrez le menu du navigateur (⋮) puis cliquez sur « Installer ${SHOP.name} ».`,
+            `حل المينو ديال البراوزر (⋮) وكليكي على « Installer ${SHOP.name} ».`
           )
     );
   };
@@ -62,8 +97,8 @@ export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProp
         <button
           type="button"
           onClick={() => void handleInstallClick()}
-          title={t("Installer l'application Ben Alla Info", "تيليشارجي تطبيق Ben Alla Info")}
-          aria-label={t("Installer l'application Ben Alla Info", "تيليشارجي تطبيق Ben Alla Info")}
+          title={t(`Installer l'application ${SHOP.name}`, `تيليشارجي تطبيق ${SHOP.name}`)}
+          aria-label={t(`Installer l'application ${SHOP.name}`, `تيليشارجي تطبيق ${SHOP.name}`)}
           className="h-9 w-9 rounded-xl border border-[#1E4486] bg-[#0B2046] text-blue-300 hover:bg-[#155DFC] hover:text-white flex items-center justify-center transition-colors shadow-xs cursor-pointer"
         >
           <Download className="h-4 w-4" />
@@ -75,6 +110,16 @@ export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProp
   return (
     <div dir={isDarija ? "rtl" : "ltr"} className="px-3 pb-2.5 shrink-0">
       <div className="relative overflow-hidden rounded-2xl border border-[#1C3D7A] bg-gradient-to-br from-[#0D234D] via-[#0A1D42] to-[#0E2B5E] p-3 shadow-sm">
+        <button
+          type="button"
+          onClick={dismissInstallCard}
+          aria-label={t("Masquer", "إخفاء")}
+          title={t("Masquer", "إخفاء")}
+          className="absolute top-2 end-2 z-10 flex h-6 w-6 items-center justify-center rounded-lg text-slate-300/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+
         {/* Subtle pixel/dot pattern matching reference */}
         <div
           aria-hidden="true"
@@ -92,18 +137,18 @@ export function SidebarInstallCard({ collapsed = false }: SidebarInstallCardProp
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/icons/icon-192.png"
-                alt="Ben Alla Info"
+                alt={SHOP.name}
                 className="h-full w-full rounded-lg object-contain"
               />
             </div>
 
-            <div className="min-w-0 space-y-0.5">
+            <div className="min-w-0 pe-5 space-y-0.5">
               <p className="text-xs font-bold text-white leading-snug">
-                {t("Installer l'application Ben Alla Info", "تيليشارجي تطبيق Ben Alla Info")}
+                {t(`Installer l'application ${SHOP.name}`, `تيليشارجي تطبيق ${SHOP.name}`)}
               </p>
               <p className="text-[11px] text-slate-300/85 leading-snug">
                 {t(
-                  "Accédez plus rapidement à Ben Alla Info depuis votre bureau.",
+                  `Accédez plus rapidement à ${SHOP.name} depuis votre bureau.`,
                   "فتح المحل دغيا من البيرو ديالك ولا من التليفون."
                 )}
               </p>

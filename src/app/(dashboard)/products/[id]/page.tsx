@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductDetailView } from "@/components/products/product-detail-view";
+import { SHOP } from "@/lib/shop";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -13,7 +14,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `دوسي السلعة ${resolved.id} | Ben Alla Info`,
+    title: `دوسي السلعة ${resolved.id} | ${SHOP.name}`,
   };
 }
 

@@ -1,8 +1,9 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { ProductForm } from "@/components/products/product-form";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "زيد سلعة جديدة | Ben Alla Info",
+  title: `زيد سلعة جديدة | ${SHOP.name}`,
 };
 
 /**

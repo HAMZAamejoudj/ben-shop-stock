@@ -5,6 +5,7 @@ import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { PwaRegister } from "@/components/shared/pwa-register";
 import "./globals.css";
+import { SHOP } from "@/lib/shop";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,16 +22,16 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Ben Alla Info - Système de Gestion Retail",
+  title: `${SHOP.name} - Système de Gestion Retail`,
   description:
-    "Application SaaS de gestion commerciale, stocks, caisse POS et SAV informatique pour Ben Alla Info (benallainfo.ma).",
-  applicationName: "Ben Alla Info",
+    `Application SaaS de gestion commerciale, stocks, caisse POS et SAV informatique pour ${SHOP.name}${SHOP.domain ? ` (${SHOP.domain})` : ""}.`,
+  applicationName: SHOP.name,
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Ben Alla Info",
+    title: SHOP.name,
   },
-  icons: {
+  icons: SHOP.custom ? { icon: SHOP.logo, apple: SHOP.logo } : {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

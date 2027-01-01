@@ -44,6 +44,7 @@ import {
   type PeriodId,
 } from "@/lib/reports";
 import { ChipBar, EmptyNote, KpiCard, Panel, ShareBar } from "./report-pieces";
+import { SHOP } from "@/lib/shop";
 
 const CATEGORY_COLORS = [
   "#155DFC",
@@ -101,7 +102,7 @@ export function ReportsView() {
 
   const exportCsv = () => {
     const rows: string[][] = [
-      [t("Rapport Ben Alla Info", "تقرير Ben Alla Info")],
+      [t(`Rapport ${SHOP.name}`, `تقرير ${SHOP.name}`)],
       [
         t("Période", "المدة"),
         `${data.period.from.toLocaleDateString(locale)} → ${data.period.to.toLocaleDateString(locale)}`,

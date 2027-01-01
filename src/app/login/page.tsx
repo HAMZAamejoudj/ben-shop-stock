@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { LoginForm } from "./login-form";
+import { SHOP } from "@/lib/shop";
 
 export const metadata: Metadata = {
-  title: "Connexion | Ben Alla Info",
-  description: "Accédez au système de gestion commerciale et SAV de Ben Alla Info.",
+  title: `Connexion | ${SHOP.name}`,
+  description: `Accédez au système de gestion commerciale et SAV de ${SHOP.name}.`,
 };
 
 export default function LoginPage() {
@@ -18,7 +19,7 @@ export default function LoginPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/login-hero.jpg"
-          alt="Atelier de réparation informatique et smartphone Ben Alla Info"
+          alt={`Atelier de réparation informatique et smartphone ${SHOP.name}`}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
         {/* Subtle edge-only gradient so the center of the photo stays clear */}
@@ -45,7 +46,7 @@ export default function LoginPage() {
           </div>
 
           <div className="flex items-center justify-between border-t border-white/15 pt-4 text-xs text-blue-100/85">
-            <span>benallainfo.ma</span>
+            <span>{SHOP.domain || SHOP.name}</span>
             <div className="flex items-center gap-3">
               <span>POS Rapide</span>
               <span>•</span>

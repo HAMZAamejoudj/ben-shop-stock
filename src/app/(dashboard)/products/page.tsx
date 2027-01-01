@@ -4,9 +4,10 @@ import { ProductsHeader } from "@/components/products/products-header";
 import { ProductsStats } from "@/components/products/products-stats";
 import { ProductsTable } from "@/components/products/products-table";
 import { ProductsWorkspace } from "@/components/products/products-workspace";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "السلعة | Ben Alla Info",
+  title: `السلعة | ${SHOP.name}`,
   description: "كاع السلعة ديال المحل: الأثمنة، الستوك، والكاطالوݣ.",
 };
 

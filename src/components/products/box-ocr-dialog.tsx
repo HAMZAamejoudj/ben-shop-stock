@@ -37,6 +37,34 @@ interface BoxOcrDialogProps {
   onApply: (info: ParsedBoxInfo) => void;
 }
 
+/** تحت هاد الثقة، الكلمة ديال OCR غالبا خربقة من الرسومات ولا الخطوط. */
+const MIN_WORD_CONFIDENCE = 60;
+
+interface OcrData {
+  text?: string;
+  blocks?: Array<{
+    paragraphs: Array<{
+      lines: Array<{ words: Array<{ text: string; confidence: number }> }>;
+    }>;
+  }> | null;
+}
+
+/** النص من جديد، سطر بسطر، بالكلمات اللي OCR متأكد منهم. */
+function confidentText(data: OcrData): string {
+  if (!data.blocks) return data.text || "";
+  return data.blocks
+    .flatMap((b) => b.paragraphs)
+    .flatMap((p) => p.lines)
+    .map((l) =>
+      l.words
+        .filter((w) => w.confidence >= MIN_WORD_CONFIDENCE)
+        .map((w) => w.text)
+        .join(" ")
+    )
+    .filter(Boolean)
+    .join("\n");
+}
+
 type Stage = "idle" | "barcode" | "ocr" | "done";
 
 export function BoxOcrDialog({
@@ -160,15 +188,22 @@ export function BoxOcrDialog({
     setStage("ocr");
     setProgress(5);
     try {
-      const { recognize } = await import("tesseract.js");
-      const result = await recognize(imageSource, "eng+fra", {
+      const { createWorker } = await import("tesseract.js");
+      const worker = await createWorker("eng+fra", 1, {
         logger: (m) => {
           if (m.status === "recognizing text" && typeof m.progress === "number") {
             setProgress(Math.max(10, Math.round(m.progress * 100)));
           }
         },
       });
-      setParsed(parseBoxOcrText(result.data.text || "", decoded?.value));
+      // `blocks` هي اللي كتعطينا الثقة ديال كل كلمة.
+      let result;
+      try {
+        result = await worker.recognize(imageSource, {}, { text: true, blocks: true });
+      } finally {
+        await worker.terminate();
+      }
+      setParsed(parseBoxOcrText(confidentText(result.data), decoded?.value));
     } catch {
       // حتى إلا طاح OCR، الكود بار بوحدو كيسوا.
       setParsed(parseBoxOcrText("", decoded?.value));
@@ -436,10 +471,16 @@ export function BoxOcrDialog({
                       <p className="mt-0.5 text-[11px] text-slate-600">
                         <span dir="ltr">{code.format.replace(/_/g, "-")}</span>
                         {code.origin ? ` · ${t("Enregistré en", "مسجّل ف")} ${code.origin}` : ""}
-                        {code.checksumValid
-                          ? ` · ${t("vérifié", "محقّق")}`
-                          : ""}
+                        {code.confirmed ? ` · ${t("vérifié", "محقّق")}` : ""}
                       </p>
+                      {!code.confirmed && (
+                        <p className="mt-1 text-[11px] font-semibold text-amber-800">
+                          {t(
+                            "Lu une seule fois : comparez avec les chiffres sous les barres.",
+                            "تقرا مرة وحدة: قارنو مع الأرقام اللي تحت الخطوط."
+                          )}
+                        </p>
+                      )}
                     </>
                   ) : (
                     <>

@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/popover";
 import { MOCK_NOTIFICATIONS } from "@/data/mock/dashboard-data";
 import { cn } from "@/lib/utils";
+import { SHOP } from "@/lib/shop";
 
 export function NotificationsPopover() {
   const [notifications, setNotifications] = React.useState(MOCK_NOTIFICATIONS);
@@ -108,7 +109,7 @@ export function NotificationsPopover() {
         </div>
 
         <div className="px-4 py-2.5 text-center border-t border-slate-100 bg-slate-50/60 text-xs text-slate-400 dark:bg-slate-900/50 dark:border-slate-800">
-          Système d&apos;alertes magasin Ben Alla Info
+          Système d&apos;alertes magasin {SHOP.name}
         </div>
       </PopoverContent>
     </Popover>

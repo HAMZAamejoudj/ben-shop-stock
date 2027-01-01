@@ -17,6 +17,7 @@ import type { RepairRecord } from "@/types/repairs";
 import { toast } from "sonner";
 import { MessageSquare, Copy, ExternalLink, Check } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
+import { SHOP } from "@/lib/shop";
 
 interface NotifyCustomerDialogProps {
   repair: RepairRecord | null;
@@ -40,24 +41,24 @@ export function NotifyCustomerDialog({
     switch (type) {
       case "received":
         return t(
-          `Bonjour M./Mme ${currentRepair.customer.name},\nVotre appareil ${currentRepair.device.brand} ${currentRepair.device.model} a bien été pris en charge à notre atelier Ben Alla Info (Dossier N° ${currentRepair.repairNumber}).\nNos techniciens procèdent actuellement au diagnostic technique.\nContact atelier : +212 722 542 765\nSite : https://benallainfo.ma`,
-          `السلام عليكم ${currentRepair.customer.name}،\nالجهاز ديالك ${currentRepair.device.brand} ${currentRepair.device.model} وصل للمحل Ben Alla Info (الدوسي رقم ${currentRepair.repairNumber}).\nالتقنيين ديالنا غادي يشوفو فين المشكل دابا.\nالهاتف: +212 722 542 765\nالموقع: https://benallainfo.ma`
+          `Bonjour M./Mme ${currentRepair.customer.name},\nVotre appareil ${currentRepair.device.brand} ${currentRepair.device.model} a bien été pris en charge à notre atelier ${SHOP.name} (Dossier N° ${currentRepair.repairNumber}).\nNos techniciens procèdent actuellement au diagnostic technique.\nContact atelier : +212 722 542 765\nSite : https://benallainfo.ma`,
+          `السلام عليكم ${currentRepair.customer.name}،\nالجهاز ديالك ${currentRepair.device.brand} ${currentRepair.device.model} وصل للمحل ${SHOP.name} (الدوسي رقم ${currentRepair.repairNumber}).\nالتقنيين ديالنا غادي يشوفو فين المشكل دابا.\nالهاتف: +212 722 542 765\nالموقع: https://benallainfo.ma`
         );
       case "quote_ready":
         return t(
-          `Bonjour M./Mme ${currentRepair.customer.name},\nLe diagnostic de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est terminé.\nMontant du devis estimé : ${formatCurrency(currentRepair.currentQuote.totalTTC)} TTC.\nMerci de nous contacter pour validation des travaux.\nAtelier Ben Alla Info : +212 722 542 765`,
-          `السلام عليكم ${currentRepair.customer.name}،\nسالينا الفحص ديال ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}).\nالثمن التقريبي: ${formatCurrency(currentRepair.currentQuote.totalTTC)}.\nعيّط لينا ولا صيفط لينا باش تأكّد لينا واش نبدأو الخدمة.\nBen Alla Info: +212 722 542 765`
+          `Bonjour M./Mme ${currentRepair.customer.name},\nLe diagnostic de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est terminé.\nMontant du devis estimé : ${formatCurrency(currentRepair.currentQuote.totalTTC)} TTC.\nMerci de nous contacter pour validation des travaux.\nAtelier ${SHOP.name} : +212 722 542 765`,
+          `السلام عليكم ${currentRepair.customer.name}،\nسالينا الفحص ديال ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}).\nالثمن التقريبي: ${formatCurrency(currentRepair.currentQuote.totalTTC)}.\nعيّط لينا ولا صيفط لينا باش تأكّد لينا واش نبدأو الخدمة.\n${SHOP.name}: +212 722 542 765`
         );
       case "in_progress":
         return t(
-          `Bonjour M./Mme ${currentRepair.customer.name},\nLa réparation de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est actuellement en cours dans notre atelier.\nNous vous préviendrons dès que les tests de validation seront achevés.\nBen Alla Info : https://benallainfo.ma`,
-          `السلام عليكم ${currentRepair.customer.name}،\nالريباراسيون ديال ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}) خدامين عليها دابا ف المحل.\nغادي نعلموك غير يساليو التجارب.\nBen Alla Info: https://benallainfo.ma`
+          `Bonjour M./Mme ${currentRepair.customer.name},\nLa réparation de votre ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) est actuellement en cours dans notre atelier.\nNous vous préviendrons dès que les tests de validation seront achevés.\n${SHOP.name} : https://benallainfo.ma`,
+          `السلام عليكم ${currentRepair.customer.name}،\nالريباراسيون ديال ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}) خدامين عليها دابا ف المحل.\nغادي نعلموك غير يساليو التجارب.\n${SHOP.name}: https://benallainfo.ma`
         );
       case "ready":
       default:
         return t(
-          `Bonjour M./Mme ${currentRepair.customer.name},\nBonne nouvelle ! Votre appareil ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) a été réparé avec succès et a passé tous les tests de conformité.\nVous pouvez venir le récupérer en magasin.\nSolde à régler : ${formatCurrency(currentRepair.remainingBalance)}.\nAtelier Ben Alla Info : +212 722 542 765`,
-          `السلام عليكم ${currentRepair.customer.name}،\nبشارة زوينة! الجهاز ديالك ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}) تصاوب وتجرّب مزيان.\nتقدر تجي تهزّو من المحل.\nالباقي للخلاص: ${formatCurrency(currentRepair.remainingBalance)}.\nBen Alla Info: +212 722 542 765`
+          `Bonjour M./Mme ${currentRepair.customer.name},\nBonne nouvelle ! Votre appareil ${currentRepair.device.brand} ${currentRepair.device.model} (Dossier N° ${currentRepair.repairNumber}) a été réparé avec succès et a passé tous les tests de conformité.\nVous pouvez venir le récupérer en magasin.\nSolde à régler : ${formatCurrency(currentRepair.remainingBalance)}.\nAtelier ${SHOP.name} : +212 722 542 765`,
+          `السلام عليكم ${currentRepair.customer.name}،\nبشارة زوينة! الجهاز ديالك ${currentRepair.device.brand} ${currentRepair.device.model} (الدوسي رقم ${currentRepair.repairNumber}) تصاوب وتجرّب مزيان.\nتقدر تجي تهزّو من المحل.\nالباقي للخلاص: ${formatCurrency(currentRepair.remainingBalance)}.\n${SHOP.name}: +212 722 542 765`
         );
     }
   };

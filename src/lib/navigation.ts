@@ -12,10 +12,12 @@ import {
   Tag,
   BarChart3,
   Settings,
+  Smartphone,
 } from "lucide-react";
+import { FEATURES } from "@/lib/features";
 import type { NavigationItem, NavigationSection } from "@/types/navigation";
 
-export const NAVIGATION_ITEMS: NavigationItem[] = [
+const ALL_ITEMS: NavigationItem[] = [
   {
     id: "dashboard",
     title: "Tableau de bord",
@@ -39,6 +41,16 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     badge: "Rapide",
     badgeDarija: "سريع",
     badgeVariant: "default",
+  },
+  {
+    id: "recharge",
+    title: "Recharge",
+    titleDarija: "التعبئة",
+    href: "/recharge",
+    icon: Smartphone,
+    description: "Recharge en gros : cartes, taux clients et gains",
+    descriptionDarija: "التعبئة بالجملة: الكارطات والنسب والربح",
+    category: "commerce",
   },
   {
     id: "products",
@@ -156,6 +168,11 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     category: "systeme",
   },
 ];
+
+// كل محل كيبانو ليه غير الخدمات اللي شاعلين عندو
+export const NAVIGATION_ITEMS = ALL_ITEMS.filter(
+  (item) => item.id !== "recharge" || FEATURES.recharge
+);
 
 export const NAVIGATION_SECTIONS: NavigationSection[] = [
   {

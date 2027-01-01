@@ -15,6 +15,7 @@ import {
   calculatePriceHT,
   calculateChangeDue,
 } from "@/lib/pricing";
+import { SHOP } from "@/lib/shop";
 
 export interface CheckoutResult {
   success: boolean;
@@ -333,7 +334,7 @@ export function executeCheckoutSale(params: {
     receiptNumber,
     createdAt: nowISO,
     cashier: "Yassine B.",
-    store: "Ben Alla Info — المحل الكبير",
+    store: `${SHOP.name} — المحل الكبير`,
     customer: {
       id: selectedCustomer?.id,
       name: selectedCustomer ? selectedCustomer.name : "كليان عابر",

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { SHOP } from "@/lib/shop";
 
 /**
  * الإعدادات ديال المحل.
@@ -44,8 +45,8 @@ export interface ShopSettings {
 }
 
 export const DEFAULT_SETTINGS: ShopSettings = {
-  legalName: "Ben Alla Info SARL",
-  tradeName: "Ben Alla Info",
+  legalName: SHOP.custom ? SHOP.name : "Ben Alla Info SARL",
+  tradeName: SHOP.name,
   activity: "بيسيات • تيليفونات • أكسيسوار",
   address: "Avenue Hassan II",
   city: "Témara",
@@ -68,6 +69,14 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   currencySymbol: "DH",
   defaultAlertThreshold: 3,
 };
+
+// محل آخر: العنوان والأرقام القانونية ديال Ben Alla ما خاصهمش يبانو ليه
+if (SHOP.custom) {
+  Object.assign(DEFAULT_SETTINGS, {
+    activity: "", address: "", city: "", phone: SHOP.phone,
+    email: "", website: SHOP.domain, ice: "", taxId: "", rc: "",
+  } satisfies Partial<ShopSettings>);
+}
 
 interface ShopSettingsState {
   settings: ShopSettings;

@@ -1,8 +1,9 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { ReportsView } from "@/components/reports/reports-view";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "Rapports | Ben Alla Info",
+  title: `Rapports | ${SHOP.name}`,
   description:
     "Chiffre d'affaires, marge, TVA, rotation du stock et performance de l'atelier.",
 };

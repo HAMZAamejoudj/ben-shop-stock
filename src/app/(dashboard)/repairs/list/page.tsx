@@ -2,9 +2,10 @@ import { PageContainer } from "@/components/layout/page-container";
 import { RepairsHeader } from "@/components/repairs/repairs-header";
 import { RepairsStats } from "@/components/repairs/repairs-stats";
 import { RepairsList } from "@/components/repairs/repairs-list";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "Liste des réparations | Ben Alla Info",
+  title: `Liste des réparations | ${SHOP.name}`,
   description: "Vue liste complète des dossiers de réparation.",
 };
 

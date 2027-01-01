@@ -1,8 +1,9 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { SuppliersView } from "@/components/suppliers/suppliers-view";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "الفورنيسورات | Ben Alla Info",
+  title: `الفورنيسورات | ${SHOP.name}`,
   description:
     "فين كتشري، شكون كتعيّط ليه، وشنو خاصك تعاود تكوماندي عند كل واحد.",
 };

@@ -1,4 +1,5 @@
 import type { ProductType } from "@/types/product";
+import { SHOP } from "@/lib/shop";
 
 export const PRODUCT_TYPE_DEFAULTS: Record<
   ProductType,
@@ -60,7 +61,7 @@ export const PRODUCT_TYPE_DEFAULTS: Record<
   other: {
     category: "Accessoires",
     subCategory: "Sacs & Housses",
-    brand: "Ben Alla Info",
+    brand: SHOP.name,
     trackingMode: "quantity",
   },
 };

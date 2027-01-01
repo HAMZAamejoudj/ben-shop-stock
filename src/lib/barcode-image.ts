@@ -19,6 +19,12 @@ export interface DecodedBarcode {
   format: string;
   /** واش شيك ديجي ديال EAN/UPC مزيان (كيبيّن بلي ما كاينش غلط ف القراية) */
   checksumValid: boolean;
+  /**
+   * واش جوج قرايات مستقلين ولا كثر عطاو نفس الرقم.
+   * شيك ديجي وحدو ما كافيش: قراية غالطة فيها جوج أرقام مبدلين دازت منو
+   * (6955400008351 عوض 6955409008352). غير هادي كتسمح نقولو "محقّق".
+   */
+  confirmed: boolean;
   /** البلاد اللي سجّلات هاد الكود بار عند GS1 — ماشي بالضرورة بلاد الصنع */
   origin?: string;
 }
@@ -175,43 +181,62 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-type Variant = { label: string; dataUrl: string };
+/** قصّة من التصويرة (نسب من 0 حتى 1) بعرض معيّن. */
+interface View {
+  /** الجزء من العرض والطول اللي كنقصّو */
+  fw: number;
+  fh: number;
+  /** فين كتبدا القصّة طوليا: 0 = الفوق، 1 = التحت */
+  oy: number;
+  /** العرض ديال الصورة اللي غادي نفكّوها، بالبيكسل */
+  width: number;
+  rotate?: boolean;
+}
 
 /**
- * نسخ ديال نفس التصويرة باش نزيدو الشانس ديال القراية.
+ * القصّات اللي كنجرّبو.
  *
- * جوج برك، وهادشي مقيس ماشي مخمّن. جرّبنا أربعة: الأصلية، مكبّرة،
- * مبيّضة بكونتراست، ومدوّرة. الـ binarizer ديال ZXing كيدبّر راسو ديجا
- * مع التصويرة الضلماء ولا الباهتة ولا الصغيرة — التكبير والكونتراست ما
- * ربحو حتى حالة، والكونتراست بعلاماتو الثابتة خسّر تصويرة ضلماء كانت
- * كتقرا بلاه. بقا غير الدوران، وهو وحدو اللي ربح حالة حقيقية:
- * كود بار مصوّر واقف عوض مّدود، ZXing ما كيلقاهش بوحدو.
- *
- * التصويرة المهزوزة (blur) ما كتقرا بحتى وحدة منهم — ملي الخطوط تمحاو
- * ما كاين حتى معالجة كتردّهم. علاش الدياﻻگ كيقول للمستعمل يعاود التصويرة
- * عوض ما يدوّر ف الحيط.
+ * الكود بار ف تصويرة ديال تيليفون كيكون صغير، وقراية وحدة على التصويرة
+ * كاملة تقدر تغلط ف رقم. قصّ شرائط أفقية وتكبيرها بأحجام مختلفة كيعطي
+ * عشرات القرايات المستقلين، والصحيح هو اللي كيتعاود.
  */
-async function buildVariants(dataUrl: string): Promise<Variant[]> {
-  const out: Variant[] = [{ label: "original", dataUrl }];
-  try {
-    const img = await loadImage(dataUrl);
-    const w = img.naturalWidth;
-    const h = img.naturalHeight;
-    if (!w || !h) return out;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = h;
-    canvas.height = w;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return out;
-    ctx.translate(h / 2, w / 2);
-    ctx.rotate(Math.PI / 2);
-    ctx.drawImage(img, -w / 2, -h / 2);
-    out.push({ label: "rotated", dataUrl: canvas.toDataURL("image/png") });
-  } catch {
-    // إلا ما قدرناش نحضّرو النسخة المدوّرة، نبقاو غير بالأصلية.
+const VIEWS: View[] = (() => {
+  const views: View[] = [];
+  for (const width of [1440, 1080, 1800]) {
+    views.push({ fw: 1, fh: 1, oy: 0, width });
+    for (const f of [0.8, 0.6]) {
+      for (const oy of [0.5, 0.75, 0.25, 1, 0]) {
+        views.push({ fw: f, fh: f / 2, oy, width: Math.round(width * f) });
+      }
+    }
   }
-  return out;
+  views.push({ fw: 1, fh: 1, oy: 0, width: 1440, rotate: true });
+  views.push({ fw: 1, fh: 1, oy: 0, width: 1080, rotate: true });
+  return views;
+})();
+
+function renderView(img: HTMLImageElement, v: View): HTMLCanvasElement | null {
+  const sw = Math.round(img.naturalWidth * v.fw);
+  const sh = Math.round(img.naturalHeight * v.fh);
+  if (!sw || !sh) return null;
+  const sx = Math.round((img.naturalWidth - sw) / 2);
+  const sy = Math.round((img.naturalHeight - sh) * v.oy);
+  const dw = v.width;
+  const dh = Math.round((sh * dw) / sw);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = v.rotate ? dh : dw;
+  canvas.height = v.rotate ? dw : dh;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.imageSmoothingQuality = "high";
+  if (v.rotate) {
+    ctx.translate(dh / 2, dw / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.translate(-dw / 2, -dh / 2);
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+  return canvas;
 }
 
 /* ------------------------------------------------------------------ */
@@ -241,87 +266,139 @@ interface BarcodeDetectorCtor {
   new (options?: { formats?: readonly string[] }): BarcodeDetectorLike;
 }
 
-async function tryNative(dataUrl: string): Promise<DecodedBarcode | null> {
+type Read = { value: string; format: string };
+type Reader = (canvas: HTMLCanvasElement) => Promise<Read | null>;
+
+/** الديكودير ديال الناﭭيݣاتور (أندرويد، وشوية ديال الديسكتوب). */
+function nativeReader(): Reader | null {
   const Ctor = (globalThis as unknown as { BarcodeDetector?: BarcodeDetectorCtor })
     .BarcodeDetector;
   if (!Ctor) return null;
+  let detector: BarcodeDetectorLike;
   try {
-    let detector: BarcodeDetectorLike;
-    try {
-      detector = new Ctor({ formats: FORMATS });
-    } catch {
-      detector = new Ctor();
-    }
-    const img = await loadImage(dataUrl);
-    const codes = await detector.detect(img);
-    if (!codes.length) return null;
-    const value = codes[0].rawValue.trim();
-    if (!value) return null;
-    return {
-      value,
-      format: (codes[0].format ?? "unknown").toUpperCase(),
-      checksumValid: gtinChecksumValid(value),
-      origin: gs1Origin(value),
-    };
+    detector = new Ctor({ formats: FORMATS });
   } catch {
-    return null;
+    detector = new Ctor();
   }
+  return async (canvas) => {
+    try {
+      const [hit] = await detector.detect(canvas);
+      const value = hit?.rawValue.trim();
+      return value ? { value, format: (hit.format ?? "unknown").toUpperCase() } : null;
+    } catch {
+      return null;
+    }
+  };
 }
 
-async function tryZxing(dataUrl: string): Promise<DecodedBarcode | null> {
+async function zxingReader(): Promise<Reader | null> {
   try {
-    const [{ BrowserMultiFormatReader }, { DecodeHintType, BarcodeFormat }] =
-      await Promise.all([import("@zxing/browser"), import("@zxing/library")]);
-
+    const z = await import("@zxing/library");
     const hints = new Map();
-    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
-      BarcodeFormat.EAN_13,
-      BarcodeFormat.EAN_8,
-      BarcodeFormat.UPC_A,
-      BarcodeFormat.UPC_E,
-      BarcodeFormat.CODE_128,
-      BarcodeFormat.CODE_39,
-      BarcodeFormat.ITF,
-      BarcodeFormat.CODABAR,
-      BarcodeFormat.QR_CODE,
+    hints.set(z.DecodeHintType.POSSIBLE_FORMATS, [
+      z.BarcodeFormat.EAN_13,
+      z.BarcodeFormat.EAN_8,
+      z.BarcodeFormat.UPC_A,
+      z.BarcodeFormat.UPC_E,
+      z.BarcodeFormat.CODE_128,
+      z.BarcodeFormat.CODE_39,
+      z.BarcodeFormat.ITF,
+      z.BarcodeFormat.CODABAR,
+      z.BarcodeFormat.QR_CODE,
     ]);
     // TRY_HARDER كيخلّي ZXing يقلّب بالمهل — غير هنا، حيت التصويرة واقفة.
-    hints.set(DecodeHintType.TRY_HARDER, true);
+    hints.set(z.DecodeHintType.TRY_HARDER, true);
+    const reader = new z.MultiFormatReader();
+    reader.setHints(hints);
 
-    const reader = new BrowserMultiFormatReader(hints);
-    const result = await reader.decodeFromImageUrl(dataUrl);
-    const value = result.getText().trim();
-    if (!value) return null;
-    return {
-      value,
-      format: String(BarcodeFormat[result.getBarcodeFormat()] ?? "unknown"),
-      checksumValid: gtinChecksumValid(value),
-      origin: gs1Origin(value),
+    return async (canvas) => {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const grey = new Uint8ClampedArray(width * height);
+      for (let i = 0, j = 0; i < grey.length; i++, j += 4) {
+        grey[i] = (data[j] * 77 + data[j + 1] * 150 + data[j + 2] * 29) >> 8;
+      }
+      const source = new z.RGBLuminanceSource(grey, width, height);
+      for (const Binarizer of [z.HybridBinarizer, z.GlobalHistogramBinarizer]) {
+        try {
+          const result = reader.decode(new z.BinaryBitmap(new Binarizer(source)));
+          const value = result.getText().trim();
+          if (value) {
+            return {
+              value,
+              format: String(z.BarcodeFormat[result.getBarcodeFormat()] ?? "unknown"),
+            };
+          }
+        } catch {
+          // ما لقا والو بهاد الطريقة؛ نجرّبو الأخرى.
+        }
+      }
+      return null;
     };
   } catch {
     return null;
   }
 }
+
+/** قراية كود بار رقمية ما كتقبلش إلا كان شيك ديجي ديالها خايب. */
+function plausible(read: Read): boolean {
+  if (!/^(EAN|UPC)/.test(read.format)) return true;
+  // UPC_E مضغوط، والشيك ديجي ديالو ما كيتحسبش على الرقم كيف ما هو.
+  if (read.format === "UPC_E") return true;
+  return gtinChecksumValid(read.value);
+}
+
+/** شحال من قراية متافقة كافية باش نوقفو. */
+const ENOUGH_VOTES = 3;
 
 /**
  * كيفكّ الكود بار من تصويرة. كيرجع null إلا ما كان حتى كود مقروء.
  *
- * كيجرّب الديكودير ديال الناﭭيݣاتور لوّل ملي كيكون (أندرويد كيفكّو ف
- * الكود الأصلي ديال الجهاز، بزربة)، ومن بعد ZXing. وكل واحد منهم كيتجرّب
- * على كل نسخة ديال التصويرة حتى يلقى.
+ * ما كنثيقوش ف أول قراية: كنجمعو الأصوات من بزاف ديال القصّات والأحجام،
+ * وكيربح الرقم اللي تعاود كثر. `confirmed` كتكون صحيحة غير إلا تعاود.
  */
 export async function decodeBarcodeFromImage(
   dataUrl: string
 ): Promise<DecodedBarcode | null> {
-  const variants = await buildVariants(dataUrl);
+  let img: HTMLImageElement;
+  try {
+    img = await loadImage(dataUrl);
+  } catch {
+    return null;
+  }
 
-  for (const v of variants) {
-    const hit = await tryNative(v.dataUrl);
-    if (hit) return hit;
+  const readers = [nativeReader(), await zxingReader()].filter(
+    (r): r is Reader => r !== null
+  );
+  const votes = new Map<string, { count: number; format: string }>();
+
+  const ranked = () => [...votes.entries()].sort((a, b) => b[1].count - a[1].count);
+
+  for (const view of VIEWS) {
+    const canvas = renderView(img, view);
+    if (!canvas) continue;
+    for (const read of readers) {
+      const hit = await read(canvas);
+      if (!hit || !plausible(hit)) continue;
+      const entry = votes.get(hit.value) ?? { count: 0, format: hit.format };
+      entry.count += 1;
+      votes.set(hit.value, entry);
+    }
+    const [first, second] = ranked();
+    if (first && first[1].count >= ENOUGH_VOTES + (second?.[1].count ?? 0)) break;
+    // الديكودير كيخدم ف نفس الخيط ديال الواجهة: نخلّيو الشاشة تتنفس.
+    await new Promise((r) => setTimeout(r, 0));
   }
-  for (const v of variants) {
-    const hit = await tryZxing(v.dataUrl);
-    if (hit) return hit;
-  }
-  return null;
+
+  const [first, second] = ranked();
+  if (!first) return null;
+  const [value, { count, format }] = first;
+  return {
+    value,
+    format,
+    checksumValid: gtinChecksumValid(value),
+    confirmed: count >= 2 && count > (second?.[1].count ?? 0),
+    origin: gs1Origin(value),
+  };
 }

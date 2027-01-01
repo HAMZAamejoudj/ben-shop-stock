@@ -26,7 +26,7 @@ export function SidebarNavigation({
 
   return (
     <TooltipProvider delayDuration={150}>
-      <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto">
+      <nav className="flex-1 min-h-0 space-y-1.5 px-3 py-4 overflow-y-auto">
         {NAVIGATION_ITEMS.map((item) => {
           const isActive = item.exact
             ? pathname === item.href

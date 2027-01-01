@@ -1,8 +1,9 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { CreateRepairForm } from "@/components/repairs/create-repair-form";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "دوسي جديد | Ben Alla Info",
+  title: `دوسي جديد | ${SHOP.name}`,
   description: "سجّل جهاز جديد: الكليان، الجهاز، حالتو ملي وصل، والثمن التقريبي.",
 };
 

@@ -16,6 +16,7 @@ import { useLocale } from "@/lib/i18n";
 import { SidebarNavigation } from "./sidebar-navigation";
 import { BrandLogo, BrandMark } from "./brand-logo";
 import { SidebarInstallCard } from "@/components/shared/sidebar-install-card";
+import { SHOP } from "@/lib/shop";
 
 export function AppSidebar() {
   const { sidebarCollapsed, toggleSidebar, setSidebarCollapsed } = useUIStore();
@@ -46,7 +47,7 @@ export function AppSidebar() {
       <div className="flex h-16 items-center justify-between gap-2 bg-white px-3 border-b border-r border-[#E8EEF5] shadow-2xs shrink-0">
         <Link
           href="/"
-          aria-label="Ben Alla Info - Tableau de bord"
+          aria-label={`${SHOP.name} - Tableau de bord`}
           className={cn(
             "flex items-center overflow-hidden transition-all duration-200 outline-none rounded-lg min-w-0",
             "focus-visible:ring-2 focus-visible:ring-blue-400",
@@ -127,7 +128,7 @@ export function AppSidebar() {
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-white truncate">
-                  Ben Alla Info
+                  {SHOP.name}
                 </span>
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" title="Magasin ouvert" />
               </div>
@@ -140,7 +141,7 @@ export function AppSidebar() {
           <div className="flex justify-center py-1">
             <div
               className="h-9 w-9 rounded-xl bg-[#0F2652]/50 border border-[#13336d]/50 flex items-center justify-center text-blue-400"
-              title="Ben Alla Info - Gestion de votre magasin"
+              title={`${SHOP.name} - Gestion de votre magasin`}
             >
               <Store className="h-4 w-4" />
             </div>

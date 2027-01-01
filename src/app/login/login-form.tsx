@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { SHOP } from "@/lib/shop";
 
 export function LoginForm() {
   const router = useRouter();
@@ -96,12 +97,12 @@ export function LoginForm() {
       {/* Logo & Heading */}
       <div className="space-y-2 text-center">
         <Image
-          src="/images/logo-benalla.png"
-          alt="Ben Alla Info"
+          src={SHOP.logo}
+          alt={SHOP.name}
           width={190}
           height={21}
           priority
-          className="mx-auto h-auto w-48 object-contain"
+          className={SHOP.custom ? "mx-auto h-32 w-32 rounded-full object-contain" : "mx-auto h-auto w-48 object-contain"}
         />
         <h1 className="pt-3 text-2xl font-extrabold tracking-tight text-[#111B35]">
           {t("Bienvenue au magasin", "مرحبا بيك ف المحل")}
@@ -130,7 +131,7 @@ export function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nom@benallainfo.ma"
+              placeholder={`nom@${SHOP.domain || "exemple.ma"}`}
               className="h-11 rounded-xl pl-10 text-sm"
             />
           </div>

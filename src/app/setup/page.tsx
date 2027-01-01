@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { SetupForm } from "./setup-form";
+import { SHOP } from "@/lib/shop";
 
 export const metadata: Metadata = {
-  title: "التنصيب | Ben Alla Info",
+  title: `التنصيب | ${SHOP.name}`,
   description: "صواب أول كونط ديال مول المحل.",
 };
 

@@ -2,9 +2,10 @@ import { PageContainer } from "@/components/layout/page-container";
 import { SalesHeader } from "@/components/sales/sales-header";
 import { SalesStats } from "@/components/sales/sales-stats";
 import { SalesTable } from "@/components/sales/sales-table";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "البيعات | Ben Alla Info",
+  title: `البيعات | ${SHOP.name}`,
   description: "كل التشيكيات اللي خرجات من الكيس: شكون شرا، شنو شرا، وشحال خلّص.",
 };
 

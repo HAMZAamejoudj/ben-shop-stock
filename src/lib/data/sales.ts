@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import type { Sale, SaleItemSnapshot } from "@/types/sales";
 import { nameOf } from "./refs";
+import { SHOP } from "@/lib/shop";
 
 /**
  * البيعات.
@@ -166,7 +167,7 @@ export async function fetchSales(limit = 500): Promise<Sale[]> {
     receiptNumber: row.receipt_number,
     createdAt: row.created_at,
     cashier: row.cashier_name ?? "",
-    store: nameOf("locations", row.location_id) || "Ben Alla Info",
+    store: nameOf("locations", row.location_id) || SHOP.name,
     customer: {
       id: row.customer_id ?? undefined,
       name: row.customer_name ?? "كليان عابر",

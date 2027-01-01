@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PROFILE_STORAGE_KEY } from "@/components/shared/user-nav";
 import { Field, Grid, Section, Toggle } from "./settings-pieces";
 import { ReceiptPreview } from "./receipt-preview";
+import { SHOP } from "@/lib/shop";
 
 interface StaffRow {
   id: string;
@@ -306,8 +307,8 @@ export function SettingsView() {
             <Toggle
               label={t("Imprimer le logo", "طبع اللوغو")}
               hint={t(
-                "Le logo Ben Alla Info en haut du ticket.",
-                "اللوغو ديال Ben Alla Info ف الفوق ديال التشيكي."
+                `Le logo ${SHOP.name} en haut du ticket.`,
+                `اللوغو ديال ${SHOP.name} ف الفوق ديال التشيكي.`
               )}
               checked={settings.receiptShowLogo}
               onChange={(v) => update({ receiptShowLogo: v })}

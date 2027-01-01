@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { RepairReceipt } from "@/components/repairs/repair-receipt";
 import { INITIAL_REPAIRS } from "@/data/mock/repairs-data";
+import { SHOP } from "@/lib/shop";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `التشيكي ${resolved.id} | Ben Alla Info`,
+    title: `التشيكي ${resolved.id} | ${SHOP.name}`,
     description: `طبع التشيكي ديال الدوسي ${resolved.id}: ورقة A4، تشيكي 80مم ولا إتيكيت.`,
   };
 }

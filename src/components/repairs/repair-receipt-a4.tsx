@@ -6,6 +6,7 @@ import { formatCurrency, formatDate } from "@/lib/formatters";
 import { useLocale } from "@/lib/i18n";
 import { getDeviceTypeLabel } from "@/lib/repair-display";
 import type { RepairRecord } from "@/types/repairs";
+import { SHOP } from "@/lib/shop";
 
 export function RepairReceiptA4({ repair }: { repair: RepairRecord }) {
   const { t, locale } = useLocale();
@@ -26,8 +27,8 @@ export function RepairReceiptA4({ repair }: { repair: RepairRecord }) {
           </p>
           <p className="text-[11px] text-slate-600">
             {t(
-              "Site web : https://benallainfo.ma • Tél SAV : +212 722 542 765",
-              "الموقع: https://benallainfo.ma • التيليفون: +212 722 542 765"
+              [SHOP.domain && `Site web : https://${SHOP.domain}`, SHOP.phone && `Tél SAV : ${SHOP.phone}`].filter(Boolean).join(" • "),
+              [SHOP.domain && `الموقع: https://${SHOP.domain}`, SHOP.phone && `التيليفون: ${SHOP.phone}`].filter(Boolean).join(" • ")
             )}
           </p>
           <p className="text-[10px] text-slate-500 font-mono">
@@ -257,7 +258,7 @@ export function RepairReceiptA4({ repair }: { repair: RepairRecord }) {
 
           <div className="border-t border-slate-300 pt-1 text-center">
             <span className="text-[10px] font-semibold text-slate-700 block">
-              {t("Visa Réception Atelier Ben Alla Info", "توقيع المحل Ben Alla Info")}
+              {t(`Visa Réception Atelier ${SHOP.name}`, `توقيع المحل ${SHOP.name}`)}
             </span>
             <div className="h-14 flex items-end justify-center text-[10px] text-slate-700 font-medium">
               {repair.technician}

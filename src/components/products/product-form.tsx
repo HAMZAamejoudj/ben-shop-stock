@@ -205,6 +205,8 @@ export function ProductForm({
               barcode={f.barcode}
               onBarcodeChange={f.setBarcode}
               onGenerateBarcode={f.handleGenerateBarcode}
+              isLookingUpBarcode={f.isLookingUpBarcode}
+              onLookupBarcode={f.lookupBarcode}
               scannedBarcode={scannedBarcode}
               cameraOpen={f.cameraOpen}
               onCameraOpenChange={f.setCameraOpen}

@@ -5,6 +5,7 @@ import { ScannableBarcode } from "@/components/shared/scannable-barcode";
 import { formatDate } from "@/lib/formatters";
 import { useLocale } from "@/lib/i18n";
 import type { RepairRecord } from "@/types/repairs";
+import { SHOP } from "@/lib/shop";
 
 export function RepairReceiptThermal80({ repair }: { repair: RepairRecord }) {
   const { t } = useLocale();
@@ -24,8 +25,8 @@ export function RepairReceiptThermal80({ repair }: { repair: RepairRecord }) {
         </p>
         <p className="text-[9px] font-sans text-slate-700">
           {t(
-            "Tél : +212 722 542 765 • benallainfo.ma",
-            "التيليفون: +212 722 542 765 • benallainfo.ma"
+            [SHOP.phone && `Tél : ${SHOP.phone}`, SHOP.domain].filter(Boolean).join(" • "),
+            [SHOP.phone && `التيليفون: ${SHOP.phone}`, SHOP.domain].filter(Boolean).join(" • ")
           )}
         </p>
       </div>

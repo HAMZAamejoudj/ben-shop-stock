@@ -246,6 +246,15 @@ function scoreNameLine(line: string, brand?: string): number {
    * حروف بصح، ولكن غير I و l معاودين. سمية حقيقية فيها تنويع ديال
    * الحروف؛ سطر ديال حرف ولا جوج معاودين هو الكود بار، ماشي سمية.
    */
+  /*
+   * "ZR mM ne nn Boe om" فيه حروف متنوعة وبزاف ديال "الكلمات"، ولكن حتى
+   * وحدة ما هي كلمة. سمية حقيقية فيها على الأقل كلمة من 4 حروف فيها صوت.
+   */
+  const hasRealWord = (line.match(/\p{L}{4,}/gu) ?? []).some((w) =>
+    /[aeiouyàâéèêîôû]/i.test(w)
+  );
+  if (!hasRealWord) return -100;
+
   const distinct = new Set(line.toLowerCase().match(/\p{L}/gu) ?? []).size;
   if (letters >= 6 && distinct <= 3) return -100;
 

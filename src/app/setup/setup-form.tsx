@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SHOP } from "@/lib/shop";
 
 export function SetupForm() {
   const router = useRouter();
@@ -68,12 +69,12 @@ export function SetupForm() {
     <form onSubmit={submit} className="w-full max-w-md space-y-6">
       <div className="space-y-2 text-center">
         <Image
-          src="/images/logo-benalla.png"
-          alt="Ben Alla Info"
+          src={SHOP.logo}
+          alt={SHOP.name}
           width={200}
           height={54}
           priority
-          className="mx-auto h-12 w-auto"
+          className={SHOP.custom ? "mx-auto h-32 w-32 rounded-full" : "mx-auto h-12 w-auto"}
         />
         <h1 className="pt-4 text-2xl font-bold text-[#111B35]">
           صاوب الكونط ديالك
@@ -124,7 +125,7 @@ export function SetupForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nom@benallainfo.ma"
+            placeholder={`nom@${SHOP.domain || "exemple.ma"}`}
             className="h-12 text-start"
           />
           <p className="text-sm text-slate-500">

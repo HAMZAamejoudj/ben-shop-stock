@@ -1,18 +1,19 @@
 import type { MetadataRoute } from "next";
+import { SHOP } from "@/lib/shop";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ben Alla Info — Gestion Retail",
-    short_name: "Ben Alla Info",
+    name: `${SHOP.name} — Gestion Retail`,
+    short_name: SHOP.name,
     description:
-      "Application de gestion commerciale, stocks, caisse POS et SAV informatique pour Ben Alla Info.",
+      `Application de gestion commerciale, stocks, caisse POS et SAV informatique pour ${SHOP.name}.`,
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "any",
     background_color: "#F6F8FC",
     theme_color: "#081A3B",
-    icons: [
+    icons: SHOP.custom ? [{ src: SHOP.logo, sizes: "640x640", type: "image/webp", purpose: "any" }] : [
       {
         src: "/icons/icon-192.png",
         sizes: "192x192",

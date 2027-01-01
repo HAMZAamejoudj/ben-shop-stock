@@ -1,9 +1,10 @@
 import { PageContainer } from "@/components/layout/page-container";
 import { InventoryNav } from "@/components/inventory/inventory-nav";
 import { InventoryWorkspace } from "@/components/inventory/inventory-workspace";
+import { SHOP } from "@/lib/shop";
 
 export const metadata = {
-  title: "الستوك ديالي | Ben Alla Info Management",
+  title: `الستوك ديالي | ${SHOP.name} Management`,
   description: "تدبير المخزون ديال المحل: شوف الكميات، دخل/خرج السلعة، وقيمة الستوك.",
 };
 

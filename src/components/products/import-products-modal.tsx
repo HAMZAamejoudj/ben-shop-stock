@@ -5,6 +5,7 @@ import { Upload, Download, FileText, AlertCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n";
+import { SHOP } from "@/lib/shop";
 
 interface ImportProductsModalProps {
   open: boolean;
@@ -51,7 +52,7 @@ export function ImportProductsModal({
               </DialogTitle>
               <p className="text-xs text-slate-500">
                 {t(
-                  "Importation en masse de références dans votre catalogue Ben Alla Info.",
+                  `Importation en masse de références dans votre catalogue ${SHOP.name}.`,
                   "بدل ما تزيد السلع وحدة بوحدة، دخّلهم كاملين مرة وحدة من فايل."
                 )}
               </p>

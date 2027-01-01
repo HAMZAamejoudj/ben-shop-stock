@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { RepairDetailView } from "@/components/repairs/repair-detail-view";
 import { INITIAL_REPAIRS } from "@/data/mock/repairs-data";
+import { SHOP } from "@/lib/shop";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `الدوسي ${resolved.id} | Ben Alla Info`,
+    title: `الدوسي ${resolved.id} | ${SHOP.name}`,
     description: `كلشي على الريباراسيون ${resolved.id}: الحالة، القطع، الثمن والخلاص.`,
   };
 }

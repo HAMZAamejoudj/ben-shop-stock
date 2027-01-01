@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { SHOP } from "@/lib/shop";
 
 /**
  * كتابة طاحت ف الباز.
@@ -23,5 +24,5 @@ export function reportSaveFailure(
   });
 
   // باش يبان ف الكونسول حتى هو ملي كيعيط مول المحل على شي واحد يشوف
-  console.error(`[Ben Alla Info] ${what}: ${subject}`, error);
+  console.error(`[${SHOP.name}] ${what}: ${subject}`, error);
 }

@@ -11,6 +11,7 @@ import { useLocale } from "@/lib/i18n";
 import { ReceiptLogo } from "@/components/layout/brand-logo";
 import { useShopSettingsStore } from "@/stores/shop-settings-store";
 import { ScannableBarcode } from "@/components/shared/scannable-barcode";
+import { SHOP } from "@/lib/shop";
 
 interface ThermalReceiptProps {
   saleId: string;
@@ -246,14 +247,6 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
               <span>{t("Total Articles :", "عدد السلع:")}</span>
               <span className="tabular-nums">{sale.totalQuantity}</span>
             </div>
-            <div className="flex justify-between">
-              <span>{t("Sous-total HT :", "المجموع بلا ضريبة:")}</span>
-              <span className="tabular-nums">{sale.subtotalHT.toFixed(2)} DH</span>
-            </div>
-            <div className="flex justify-between">
-              <span>{t("TVA (20%) :", "الضريبة TVA (20%):")}</span>
-              <span className="tabular-nums">{sale.totalVAT.toFixed(2)} DH</span>
-            </div>
             {sale.discountAmount > 0 && (
               <div className="flex justify-between text-rose-600 font-bold">
                 <span>{t("Remise accordée :", "الريميز:")}</span>
@@ -261,7 +254,7 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
               </div>
             )}
             <div className="flex justify-between items-baseline pt-1.5 border-t border-black text-sm font-black">
-              <span className="uppercase">{t("TOTAL TTC :", "المجموع كامل:")}</span>
+              <span className="uppercase">{t("TOTAL :", "المجموع:")}</span>
               <span className="text-base tabular-nums">{sale.totalTTC.toFixed(2)} DH</span>
             </div>
           </div>
@@ -326,10 +319,11 @@ export function ThermalReceipt({ saleId }: ThermalReceiptProps) {
                 {t("MERCI DE VOTRE CONFIANCE !", "شكرا على الثقة!")}
               </p>
               <p className="text-[9px] text-slate-600 font-sans">
-                {t(
-                  "Retrouvez nos offres sur www.benallainfo.ma",
-                  "شوف العروض ديالنا ف www.benallainfo.ma"
-                )}
+                {SHOP.domain &&
+                  t(
+                    `Retrouvez nos offres sur www.${SHOP.domain}`,
+                    `شوف العروض ديالنا ف www.${SHOP.domain}`
+                  )}
               </p>
             </div>
           </div>

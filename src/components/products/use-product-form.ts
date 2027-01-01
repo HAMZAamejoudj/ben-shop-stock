@@ -35,6 +35,7 @@ export function useProductForm({
   const [productType, setProductTypeState] = React.useState<ProductType>(initialType);
   const [isDirty, setIsDirty] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isLookingUpBarcode, setIsLookingUpBarcode] = React.useState(false);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
 
   // Helper to mark form dirty and clear specific field error on change
@@ -60,6 +61,62 @@ export function useProductForm({
     initialProduct?.barcode || scannedBarcode || ""
   );
   const [cameraOpen, setCameraOpen] = React.useState(false);
+  const nameRef = React.useRef(name);
+  nameRef.current = name;
+  const lastLookedUpRef = React.useRef<string>("");
+
+  const lookupBarcode = React.useCallback(
+    async (rawCode: string, opts?: { silent?: boolean }) => {
+      const clean = rawCode.trim();
+      if (!/^[A-Za-z0-9\-_]{6,32}$/.test(clean)) return;
+      if (lastLookedUpRef.current === clean && opts?.silent) return;
+      lastLookedUpRef.current = clean;
+
+      setIsLookingUpBarcode(true);
+      try {
+        const res = await fetch(`/api/barcode-lookup?code=${encodeURIComponent(clean)}`);
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          found?: boolean;
+          name?: string;
+          brand?: string;
+          source?: string;
+        };
+        if (data.found && data.name) {
+          if (!nameRef.current.trim()) {
+            setNameState(data.name);
+            markDirty("name");
+          }
+          if (data.brand) {
+            setBrandState(data.brand);
+            markDirty("brand");
+          }
+          toast.success(
+            t(`Produit trouvé : ${data.name}`, `لقينا السلعة: ${data.name}`)
+          );
+        } else if (!opts?.silent) {
+          toast.info(
+            t(
+              "Nom introuvable en ligne, saisissez-le manuellement.",
+              "ما لقيناش السمية فالإنترنت، كتبها بيدك."
+            )
+          );
+        }
+      } catch {
+        // Ignore network errors during optional auto-lookup
+      } finally {
+        setIsLookingUpBarcode(false);
+      }
+    },
+    [markDirty, t]
+  );
+
+  // Sync ?barcode=... even if already on /products/new, and auto-lookup product name
+  React.useEffect(() => {
+    if (!scannedBarcode || isEdit) return;
+    setBarcodeState(scannedBarcode);
+    void lookupBarcode(scannedBarcode, { silent: true });
+  }, [scannedBarcode, isEdit, lookupBarcode]);
   const [brand, setBrandState] = React.useState(
     initialProduct?.brand || (isEdit ? "" : TYPE_DEFAULTS[initialType].brand)
   );
@@ -274,7 +331,10 @@ export function useProductForm({
       }
       if (info.brand) setBrandState(info.brand);
       if (info.name) setNameState(info.name);
-      if (info.barcode) setBarcodeState(info.barcode);
+      if (info.barcode) {
+        setBarcodeState(info.barcode);
+        if (!info.name) void lookupBarcode(info.barcode, { silent: true });
+      }
       if (info.serialNumber) setSerialNumberState(info.serialNumber);
       if (info.specs.processor) setProcessorState(info.specs.processor);
       if (info.specs.ram) setRamState(info.specs.ram);
@@ -848,6 +908,8 @@ export function useProductForm({
     markupPercent,
     handleGenerateBarcode,
     handleGenerateSku,
+    isLookingUpBarcode,
+    lookupBarcode,
     applyBoxOcr,
     handleImageUpload,
     handleImageDrop,

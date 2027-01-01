@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { BarcodeLabel, type LabelSize } from "./barcode-label";
 import { useLocale } from "@/lib/i18n";
 import type { Product } from "@/types/product";
+import { SHOP } from "@/lib/shop";
 
 interface BarcodePrintModalProps {
   product: Product | null;
@@ -37,15 +38,15 @@ export function BarcodePrintModal({
       return;
     }
 
-    const logoUrl = `${window.location.origin}/images/logo-benalla.png`;
+    const logoUrl = `${window.location.origin}${SHOP.logo}`;
     const labelsHtml = Array.from({ length: quantity })
       .map(
         () => `
       <div class="label-wrapper">
         <div class="label-box">
           <div class="brand">
-            <img src="${logoUrl}" alt="Ben Alla Info" class="brand-logo" />
-            <span class="brand-domain">benallainfo.ma</span>
+            ${SHOP.custom ? `<strong>${SHOP.name}</strong>` : `<img src="${logoUrl}" alt="${SHOP.name}" class="brand-logo" />`}
+            <span class="brand-domain">${SHOP.domain}</span>
           </div>
           <div class="title">${product.name}</div>
           <div class="sku">R&eacute;f : ${product.sku}</div>

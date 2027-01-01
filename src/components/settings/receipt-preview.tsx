@@ -87,17 +87,7 @@ export function ReceiptPreview({ settings }: { settings: ShopSettings }) {
           </div>
 
           <div className="space-y-1 py-2 text-[10px]">
-            <div className="flex justify-between text-slate-600">
-              <span>{t("Total HT", "بلا ضريبة")}</span>
-              <span className="tabular-nums">70,00</span>
-            </div>
-            <div className="flex justify-between text-slate-600">
-              <span>
-                {t("TVA", "الضريبة")} {settings.defaultVatRate}%
-              </span>
-              <span className="tabular-nums">14,00</span>
-            </div>
-            <div className="flex justify-between border-t border-black pt-1 text-[12px] font-bold">
+            <div className="flex justify-between pt-1 text-[12px] font-bold">
               <span>{t("TOTAL", "المجموع")}</span>
               <span className="tabular-nums">
                 84,00 {settings.currencySymbol}

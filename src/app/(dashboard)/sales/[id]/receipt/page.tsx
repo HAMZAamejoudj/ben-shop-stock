@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/layout/page-container";
 import { ThermalReceipt } from "@/components/sales/thermal-receipt";
 import { INITIAL_SALES } from "@/data/mock/sales-data";
+import { SHOP } from "@/lib/shop";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps) {
   const resolved = await params;
   return {
-    title: `التشيكي ${resolved.id} | Ben Alla Info`,
+    title: `التشيكي ${resolved.id} | ${SHOP.name}`,
     description: `طبع التشيكي ديال البيعة ${resolved.id}: 80مم ولا 58مم.`,
   };
 }

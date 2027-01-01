@@ -2,11 +2,13 @@
  * Ben Alla Info Management System - Global Constants
  */
 
+import { SHOP } from "@/lib/shop";
+
 export const APP_CONFIG = {
-  name: "Ben Alla Info",
+  name: SHOP.name,
   shortName: "BAI",
   tagline: "Gestion de votre magasin",
-  description: "Système de gestion commerciale, point de vente et SAV pour Ben Alla Info.",
+  description: `Système de gestion commerciale, point de vente et SAV pour ${SHOP.name}.`,
   websiteUrl: "https://benallainfo.ma/",
   officialEmail: "contact@benallainfo.ma",
   phone: "+212 5 37 XX XX XX",
@@ -24,8 +26,8 @@ export const APP_CONFIG = {
   },
   currentStore: {
     id: "store-main-temara",
-    name: "Ben Alla Info — المحل الكبير",
-    shortName: "Ben Alla Info",
+    name: `${SHOP.name} — المحل الكبير`,
+    shortName: SHOP.name,
     city: "Témara / Rabat",
     address: "Avenue Hassan II, Témara, Maroc",
     status: "Ouvert",
