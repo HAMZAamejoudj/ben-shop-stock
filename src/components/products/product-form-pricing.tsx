@@ -87,9 +87,12 @@ export function ProductFormPricing({
                 type="number"
                 step="1"
                 min={0}
-                value={purchasePrice}
+                placeholder="0"
+                value={purchasePrice || ""}
                 onChange={(e) =>
-                  onPurchasePriceChange(Math.max(0, parseFloat(e.target.value) || 0))
+                  onPurchasePriceChange(
+                    e.target.value === "" ? 0 : Math.max(0, parseFloat(e.target.value) || 0)
+                  )
                 }
                 dir="ltr"
                 className="h-10 rounded-xl pr-10 text-left font-bold"
@@ -111,9 +114,12 @@ export function ProductFormPricing({
                 type="number"
                 step="1"
                 min={0}
-                value={salePrice}
+                placeholder="0"
+                value={salePrice || ""}
                 onChange={(e) =>
-                  onSalePriceChange(Math.max(0, parseFloat(e.target.value) || 0))
+                  onSalePriceChange(
+                    e.target.value === "" ? 0 : Math.max(0, parseFloat(e.target.value) || 0)
+                  )
                 }
                 aria-invalid={Boolean(fieldErrors.salePrice)}
                 dir="ltr"
