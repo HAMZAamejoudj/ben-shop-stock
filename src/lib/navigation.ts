@@ -81,8 +81,6 @@ const ALL_ITEMS: NavigationItem[] = [
     description: "Mouvements, inventaires, réapprovisionnement et alertes",
     descriptionDarija: "تتبع الستوك والحركة والتنبيهات",
     category: "gestion",
-    badge: "14 alertes",
-    badgeDarija: "14 تنبيه",
     badgeVariant: "warning",
   },
   {
@@ -94,7 +92,6 @@ const ALL_ITEMS: NavigationItem[] = [
     description: "Atelier SAV, ordres de réparation (OR) et suivi technique",
     descriptionDarija: "تتبع الإصلاحات والريباراسيون",
     category: "commerce",
-    badge: 23,
     badgeVariant: "secondary",
   },
   {

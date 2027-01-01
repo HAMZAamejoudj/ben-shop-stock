@@ -1,10 +1,13 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAVIGATION_ITEMS } from "@/lib/navigation";
 import { useLocale } from "@/lib/i18n";
+import { useProductsStore } from "@/stores/products-store";
+import { useRepairsStore } from "@/stores/repairs-store";
 import {
   Tooltip,
   TooltipContent,
@@ -23,6 +26,23 @@ export function SidebarNavigation({
 }: SidebarNavigationProps) {
   const pathname = usePathname();
   const { isDarija } = useLocale();
+  const products = useProductsStore((s) => s.products);
+  const productsHydrated = useProductsStore((s) => s.hydrated);
+  const repairs = useRepairsStore((s) => s.repairs);
+
+  const stockAlertsCount = React.useMemo(
+    () =>
+      productsHydrated
+        ? products.filter((p) => p.status !== "archived" && p.quantity <= p.alertThreshold).length
+        : 0,
+    [products, productsHydrated]
+  );
+
+  const openRepairsCount = React.useMemo(
+    () =>
+      repairs.filter((r) => r.status !== "delivered" && r.status !== "cancelled").length,
+    [repairs]
+  );
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -33,8 +53,19 @@ export function SidebarNavigation({
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
           const label = isDarija && item.titleDarija ? item.titleDarija : item.title;
-          const badgeText =
+
+          let badgeText: string | number | undefined =
             isDarija && item.badgeDarija !== undefined ? item.badgeDarija : item.badge;
+          if (item.id === "inventory") {
+            badgeText =
+              stockAlertsCount > 0
+                ? isDarija
+                  ? `${stockAlertsCount} تنبيه`
+                  : `${stockAlertsCount} ${stockAlertsCount > 1 ? "alertes" : "alerte"}`
+                : undefined;
+          } else if (item.id === "repairs") {
+            badgeText = openRepairsCount > 0 ? openRepairsCount : undefined;
+          }
 
           const linkContent = (
             <Link
