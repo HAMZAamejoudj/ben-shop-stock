@@ -285,13 +285,36 @@ export function useProductForm({
       if (info.specs.os) setOsState(info.specs.os);
       if (info.specs.color) setColorState(info.specs.color);
       if (info.specs.connectivity) setConnectivityState(info.specs.connectivity);
+      if (info.specs.compatibility) setCompatibilityState(info.specs.compatibility);
       markDirty();
-      toast.success(
-        t(
-          "Informations extraites ! Il ne reste plus qu'à saisir le prix.",
-          "عمّرنا المعلومات من الكارطونة! بقى ليك غير تدخل الثمن."
-        )
-      );
+
+      /*
+       * التوست كيقول اللي وقع بصح. كارطونة ديال سلعة مستوردة بلا ماركة
+       * كتعطي غير الكود بار والنوع — وقول "عمّرنا المعلومات" ف هاد الحالة
+       * كيخلّي المستعمل يحسب السمية تعمرات وهي خاوية.
+       */
+      if (info.name) {
+        toast.success(
+          t(
+            "Informations extraites ! Il ne reste plus qu'à saisir le prix.",
+            "عمّرنا المعلومات من الكارطونة! بقى ليك غير تدخل الثمن."
+          )
+        );
+      } else if (info.barcode) {
+        toast.success(
+          t(
+            "Code-barres enregistré. Le nom n'était pas lisible : saisissez-le.",
+            "الكود بار تسجّل. السمية ما بانتش ف الكارطونة — عمّرها بيدك."
+          )
+        );
+      } else {
+        toast.info(
+          t(
+            "Peu d'informations lisibles sur cette boîte.",
+            "هاد الكارطونة ما فيهاش بزاف ديال المعلومات المقروءة."
+          )
+        );
+      }
     },
     [markDirty, t]
   );

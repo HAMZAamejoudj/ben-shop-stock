@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   Camera,
   Upload,
@@ -9,6 +10,10 @@ import {
   CheckCircle2,
   RotateCcw,
   AlertCircle,
+  ScanBarcode,
+  PackageSearch,
+  Info,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -21,7 +26,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n";
-import { parseBoxOcrText, type ParsedBoxInfo } from "@/lib/box-ocr-parser";
+import { parseBoxOcrText, type BoxNote, type ParsedBoxInfo } from "@/lib/box-ocr-parser";
+import { decodeBarcodeFromImage, type DecodedBarcode } from "@/lib/barcode-image";
+import { useProductsStore } from "@/stores/products-store";
+import type { Product } from "@/types/product";
 
 interface BoxOcrDialogProps {
   open: boolean;
@@ -29,12 +37,16 @@ interface BoxOcrDialogProps {
   onApply: (info: ParsedBoxInfo) => void;
 }
 
+type Stage = "idle" | "barcode" | "ocr" | "done";
+
 export function BoxOcrDialog({
   open,
   onOpenChange,
   onApply,
 }: BoxOcrDialogProps) {
   const { t } = useLocale();
+  const router = useRouter();
+  const products = useProductsStore((s) => s.products);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const streamRef = React.useRef<MediaStream | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -42,8 +54,10 @@ export function BoxOcrDialog({
   const [cameraActive, setCameraActive] = React.useState(false);
   const [cameraError, setCameraError] = React.useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
-  const [isScanning, setIsScanning] = React.useState(false);
+  const [stage, setStage] = React.useState<Stage>("idle");
   const [progress, setProgress] = React.useState(0);
+  const [code, setCode] = React.useState<DecodedBarcode | null>(null);
+  const [known, setKnown] = React.useState<Product | null>(null);
   const [parsed, setParsed] = React.useState<ParsedBoxInfo | null>(null);
 
   const stopCamera = React.useCallback(() => {
@@ -52,24 +66,42 @@ export function BoxOcrDialog({
     setCameraActive(false);
   }, []);
 
-  React.useEffect(() => {
-    if (!open) {
-      stopCamera();
-      setPreviewUrl(null);
-      setParsed(null);
-      setProgress(0);
-      setIsScanning(false);
-      setCameraError(null);
-    }
-  }, [open, stopCamera]);
+  const reset = React.useCallback(() => {
+    setPreviewUrl(null);
+    setParsed(null);
+    setCode(null);
+    setKnown(null);
+    setProgress(0);
+    setStage("idle");
+    setCameraError(null);
+  }, []);
+
+  /*
+   * التنضيف كيتدار ف اللحظة اللي كتسد فيها الدياﻻگ، ماشي ف effect كيعاود
+   * يقرا `open`: effect كيدير setState كيطلق رندر زايد. الكاميرا خاصها
+   * تتسدّ دغيا — كاميرا مخلّية حلّة كتخلّي الضو ديال التيليفون شاعل
+   * وما كيبقاش شي تطبيق آخر يقدر ياخدها.
+   */
+  const closeAndReset = React.useCallback(
+    (next: boolean) => {
+      if (!next) {
+        stopCamera();
+        reset();
+      }
+      onOpenChange(next);
+    },
+    [onOpenChange, reset, stopCamera]
+  );
+
+  // حتى إلا سدّ الﭙارون الدياﻻگ برّاسو، الكاميرا ما تبقاش حلّة.
+  React.useEffect(() => stopCamera, [stopCamera]);
 
   const startCamera = async () => {
-    setCameraError(null);
-    setParsed(null);
-    setPreviewUrl(null);
+    reset();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment", width: { ideal: 1280 } },
+        // الكود بار رقيق: كنطلبو أعلى ما يقدر الجهاز يعطي، وإلا الخطوط كيتخلّطو.
+        video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -90,10 +122,43 @@ export function BoxOcrDialog({
     }
   };
 
-  const runOcr = async (imageSource: string) => {
-    setIsScanning(true);
-    setProgress(5);
+  /**
+   * التصويرة كتدوز على جوج قرايات مختلفين:
+   *
+   * 1. **الكود بار** — بديكودير ديال الخطوط. هادشي هو اللي كان ناقص:
+   *    القديم كان غير كيدير OCR، وOCR كيقرا الكتابة ماشي الخطوط.
+   * 2. **الكتابة** — OCR على باقي الكارطونة، للسمية والمواصفات.
+   *
+   * الكود بار كيجي لوّل حيت هو الأسرع والأدق، وحيت إلا كانت السلعة ديجا
+   * ف الكاطالوݣ ما بقا علاش نقلّبو ف الكتابة أصلا.
+   */
+  const runScan = async (imageSource: string) => {
     setParsed(null);
+    setCode(null);
+    setKnown(null);
+
+    // ---- 1. الكود بار
+    setStage("barcode");
+    setProgress(0);
+    let decoded: DecodedBarcode | null = null;
+    try {
+      decoded = await decodeBarcodeFromImage(imageSource);
+    } catch {
+      decoded = null;
+    }
+    setCode(decoded);
+
+    let match: Product | null = null;
+    if (decoded) {
+      const wanted = decoded.value.trim();
+      match =
+        products.find((p) => (p.barcode ?? "").trim() === wanted) ?? null;
+      setKnown(match);
+    }
+
+    // ---- 2. الكتابة
+    setStage("ocr");
+    setProgress(5);
     try {
       const { recognize } = await import("tesseract.js");
       const result = await recognize(imageSource, "eng+fra", {
@@ -103,26 +168,20 @@ export function BoxOcrDialog({
           }
         },
       });
-      const text = result.data.text || "";
-      const info = parseBoxOcrText(text);
-      setParsed(info);
-      if (!info.rawText.trim()) {
+      setParsed(parseBoxOcrText(result.data.text || "", decoded?.value));
+    } catch {
+      // حتى إلا طاح OCR، الكود بار بوحدو كيسوا.
+      setParsed(parseBoxOcrText("", decoded?.value));
+      if (!decoded) {
         toast.error(
           t(
-            "Aucun texte lisible détecté. Rapprochez la caméra de l'étiquette.",
-            "ما بانش شي نص واضح ف التصويرة. قرّب الكاميرا مزيان للتيكيت."
+            "Erreur lors de la lecture de l'image.",
+            "وقع شي مشكل ملي كنا كنقراو التصويرة."
           )
         );
       }
-    } catch {
-      toast.error(
-        t(
-          "Erreur lors de la lecture OCR.",
-          "وقع شي مشكل ملي كنا كنقراو التصويرة."
-        )
-      );
     } finally {
-      setIsScanning(false);
+      setStage("done");
     }
   };
 
@@ -135,10 +194,11 @@ export function BoxOcrDialog({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(video, 0, 0);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    // 0.95 ماشي سرف: ضغط قاسح كيمسح الخطوط الرقاق ديال الكود بار.
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
     stopCamera();
     setPreviewUrl(dataUrl);
-    void runOcr(dataUrl);
+    void runScan(dataUrl);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -150,10 +210,33 @@ export function BoxOcrDialog({
       if (!dataUrl) return;
       stopCamera();
       setPreviewUrl(dataUrl);
-      void runOcr(dataUrl);
+      void runScan(dataUrl);
     };
     reader.readAsDataURL(file);
     e.target.value = "";
+  };
+
+  const NOTE_TEXT: Record<BoxNote, string> = {
+    "no-name": t(
+      "Le nom du produit n'apparaît pas sur cette face de la boîte — saisissez-le.",
+      "السمية ديال السلعة ما بانتش ف هاد الجهة ديال الكارطونة — عمّرها بيدك."
+    ),
+    "no-brand": t(
+      "Aucune marque connue n'est écrite ici.",
+      "ما كاينا حتى ماركة معروفة مكتوبة هنا."
+    ),
+    "generic-box": t(
+      "Boîte générique (souvent un produit importé sans marque).",
+      "كارطونة بلا ماركة — غالبا سلعة مستوردة بلا ماركة معروفة."
+    ),
+    "compat-not-brand": t(
+      "« PS4 / PS5 / Xbox » indique la compatibilité, pas la marque.",
+      "«PS4 / PS5 / Xbox» هادي التوافق — أشنو كتخدم معاه — ماشي الماركة."
+    ),
+    "little-text": t(
+      "Très peu de texte lisible : rapprochez la caméra de l'étiquette.",
+      "الكتابة المقروءة قليلة بزاف: قرّب الكاميرا مزيان للتيكيت."
+    ),
   };
 
   const detectedItems = parsed
@@ -161,15 +244,13 @@ export function BoxOcrDialog({
         parsed.name ? { label: t("Nom", "السمية"), value: parsed.name } : null,
         parsed.brand ? { label: t("Marque", "الماركة"), value: parsed.brand } : null,
         parsed.type ? { label: t("Type", "النوع"), value: parsed.type } : null,
-        parsed.barcode
-          ? { label: t("Code-barres", "الكود بار"), value: parsed.barcode }
+        parsed.specs.compatibility
+          ? { label: t("Compatible avec", "كيخدم مع"), value: parsed.specs.compatibility }
           : null,
         parsed.serialNumber
           ? { label: "S/N / IMEI", value: parsed.serialNumber }
           : null,
-        parsed.specs.processor
-          ? { label: "CPU", value: parsed.specs.processor }
-          : null,
+        parsed.specs.processor ? { label: "CPU", value: parsed.specs.processor } : null,
         parsed.specs.ram ? { label: "RAM", value: parsed.specs.ram } : null,
         parsed.specs.storage
           ? { label: t("Stockage", "التخزين"), value: parsed.specs.storage }
@@ -182,34 +263,39 @@ export function BoxOcrDialog({
         parsed.specs.color
           ? { label: t("Couleur", "اللون"), value: parsed.specs.color }
           : null,
+        parsed.specs.connectivity
+          ? { label: t("Connectivité", "الاتصال"), value: parsed.specs.connectivity }
+          : null,
       ].filter((x): x is { label: string; value: string } => Boolean(x))
     : [];
 
+  const busy = stage === "barcode" || stage === "ocr";
+  const canApply = stage === "done" && !known && (detectedItems.length > 0 || Boolean(code));
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+    <Dialog open={open} onOpenChange={closeAndReset}>
+      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#155DFC]" />
-            {t("Scanner la boîte (OCR gratuit)", "سكاني الكارطونة بالـ OCR")}
+            <ScanBarcode className="h-5 w-5 text-[#155DFC]" />
+            {t("Scanner la boîte", "سكاني الكارطونة")}
           </DialogTitle>
           <DialogDescription>
             {t(
-              "Prenez en photo l'étiquette de la boîte : les caractéristiques sont lues localement sans clé API. Il ne vous restera qu'à saisir le prix.",
-              "صوّر التيكيت ديال الكارطونة: السيسطيم غادي يقراها فالبلاصة فابور ويعمر لك السمية والمواصفات، ويبقى لك غير تعمر الثمن."
+              "Photographiez la boîte : le code-barres est décodé et cherché dans votre catalogue, et le texte de l'étiquette est lu localement. Tout se passe sur l'appareil, sans clé API.",
+              "صوّر الكارطونة: كنفكّو الكود بار وكنقلّبو عليه ف الكاطالوݣ ديالك، وكنقراو الكتابة اللي ف التيكيت. كلشي كيتدار ف الجهاز، بلا أنترنيت وبلا كليما."
             )}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          {/* Source controls */}
           {!cameraActive && (
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={startCamera}
-                disabled={isScanning}
+                disabled={busy}
                 className="h-11 gap-2 rounded-xl font-semibold"
               >
                 <Camera className="h-4 w-4 text-[#155DFC]" />
@@ -219,7 +305,7 @@ export function BoxOcrDialog({
                 type="button"
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isScanning}
+                disabled={busy}
                 className="h-11 gap-2 rounded-xl font-semibold"
               >
                 <Upload className="h-4 w-4 text-emerald-600" />
@@ -243,7 +329,6 @@ export function BoxOcrDialog({
             </div>
           )}
 
-          {/* Live camera view */}
           {cameraActive && (
             <div className="space-y-2.5">
               <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
@@ -253,7 +338,15 @@ export function BoxOcrDialog({
                   muted
                   className="h-full w-full object-cover"
                 />
+                {/* علامة: حطّ الكود بار هنا، عرضاني ومعمّر الإطار. */}
+                <div className="pointer-events-none absolute inset-x-8 top-1/2 h-20 -translate-y-1/2 rounded-lg border-2 border-dashed border-white/70" />
               </div>
+              <p className="text-center text-[11px] font-medium text-slate-500">
+                {t(
+                  "Cadrez le code-barres dans le rectangle, bien à plat et bien éclairé.",
+                  "خلّي الكود بار داخل المستطيل، مّدود ومضوّي مزيان."
+                )}
+              </p>
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -275,24 +368,30 @@ export function BoxOcrDialog({
             </div>
           )}
 
-          {/* Preview + OCR Progress */}
           {previewUrl && !cameraActive && (
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewUrl}
-                alt="Boîte scannée"
+                alt={t("Boîte scannée", "الكارطونة المصوّرة")}
                 className="mx-auto max-h-40 rounded-lg object-contain"
               />
             </div>
           )}
 
-          {isScanning && (
+          {stage === "barcode" && (
+            <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs font-semibold text-blue-900">
+              <Loader2 className="h-4 w-4 animate-spin text-[#155DFC]" />
+              {t("Décodage du code-barres...", "كنفكّو الكود بار...")}
+            </div>
+          )}
+
+          {stage === "ocr" && (
             <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
               <div className="flex items-center justify-between text-xs font-semibold text-blue-900">
                 <span className="flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin text-[#155DFC]" />
-                  {t("Lecture de l'étiquette en cours...", "كنقراو المعلومات من التصويرة...")}
+                  {t("Lecture du texte de l'étiquette...", "كنقراو الكتابة ديال التيكيت...")}
                 </span>
                 <span className="tabular-nums">{progress}%</span>
               </div>
@@ -305,25 +404,127 @@ export function BoxOcrDialog({
             </div>
           )}
 
-          {/* Detected Results */}
-          {parsed && !isScanning && (
+          {/* ---- الكود بار ---- */}
+          {stage === "done" && (
+            <div
+              className={
+                code
+                  ? "rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5"
+                  : "rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5"
+              }
+            >
+              <div className="flex items-start gap-2.5">
+                <ScanBarcode
+                  className={
+                    code
+                      ? "mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                      : "mt-0.5 h-5 w-5 shrink-0 text-amber-700"
+                  }
+                />
+                <div className="min-w-0 flex-1">
+                  {code ? (
+                    <>
+                      <p className="text-[10px] font-semibold uppercase text-emerald-700">
+                        {t("Code-barres lu", "الكود بار تقرا")}
+                      </p>
+                      <p
+                        dir="ltr"
+                        className="font-mono text-lg font-bold tabular-nums text-[#111B35]"
+                      >
+                        {code.value}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-600">
+                        <span dir="ltr">{code.format.replace(/_/g, "-")}</span>
+                        {code.origin ? ` · ${t("Enregistré en", "مسجّل ف")} ${code.origin}` : ""}
+                        {code.checksumValid
+                          ? ` · ${t("vérifié", "محقّق")}`
+                          : ""}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs font-bold text-amber-900">
+                        {t("Aucun code-barres lisible", "ما تفكّ حتى كود بار")}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-amber-800">
+                        {t(
+                          "Reprenez la photo en cadrant uniquement le code-barres, bien à plat, sans reflet ni flou.",
+                          "عاود التصويرة وخلّي غير الكود بار داخل الكادر، مّدود، بلا لمعان وبلا ما تكون مهزوزة."
+                        )}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ---- السلعة ديجا ف الكاطالوݣ ---- */}
+          {stage === "done" && known && (
+            <div className="rounded-2xl border-2 border-[#155DFC] bg-blue-50/70 p-3.5">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-[#155DFC]">
+                <PackageSearch className="h-4 w-4" />
+                {t(
+                  "Ce produit est déjà dans votre catalogue",
+                  "هاد السلعة ديجا كاينة ف الكاطالوݣ ديالك"
+                )}
+              </p>
+              <p className="mt-1.5 font-semibold text-[#111B35]" dir="auto">
+                {known.name}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-600">
+                {[known.brand, known.category].filter(Boolean).join(" · ")}
+                {" · "}
+                <span className="tabular-nums">{known.quantity}</span>{" "}
+                {t("en stock", "ف الستوك")}
+                {" · "}
+                <span className="tabular-nums">{known.salePrice}</span> DH
+              </p>
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+                {t(
+                  "Un code-barres ne peut appartenir qu'à un seul article. Pour un réassort, ouvrez la fiche et ajustez la quantité au lieu de créer un doublon.",
+                  "الكود بار ما يقدرش يكون عند جوج سلع. إلا جاتك كمية جديدة من نفس السلعة، حلّ الفيش ديالها وزيد الكمية عوض ما تصاوب وحدة خرى بنفس الكود."
+                )}
+              </p>
+              <Button
+                type="button"
+                onClick={() => {
+                  closeAndReset(false);
+                  router.push(`/products/${known.id}`);
+                }}
+                className="mt-2.5 h-10 w-full gap-1.5 rounded-xl bg-[#155DFC] text-white hover:bg-[#1249CC]"
+              >
+                <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+                {t("Ouvrir cette fiche produit", "حلّ الفيش ديال هاد السلعة")}
+              </Button>
+            </div>
+          )}
+
+          {/* ---- اللي تقرا من الكتابة ---- */}
+          {stage === "done" && parsed && !known && (
             <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                  <CheckCircle2 className="h-4 w-4" />
+                <span
+                  className={
+                    detectedItems.length > 0
+                      ? "flex items-center gap-1.5 text-xs font-bold text-emerald-700"
+                      : "flex items-center gap-1.5 text-xs font-bold text-slate-500"
+                  }
+                >
+                  {detectedItems.length > 0 && <CheckCircle2 className="h-4 w-4" />}
                   {detectedItems.length > 0
                     ? t(
-                        `${detectedItems.length} information(s) détectée(s)`,
-                        `لقينا ${detectedItems.length} ديال المعلومات`
+                        `${detectedItems.length} information(s) lue(s) sur la boîte`,
+                        `قرينا ${detectedItems.length} ديال المعلومات من الكارطونة`
                       )
-                    : t("Texte lu (complétez manuellement)", "قرينا النص ولكن ما لقيناش مواصفات واضحة")}
+                    : t(
+                        "Rien de lisible sur l'étiquette",
+                        "ما قرينا حتى معلومة واضحة من التيكيت"
+                      )}
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setParsed(null);
-                    setPreviewUrl(null);
-                  }}
+                  onClick={reset}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -341,31 +542,45 @@ export function BoxOcrDialog({
                       <span className="text-[10px] font-semibold uppercase text-slate-400">
                         {item.label}
                       </span>
-                      <p className="truncate font-semibold text-[#111B35]" title={item.value}>
+                      <p
+                        dir="auto"
+                        className="truncate font-semibold text-[#111B35]"
+                        title={item.value}
+                      >
                         {item.value}
                       </p>
                     </div>
                   ))}
                 </div>
               )}
+
+              {parsed.notes.length > 0 && (
+                <ul className="space-y-1.5 rounded-xl bg-slate-50 p-2.5">
+                  {parsed.notes.map((n) => (
+                    <li
+                      key={n}
+                      className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-600"
+                    >
+                      <Info className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
+                      <span>{NOTE_TEXT[n]}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-          >
+          <Button type="button" variant="outline" onClick={() => closeAndReset(false)}>
             {t("Fermer", "سد")}
           </Button>
-          {parsed && detectedItems.length > 0 && (
+          {canApply && parsed && (
             <Button
               type="button"
               onClick={() => {
                 onApply(parsed);
-                onOpenChange(false);
+                closeAndReset(false);
               }}
               className="gap-1.5 bg-[#155DFC] text-white hover:bg-[#1249CC]"
             >
