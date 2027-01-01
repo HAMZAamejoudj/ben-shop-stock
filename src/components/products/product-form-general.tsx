@@ -308,14 +308,14 @@ export function ProductFormGeneral({
               />
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
               {onLookupBarcode && (
                 <Button
                   type="button"
                   variant="outline"
                   disabled={isLookingUpBarcode || barcode.trim().length < 6}
                   onClick={() => onLookupBarcode(barcode)}
-                  className="h-10 rounded-xl text-xs font-semibold px-3 gap-1.5"
+                  className="h-10 flex-1 sm:flex-none rounded-xl text-xs font-semibold px-3 gap-1.5"
                 >
                   {isLookingUpBarcode ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -328,7 +328,7 @@ export function ProductFormGeneral({
               <Button
                 type="button"
                 onClick={() => onCameraOpenChange(true)}
-                className="h-10 rounded-xl bg-[#155DFC] hover:bg-[#1249CC] text-white text-xs font-semibold px-3.5 gap-1.5 shadow-xs"
+                className="h-10 flex-1 sm:flex-none rounded-xl bg-[#155DFC] hover:bg-[#1249CC] text-white text-xs font-semibold px-3.5 gap-1.5 shadow-xs"
               >
                 <Camera className="h-3.5 w-3.5" />
                 {t("Scanner code-barres", "مسح الباركود")}
@@ -337,7 +337,7 @@ export function ProductFormGeneral({
                 type="button"
                 variant="outline"
                 onClick={onOpenOcr}
-                className="h-10 rounded-xl border-blue-200 bg-blue-50/70 text-[#155DFC] hover:bg-blue-100/80 text-xs font-semibold px-3.5 gap-1.5 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400"
+                className="h-10 w-full sm:w-auto rounded-xl border-blue-200 bg-blue-50/70 text-[#155DFC] hover:bg-blue-100/80 text-xs font-semibold px-3.5 gap-1.5 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-400"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {t("OCR Boîte", "قراءة الكارطونة OCR")}

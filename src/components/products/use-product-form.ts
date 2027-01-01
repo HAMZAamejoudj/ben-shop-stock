@@ -80,12 +80,25 @@ export function useProductForm({
           found?: boolean;
           name?: string;
           brand?: string;
+          productType?: ProductType;
+          subCategory?: string;
           source?: string;
         };
         if (data.found && data.name) {
           if (!nameRef.current.trim()) {
             setNameState(data.name);
             markDirty("name");
+          }
+          if (data.productType) {
+            const defaults = TYPE_DEFAULTS[data.productType];
+            setProductTypeState(data.productType);
+            setCategoryState(defaults.category);
+            setSubCategoryState(data.subCategory || defaults.subCategory);
+            setTrackingModeState(defaults.trackingMode);
+            if (!data.brand) setBrandState(defaults.brand);
+            markDirty("category");
+          } else if (data.subCategory) {
+            setSubCategoryState(data.subCategory);
           }
           if (data.brand) {
             setBrandState(data.brand);
